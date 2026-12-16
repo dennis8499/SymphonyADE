@@ -90,13 +90,22 @@ public sealed class Job(Issue issue, Project project, string target)
     public bool Pushed { get; set; }
     public bool PostPending { get; set; }
     public bool Removing { get; set; }
+    public bool DeletePending { get; set; }
+    [JsonIgnore] public bool Deleting { get; set; }
+    [JsonIgnore] public bool Unpublished => !Pushed && !PostPending && Mr == null &&
+        Phase is not (Phase.Publishing or Phase.Uncertain or Phase.Published or Phase.Merged);
     public string CleanupWarning { get; set; } = "";
     [JsonIgnore] public string? ReviewedTarget { get; set; }
     [JsonIgnore] public string Key => Issue.Key;
     [JsonIgnore] public bool Busy => Phase is Phase.Running or Phase.Waiting or Phase.Publishing or Phase.Editing;
     public void Recover()
     {
-        if (PostPending) Phase = Phase.Uncertain;
+        if (DeletePending)
+        {
+            Phase = Phase.Paused;
+            Note = "上次刪除未完成，請重試刪除本機任務。";
+        }
+        else if (PostPending) Phase = Phase.Uncertain;
         else if (Phase is Phase.Publishing && Review != null) Phase = Phase.Review;
         else if (Busy || Phase is Phase.Queued or Phase.Retry)
         {
@@ -126,6 +135,7 @@ public static class CleanupPolicy
 
     public static string? Block(Job job, Settings settings, DateTimeOffset now, bool automatic, bool inUse)
     {
+        if (job.Deleting || job.DeletePending) return "本機任務刪除中或待重試";
         if (job.Work == null || job.CleanedAt != null) return "沒有工作目錄";
         if (inUse || job.Busy || job.Removing) return "使用中";
         if (job.PostPending || job.Phase == Phase.Uncertain) return "發佈待核對";

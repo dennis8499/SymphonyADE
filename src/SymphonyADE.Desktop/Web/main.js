@@ -166,6 +166,19 @@ const tone = {
 function pill(phase, label = phases[phase] || '待派工') {
   return `<span class="pill ${tone[phase] || 'muted'}"><i class="dot"></i>${label}</span>`
 }
+function jobPill(job) {
+  if (job.deleting) return pill('Retry', '正在刪除')
+  if (job.deletePending) return pill('Failed', '刪除待重試')
+  return pill(job.phase, job === current && job.phase === 'Waiting' ? waitingLabel() : undefined)
+}
+function deleteControl(job) {
+  if (job.deleting) return '<span class="muted" role="status">正在刪除…</span>'
+  if (!job.canDelete) return ''
+  const label = job.deletePending ? '重試刪除本機任務' : '刪除本機任務'
+  const warning = (job.work || job.phase === 'Running') && !job.cleanedAt ? '含未提交及忽略檔案，無法復原' : '刪除本機紀錄，無法復原'
+  return `<div class="deleteTask">${btn('deleteJob', label, 'Trash2', 'small', job.key,
+    `${label} · ${job.path} #${job.iid}（${warning}）`)}<small>${warning}</small></div>`
+}
 function waitingLabel() {
   return state.request && state.request.kind !== 'input' ? '等待核准' : phases.Waiting
 }
@@ -448,7 +461,7 @@ function drawNavigation() {
     `${btn('left', '', 'PanelLeft', 'plain', '', compact ? '展開導覽列' : '收合導覽列')}
     ${studio ? '' : `<span class="trim">${escape(cfg.group.path)}</span>${ico('ChevronRight', 14)}`}
     <b class="trim">${studio ? escape((current?.path || '') + ' #' + (current?.iid || '')) : name}</b>
-  <div class="grow"></div>${codexButton()}${studio ? pill(current.phase, current.phase === 'Waiting' ? waitingLabel() : undefined) : ''}<small id="countdown"></small>${btn('sync', state.busy ? '同步中' : '立即同步', 'RefreshCw', 'small')}${btn('theme', '', dark ? 'Sun' : 'Moon', 'plain small', '', '切換主題')}
+  <div class="grow"></div>${codexButton()}${studio ? jobPill(current) : ''}<small id="countdown"></small>${btn('sync', state.busy ? '同步中' : '立即同步', 'RefreshCw', 'small')}${btn('theme', '', dark ? 'Sun' : 'Moon', 'plain small', '', '切換主題')}
   ${studio ? btn('right', '', 'PanelRight', 'plain', '', layout.rightHidden ? '展開右側欄' : '收合右側欄') : ''}`
   const left = $('top').querySelector('[data-act=left]')
   left.setAttribute('aria-controls', 'nav')
@@ -461,12 +474,18 @@ function drawNavigation() {
 }
 function draw(reset = false) {
   current = state.jobs.find((j) => j.key === key)
+  if (screen === 'studio' && !current) {
+    clearDeletedTask(key)
+    screen = 'issues'
+    reset = true
+  }
   if (screen === 'studio' && !current?.eligible && !state.selected && !editor?.dirty()) {
     screen = 'dashboard'
     key = ''
     reset = true
   }
   const studio = screen === 'studio', cfg = state.cfg
+  $('studio').inert = studio && current.deleting
   drawNavigation()
   const blocked = state.codex?.canRun === false
   const notices = [state.notice, blocked && state.codex.message, blocked && state.recheckAt && '下次檢查 ' + date(state.recheckAt)].filter(Boolean)
@@ -546,7 +565,7 @@ function issueRow(i) {
   return `<div class="item" data-act="task" data-val="${i.key}">
    <span class="good">${ico('CircleDot', 19)}</span>
    <div class="grow"><h3 class="trim">${escape(i.title)}</h3><span class="mono">${escape(project(i.projectId)?.path)} #${i.iid}</span></div>
-   <span class="pill muted">symphony:ready</span>${pill(j?.phase)}
+   <span class="pill muted">symphony:ready</span>${j ? jobPill(j) : pill(null, i.manualOnly ? '等待手動派工' : '待派工')}
    ${btn('task', j ? '開啟' : '派工', j ? 'ArrowRight' : 'Play', 'small', i.key)}</div>`
 }
 function dashboard() {
@@ -567,7 +586,7 @@ function dashboard() {
          .slice(0, 5)
          .map(
            (j) =>
-             `<div class="item" data-act="task" data-val="${j.key}">${pill(j.phase)}<b class="trim">${escape(j.path)} #${j.iid}</b><span class="muted trim grow">${escape(j.note)}</span>${ico('ChevronRight')}</div>`,
+             `<div class="item" data-act="task" data-val="${j.key}">${jobPill(j)}<b class="trim">${escape(j.path)} #${j.iid}</b><span class="muted trim grow">${escape(j.note)}</span>${ico('ChevronRight')}</div>`,
          )
          .join('')}</div>`
      : ''
@@ -593,6 +612,7 @@ function merges() {
 }
 function worktrees() {
   const jobs = state.jobs.filter((j) => j.work),
+    unavailable = state.jobs.filter((j) => !j.work && !j.eligible && (j.canDelete || j.deleting)),
     local = jobs.filter((j) => !j.cleanedAt),
     scanned = local.filter((j) => j.inspection)
   const candidates = scanned.filter((j) => !j.blocked && j.inspection.safe)
@@ -606,21 +626,24 @@ function worktrees() {
    jobs
      .map((j) => {
        const check = j.inspection
-       const reason = j.cleanedAt
+       const reason = j.deleting || j.deletePending ? j.note : j.cleanedAt
          ? '已清理'
          : check?.blocker ||
            (check?.extra?.length
              ? '額外檔案 ' + check.extra.length + ' 筆'
              : j.blocked || (!check && j.cleanupWarning) || '已到期')
-       return `<div class="item"><input type="checkbox" class="cleanItem" value="${j.key}" ${j.manual || check?.blocker ? 'disabled' : ''}>
+       return `<div class="item worktree"><input type="checkbox" class="cleanItem" value="${j.key}" ${j.manual || j.deleting || j.deletePending || check?.blocker ? 'disabled' : ''}>
    <div class="grow"><h3 class="trim">${escape(j.path)} #${j.iid}</h3><div class="mono trim" title="${escape(j.work)}">${escape(j.work)}</div>
    <small>${escape(reason)} ${j.due && !j.cleanedAt ? ' · 清理時間 ' + date(j.due) : ''}</small>
    ${check?.extra?.length && !j.cleanedAt ? `<details><summary>查看額外檔案</summary><div class="wrap mono">${escape(check.extra.join('\n'))}</div></details>` : ''}</div>
-   <span class="mono">${j.cleanedAt ? '—' : size(check?.bytes)}</span>${pill(j.phase)}
-   ${j.cleanedAt ? btn('restore', '重建', 'RotateCcw', 'small', j.key) : btn('folder', '', 'FolderOpen', 'plain small', j.key, '開啟目錄') + (j.manual ? '' : btn('clean', '清理', 'Trash2', 'small', j.key))}</div>`
+   <span class="mono">${j.cleanedAt ? '—' : size(check?.bytes)}</span>${jobPill(j)}
+   ${j.deleting || j.deletePending ? '' : j.cleanedAt ? btn('restore', '重建', 'RotateCcw', 'small', j.key) : btn('folder', '', 'FolderOpen', 'plain small', j.key, '開啟目錄') + (j.manual ? '' : btn('clean', '清理', 'Trash2', 'small', j.key))}
+   ${deleteControl(j)}</div>`
      })
      .join('') || empty('尚無工作目錄', '啟動 Issue 後會自動建立獨立的 Git Worktree。', 'Layers')
- }</div>`
+ }</div>${unavailable.length ? `<h2>沒有工作目錄的本機任務</h2><div class="box">${unavailable.map((j) =>
+    `<div class="item worktree"><div class="grow"><h3 class="trim">${escape(j.path)} #${j.iid}</h3>
+    <small>${escape(j.title)}</small></div>${jobPill(j)}${deleteControl(j)}</div>`).join('')}</div>` : ''}`
 }
 function settings() {
   const c = state.cfg,
@@ -724,6 +747,19 @@ async function history(task) {
     }
   }
 }
+function clearDeletedTask(task) {
+  if (task === key) {
+    key = ''
+    current = undefined
+  }
+  if (task !== studioKey) return
+  studioKey = questionKey = ''
+  incoming = null
+  editor?.clear()
+  for (const id of ['messages', 'chathead', 'reply', 'chatbuttons', 'files', 'gitSummary']) $(id).replaceChildren()
+  $('instruction').value = ''
+  $('waiting').hidden = true
+}
 async function syncStudio() {
   const job = current,
     task = key,
@@ -744,6 +780,15 @@ async function syncStudio() {
     <summary title="展開或收合 Issue 說明">${ico('CircleDot', 18)}<span class="grow">${escape(job.title)}</span>${ico('ChevronDown')}</summary>
     <p class="wrap">${escape(detail?.description || '這張 Issue 沒有說明。')}</p></details>
     ${job.note ? `<small class="wrap">${escape(job.note)}</small>` : ''}`
+  if (job.deleting || job.deletePending) {
+    questionKey = ''
+    $('reply').replaceChildren()
+    $('waiting').hidden = $('shortcut').hidden = $('instruction').disabled = true
+    $('chatbuttons').innerHTML = deleteControl(job)
+    if (job.deletePending && !editor?.dirty()) editor?.clear()
+    else editor?.visibility()
+    return
+  }
   const canStart =
     ['Paused', 'Review', 'Failed', 'NoChanges', 'Editing', 'Ineligible'].includes(job.phase) && !job.mr && !job.pushed
   const working = ['Running', 'Waiting', 'Retry', 'Queued'].includes(job.phase)
@@ -773,7 +818,7 @@ async function syncStudio() {
       }</div>`
       : ''
   }
-  $('chatbuttons').innerHTML = `<div class="actions">${working ? btn('stop', '中斷', 'Square', 'small') : ''}
+  $('chatbuttons').innerHTML = `${deleteControl(job)}<div class="actions">${working ? btn('stop', '中斷', 'Square', 'small') : ''}
   ${canStart && job.work && job.phase !== 'Editing' ? btn('edit', '接手', 'CodeXml', 'small') : ''}
   ${job.phase === 'Editing' ? terminalButton(job) + btn('capture', '建立審查', 'FileDiff', 'small') : ''}
   ${job.phase === 'Review' ? btn('changes', '變更 ' + (detail.review?.files.length || 0), 'FileDiff', 'small') + btn('preview', '發佈', 'GitPullRequest', 'small') : ''}
@@ -795,7 +840,7 @@ async function syncStudio() {
     editor = await loadingEditor
     editor.theme(dark)
   }
-  if (task === key && current?.work && !current.cleanedAt) editor.sync(current, state.detail)
+  if (task === key && current?.work && !current.cleanedAt && !current.deleting && !current.deletePending) editor.sync(current, state.detail)
 }
 function terminalButton(job) {
   return job.terminal ? btn('closeTerm', '關閉終端', 'X', 'small') : btn('terminal', '終端', 'Terminal', 'small')
@@ -973,6 +1018,16 @@ async function act(op, v, b) {
     case 'task':
       await taskOpen(v)
       return
+    case 'deleteJob': {
+      if (studioKey === v && editor?.dirty()) throw new Error('請先儲存檔案或關閉分頁並放棄編輯。')
+      const from = screen
+      await rpc('deleteJob', { key: v })
+      if ((screen === 'studio' && key === v) || (screen === 'worktrees' && from === screen)) screen = 'issues'
+      clearDeletedTask(v)
+      await refresh(true)
+      toast('已刪除本機任務')
+      return
+    }
     case 'start':
       if (editor?.dirty() && studioKey !== v) throw new Error('請先儲存目前任務的變更。')
       await rpc('start', { key: v, prompt: $('prompt').value, target: $('target').value })
@@ -1061,7 +1116,7 @@ async function act(op, v, b) {
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-act]')
-  if (!b || b.disabled || b.dataset.busy) return
+  if (!b || b.disabled || b.dataset.busy || (b.dataset.act === 'deleteJob' && e.detail > 1)) return
   b.dataset.busy = 'true'
   try {
     await act(b.dataset.act, b.dataset.val, b)
@@ -1073,7 +1128,7 @@ document.addEventListener('click', async (e) => {
   }
 })
 document.addEventListener('keydown', (e) => {
-  if (screen !== 'studio' || !$('setup').hidden || $('modal').open) return
+  if (screen !== 'studio' || $('studio').inert || !$('setup').hidden || $('modal').open) return
   if (e.target.matches('[role=tab]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
     e.preventDefault()
     const list = e.target.closest('[role=tablist]')

@@ -13,11 +13,11 @@ public sealed partial class Engine
     public bool Critical => critical.Count > 0;
     public void Invalidate(string key) { opened.Remove(key); previews.Remove(key); }
     public bool CanEdit(string key) => Eligible(key) && !reserved.Contains(key) && Jobs.TryGetValue(key, out var job) &&
-        job.Phase == Phase.Editing && job.Work != null && !job.Removing;
+        job.Phase == Phase.Editing && job.Work != null && !job.Removing && !job.DeletePending;
 
     async Task Exclusive(string key, Func<Job, CancellationToken, Task> action)
     {
-        if (Stopping || running.ContainsKey(key) || !Jobs.TryGetValue(key, out var job) || !reserved.Add(key))
+        if (Stopping || running.ContainsKey(key) || !Jobs.TryGetValue(key, out var job) || job.DeletePending || !reserved.Add(key))
             throw new InvalidOperationException("任務正在使用中。");
         try { await action(job, lifetime.Token); }
         finally { reserved.Remove(key); Changed?.Invoke(); }
@@ -43,10 +43,12 @@ public sealed partial class Engine
     {
         var j = Jobs[key];
         var review = j.Review;
-        if (review == null || !Eligible(key) || j.Phase != Phase.Review || j.PublishAfter > time.GetUtcNow()) throw new InvalidOperationException("目前無法審查。");
+        if (review == null || !Eligible(key) || j.Deleting || j.DeletePending || j.Phase != Phase.Review ||
+            j.PublishAfter > time.GetUtcNow()) throw new InvalidOperationException("目前無法審查。");
         var preference = Config.Resolve(j.Project.Id).Big5First;
         var content = await reviews.Diff(j, file, lifetime.Token, preference, originalEncoding, modifiedEncoding);
-        if (j.Review != review || j.Phase != Phase.Review || !Eligible(key) || Config.Resolve(j.Project.Id).Big5First != preference)
+        if (Jobs.GetValueOrDefault(key) != j || j.Deleting || j.DeletePending || j.Review != review ||
+            j.Phase != Phase.Review || !Eligible(key) || Config.Resolve(j.Project.Id).Big5First != preference)
             throw new InvalidOperationException("版本或編碼設定已變更。");
         opened[key] = review.Sha;
         return content;

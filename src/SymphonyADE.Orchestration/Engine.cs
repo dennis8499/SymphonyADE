@@ -16,6 +16,7 @@ public sealed partial class Engine : IAsyncDisposable
     readonly CancellationTokenSource lifetime = new();
     readonly Dictionary<string, Run> running = [];
     readonly HashSet<string> reserved = [];
+    readonly HashSet<string> manualOnly;
     readonly Dictionary<string, List<(Request Ask, TaskCompletionSource<Answer> Response)>> requests = [];
     public Dictionary<string, Job> Jobs { get; }
     public Dictionary<string, Issue> Issues { get; private set; } = [];
@@ -29,9 +30,10 @@ public sealed partial class Engine : IAsyncDisposable
     public bool Busy => running.Count > 0 || reserved.Count > 0 || Poll.Busy || checking;
     public Action<string, AgentEvent>? Event { get; set; }
     public Action? Changed { get; set; }
-    public Request? Pending(string key) => requests.TryGetValue(key, out var r) ? r[0].Ask : null;
+    public Request? Pending(string key) => !reserved.Contains(key) && requests.TryGetValue(key, out var r) ? r[0].Ask : null;
     public Activity[] History(string key) => store.Read(key);
     public bool Locked(string key) => reserved.Contains(key);
+    public bool RequiresManualStart(string key) => manualOnly.Contains(key);
     public bool Eligible(string key) => Fresh && Issues.ContainsKey(key);
     public Engine(Settings settings, IIssueTracker tracker, IWorkspaceManager git, IReviewService reviews, IStateStore store,
         IWorkflowLoader loader, Func<RunSettings, IAgentSession> sessions, Func<Job, bool> inUse, TimeProvider? clock = null,
@@ -41,6 +43,7 @@ public sealed partial class Engine : IAsyncDisposable
         this.loader = loader; this.sessions = sessions; this.inUse = inUse; time = clock ?? TimeProvider.System;
         this.environment = environment;
         owner = (store as ICodexOwnerStore)?.ReadOwner();
+        manualOnly = [.. store.ManualOnly()];
         Jobs = store.Jobs().ToDictionary(j => j.Key);
         foreach (var job in Jobs.Values)
         {
@@ -135,7 +138,7 @@ public sealed partial class Engine : IAsyncDisposable
                     else Set(job, Phase.Ineligible, "已失去 Issue 資格。");
                 }
             }
-            candidates = Issues.Values.Where(i => !Jobs.ContainsKey(i.Key))
+            candidates = Issues.Values.Where(i => !Jobs.ContainsKey(i.Key) && !manualOnly.Contains(i.Key))
                 .OrderBy(i => i.Created).ThenBy(i => i.ProjectId).ThenBy(i => i.Iid).ToArray();
             Dispatch();
             foreach (var job in Jobs.Values.ToArray())
@@ -198,6 +201,7 @@ public sealed partial class Engine : IAsyncDisposable
     }
     public Job Enqueue(string key, string prompt, string target, bool automatic = false)
     {
+        if (automatic && manualOnly.Contains(key)) throw new InvalidOperationException("此 Issue 正在等待手動派工。");
         if (!Eligible(key) || reserved.Contains(key) || running.ContainsKey(key))
             throw new InvalidOperationException("請先同步並確認 Issue 資格。");
         var issue = Issues[key];
@@ -208,18 +212,24 @@ public sealed partial class Engine : IAsyncDisposable
         {
             if (string.IsNullOrWhiteSpace(target)) target = option.Target;
             if (string.IsNullOrWhiteSpace(target)) target = project.DefaultBranch;
-            job = Jobs[key] = new(issue, project, target);
+            job = new(issue, project, target);
         }
-        if (job.Mr != null || job.PostPending || job.Pushed || job.CleanedAt != null || inUse(job) ||
-            job.Phase is Phase.Running or Phase.Waiting or Phase.Publishing || (automatic && !option.Auto))
+        if (!job.Unpublished || job.DeletePending || job.CleanedAt != null || inUse(job) ||
+            job.Phase is Phase.Running or Phase.Waiting || (automatic && !option.Auto))
             throw new InvalidOperationException("請先確認任務狀態，儲存檔案並關閉終端。");
         if (job.Review != null) { job.History.Add(job.Review); job.Review = null; }
         job.Prompt = prompt;
         job.Automatic = automatic;
         job.Attempts = 0;
         job.RetryAt = null;
+        job.Phase = Phase.Queued;
+        job.Note = "等待執行";
+        store.Save(job);
+        Jobs[key] = job;
+        if (!automatic) manualOnly.Remove(key);
         if (prompt != "") Log(job, "user", prompt);
-        Set(job, Phase.Queued, "等待執行");
+        Log(job, "status", job.Note);
+        Changed?.Invoke();
         if (!automatic) Dispatch();
         return job;
     }
@@ -237,7 +247,8 @@ public sealed partial class Engine : IAsyncDisposable
             foreach (var candidate in candidates)
             {
                 if (capacity.Count == 0) break;
-                if (capacity.GetValueOrDefault(candidate.ProjectId) <= 0 || Jobs.ContainsKey(candidate.Key)) continue;
+                if (capacity.GetValueOrDefault(candidate.ProjectId) <= 0 || Jobs.ContainsKey(candidate.Key) ||
+                    manualOnly.Contains(candidate.Key) || reserved.Contains(candidate.Key)) continue;
                 Enqueue(candidate.Key, "", "", true);
                 if (--capacity[candidate.ProjectId] <= 0) capacity.Remove(candidate.ProjectId);
             }
@@ -245,7 +256,7 @@ public sealed partial class Engine : IAsyncDisposable
         foreach (var job in Jobs.Values.OrderBy(j => j.Issue.Created).ThenBy(j => j.Project.Id).ThenBy(j => j.Issue.Iid).ToArray())
         {
             if (running.Count >= Config.MaxAgents) break;
-            if (!Issues.ContainsKey(job.Key) || reserved.Contains(job.Key) || running.ContainsKey(job.Key) || inUse(job) ||
+            if (!Issues.ContainsKey(job.Key) || job.DeletePending || reserved.Contains(job.Key) || running.ContainsKey(job.Key) || inUse(job) ||
                job.Phase != Phase.Queued && !(job.Phase == Phase.Retry && job.RetryAt <= time.GetUtcNow())) continue;
             if (Blocked(job.Project.Id) != null) continue;
             if (running.Keys.Count(k => Jobs[k].Project.Id == job.Project.Id) >= Config.PerProject) continue;

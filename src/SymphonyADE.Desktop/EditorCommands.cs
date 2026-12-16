@@ -25,8 +25,8 @@ internal sealed partial class DesktopModel
             return null;
         }
         var e = Current;
-        var job = e.Jobs[key];
-        if (job.Work == null || job.CleanedAt != null || job.Removing) throw new IOException("無法使用這個工作目錄。");
+        if (!e.Jobs.TryGetValue(key, out var job) || job.Work == null || job.CleanedAt != null ||
+            job.Removing || job.Deleting || job.DeletePending) throw new IOException("無法使用這個工作目錄。");
         var root = job.Work.Path;
         Paths.Inside(e.Config.Root, Path.GetRelativePath(e.Config.Root, root));
         var relative = S(a, "file");
@@ -46,7 +46,8 @@ internal sealed partial class DesktopModel
             if (action == "gitStatus") result = await git!.Status(work, timeout.Token);
             else result = await git!.WorkingDiff(work, relative, timeout.Token, big5First,
                 S(a, "originalEncoding"), S(a, "modifiedEncoding"));
-            if (engine != e || !e.Eligible(key) || job.Work != work || job.Removing || job.CleanedAt != null)
+            if (engine != e || e.Jobs.GetValueOrDefault(key) != job || !e.Eligible(key) || job.Work != work ||
+                job.Removing || job.Deleting || job.DeletePending || job.CleanedAt != null)
                 throw new IOException("工作目錄已變更，請重新整理。");
             return result;
         }
@@ -71,7 +72,7 @@ internal sealed partial class DesktopModel
                 throw new IOException("檔案已被其他程式修改，請重新開啟後再編輯。");
             var source = TextFileCodec.Decode(data, big5First, S(a, "encoding"));
             if (action == "read") return new { source.Text, source.Format, version };
-            if (engine != e || !e.CanEdit(key)) throw new InvalidOperationException("已失去寫入權限。");
+            if (engine != e || e.Jobs.GetValueOrDefault(key) != job || !e.CanEdit(key)) throw new InvalidOperationException("已失去寫入權限。");
             if (source.Format.Name != S(a, "source"))
                 throw new IOException("解碼設定已變更，請重新確認檔案編碼。");
             var convert = S(a, "convert");
@@ -102,7 +103,7 @@ internal sealed partial class DesktopModel
                 if (!terminals.TryGetValue(key, out var term) || term.Exited)
                 {
                     var shell = await PowerShellHost.Current;
-                    if (engine != e || !e.CanEdit(key) || terminals.GetValueOrDefault(key) != term)
+                    if (engine != e || e.Jobs.GetValueOrDefault(key) != job || !e.CanEdit(key) || terminals.GetValueOrDefault(key) != term)
                         throw new InvalidOperationException("終端狀態已變更。");
                     if (term != null) await CloseTerminal(key);
                     terminals[key] = new PowerShellTerminal(root, shell, text => owner.Dispatcher.BeginInvoke(() => send(new { type = "terminal", key, text })));

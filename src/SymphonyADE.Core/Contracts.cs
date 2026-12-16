@@ -21,6 +21,7 @@ public interface IWorkspaceManager
     Task Restore(Checkout work, CancellationToken ct);
     Task<Inspection> Inspect(Job job, CancellationToken ct);
     Task Remove(Job job, string[] approvedExtras, CancellationToken ct);
+    Task Discard(Job job, Func<Task> beforeRemove, Action beginRemoval, CancellationToken ct);
 }
 public interface IReviewService
 {
@@ -42,6 +43,8 @@ public interface IStateStore : IDisposable
 {
     void Save(Job job);
     Job[] Jobs();
+    void DeleteJob(string key);
+    string[] ManualOnly();
     void Log(string key, Activity activity);
     Activity[] Read(string key, int limit = 300);
 }

@@ -58,7 +58,7 @@ export function gitPanel({ $, rpc, btn, ico, escape }, active, updateDiff) {
     (err, file) => updateDiff(file, null, err.message),
   )
   function visibility(force = false) {
-    const visible = job?.eligible && !document.hidden && $('studio').getClientRects().length
+    const visible = job?.eligible && !document.hidden && !$('studio').inert && $('studio').getClientRects().length
     const file = active()
     status(visible && !$('inspector').hidden && !$('git').hidden ? job.key : null, force)
     working(visible && file?.kind === 'working' ? file : null, force)

@@ -43,6 +43,7 @@ public sealed class Store : IStateStore, ICodexOwnerStore
             var folder = Directory.CreateDirectory(Path.Combine(data ?? Home, info.Id.ToString("N")));
             db = Open(Path.Combine(folder.FullName, "state.db"));
             Execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, body TEXT NOT NULL)");
+            Execute("CREATE TABLE IF NOT EXISTS manual_only (id TEXT PRIMARY KEY)");
             Execute("CREATE TABLE IF NOT EXISTS codex_owner (id INTEGER PRIMARY KEY, body TEXT NOT NULL)");
             Execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, task TEXT, body TEXT)");
             Execute("CREATE INDEX IF NOT EXISTS event_task ON events(task,id)");
@@ -101,15 +102,18 @@ public sealed class Store : IStateStore, ICodexOwnerStore
         cmd.Parameters.AddWithValue("$used", DateTime.UtcNow.Ticks);
         cmd.ExecuteNonQuery();
     }
-    void Execute(string query, string? id = null, object? value = null)
+    void Execute(string query, string? id = null, object? value = null, bool atomic = false)
     {
         lock (gate)
         {
+            using var transaction = atomic ? db.BeginTransaction() : null;
             using var cmd = db.CreateCommand();
+            cmd.Transaction = transaction;
             cmd.CommandText = query;
             if (id != null) cmd.Parameters.AddWithValue("$id", id);
             if (value != null) cmd.Parameters.AddWithValue("$body", JsonSerializer.Serialize(value));
             cmd.ExecuteNonQuery();
+            transaction?.Commit();
         }
     }
     T[] Query<T>(string sql, string? id = null)
@@ -141,7 +145,18 @@ public sealed class Store : IStateStore, ICodexOwnerStore
     }
     public void SaveOwner(CodexOwner value) => Execute("INSERT OR REPLACE INTO codex_owner VALUES(1,$body)",
         value: ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(value), null, DataProtectionScope.CurrentUser));
-    public void Save(Job job) => Execute("INSERT OR REPLACE INTO jobs VALUES($id,$body)", job.Key, job);
+    public void Save(Job job)
+    {
+        const string save = "INSERT OR REPLACE INTO jobs VALUES($id,$body);";
+        bool manual = !job.Automatic && job.Phase == Phase.Queued;
+        Execute(manual ? save + "DELETE FROM manual_only WHERE id=$id" : save, job.Key, job, atomic: manual);
+    }
+    public void DeleteJob(string key) => Execute("""
+        DELETE FROM events WHERE task=$id;
+        DELETE FROM jobs WHERE id=$id;
+        INSERT OR IGNORE INTO manual_only(id) VALUES($id);
+        """, key, atomic: true);
+    public string[] ManualOnly() => Query<string>("SELECT json_quote(id) FROM manual_only");
     public Job[] Jobs() => Query<Job>("SELECT body FROM jobs");
     public void Log(string key, Activity activity) => Execute("INSERT INTO events(task,body) VALUES($id,$body)", key, activity);
     public Activity[] Read(string key, int limit = 300) => Query<Activity>($"SELECT body FROM events WHERE task=$id ORDER BY id DESC LIMIT {Math.Clamp(limit, 1, 10000)}", key).Reverse().ToArray();

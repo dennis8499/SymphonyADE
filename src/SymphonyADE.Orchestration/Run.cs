@@ -7,6 +7,7 @@ public sealed partial class Engine
         public CancellationTokenSource Cancel { get; } = cancel;
         public Task Task { get; set; } = Task.CompletedTask;
         public IAgentSession? Agent;
+        public Exception? ShutdownFailure;
         public bool Disqualified;
     }
     async Task Execute(Job job, Run run)
@@ -27,6 +28,7 @@ public sealed partial class Engine
             var work = job.Work = await git.Prepare(job, ct);
             job.CreateHookPending |= create;
             store.Save(job);
+            ct.ThrowIfCancellationRequested();
             var report = await RequireCodex(job, settings, ct);
             var flow = loader.Load(work.Path, job, settings);
             void Notice(string text) => Log(job, "status", text);
@@ -54,7 +56,8 @@ public sealed partial class Engine
                     string last = "";
                     string prompt = flow.Prompt + "\n" + continuation +
                         "\n若需要使用者回答，請使用提問工具，或讓最後訊息以 [QUESTION] 開頭。需要下一回合繼續工作請以 [CONTINUE] 開頭。完成後直接總結並列出驗證結果。";
-                    await using (var agent = sessions(settings))
+                    var agent = sessions(settings);
+                    try
                     {
                         run.Agent = agent;
                         if (report != null)
@@ -70,6 +73,7 @@ public sealed partial class Engine
                         }
                         await agent.Run(work.Path, job.Thread, prompt, e =>
                         {
+                            if (ct.IsCancellationRequested || running.GetValueOrDefault(job.Key) != run) return;
                             switch (e.Kind)
                             {
                                 case "thread":
@@ -83,7 +87,12 @@ public sealed partial class Engine
                                 default: Log(job, e.Kind, e.Text); break;
                             }
                         }, (request, token) => Ask(job, request, token), ct);
+                    }
+                    finally
+                    {
                         run.Agent = null;
+                        try { await agent.DisposeAsync(); }
+                        catch (Exception error) { run.ShutdownFailure = error; throw; }
                     }
                     ct.ThrowIfCancellationRequested();
                     if (last.TrimStart().StartsWith("[QUESTION]", StringComparison.Ordinal))
@@ -132,6 +141,8 @@ public sealed partial class Engine
     }
     async Task<Answer> Ask(Job job, Request q, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
+        if (job.Deleting || Jobs.GetValueOrDefault(job.Key) != job) throw new OperationCanceledException();
         var pending = new TaskCompletionSource<Answer>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (!requests.TryGetValue(job.Key, out var queue)) requests[job.Key] = queue = [];
         queue.Add((q, pending));
@@ -153,7 +164,7 @@ public sealed partial class Engine
     public void Reply(string key, string id, Answer answer)
     {
         var q = Pending(key);
-        if (!Eligible(key) || q == null || q.Id != id ||
+        if (!Eligible(key) || reserved.Contains(key) || q == null || q.Id != id ||
             (q.Kind == "input" || answer.Accept) && q.Questions.Any(x => x.Required &&
                 (!answer.Responses.TryGetValue(x.Id, out var value) || string.IsNullOrWhiteSpace(value))))
             throw new InvalidOperationException("問題已失效或回覆不完整。");
@@ -162,10 +173,10 @@ public sealed partial class Engine
     }
     public async Task Steer(string key, string text)
     {
-        if (!Eligible(key) || !running.TryGetValue(key, out var run) || run.Agent == null || requests.ContainsKey(key))
+        if (!Eligible(key) || reserved.Contains(key) || !running.TryGetValue(key, out var run) || run.Agent == null || requests.ContainsKey(key))
             throw new InvalidOperationException("目前沒有可補充指示的回合。");
         await run.Agent.Steer(text, run.Cancel.Token);
-        Log(Jobs[key], "user", text);
+        if (running.GetValueOrDefault(key) == run && !reserved.Contains(key)) Log(Jobs[key], "user", text);
     }
     async Task Capture(Job job, CancellationToken ct)
     {
@@ -174,13 +185,21 @@ public sealed partial class Engine
         job.Review = review;
         Set(job, review == null ? Phase.NoChanges : Phase.Review, review == null ? "沒有變更" : "已建立本機審查版本。");
     }
-    public async Task Stop(string key)
+    public Task Stop(string key)
+    {
+        if (reserved.Contains(key)) throw new InvalidOperationException("任務正在使用中。");
+        return StopRun(key);
+    }
+    async Task StopRun(string key)
     {
         if (running.TryGetValue(key, out var run))
         {
             run.Cancel.Cancel();
             await run.Task;
+            if (run.ShutdownFailure != null)
+                throw new IOException("無法確認 Codex 已停止，請先檢查執行中的程序。", run.ShutdownFailure);
         }
-        else if (Jobs[key].Phase is Phase.Queued or Phase.Retry) Set(Jobs[key], Phase.Paused, "已停止派工。");
+        if (Jobs.TryGetValue(key, out var job) && job.Phase is Phase.Queued or Phase.Retry)
+            Set(job, Phase.Paused, "已停止派工。");
     }
 }

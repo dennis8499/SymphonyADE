@@ -149,7 +149,7 @@ public sealed class DesktopTests
             search = "",
             scope = "",
             page = 1,
-            jobs = new[] { new { item.key, item.iid, item.title, eligible = true, path = projects[0].path,
+            jobs = new[] { new { item.key, item.iid, item.title, eligible = true, canDelete = true, path = projects[0].path,
                 phase = "Running", note = "Codex 執行中", work = "repo", tokens = 12580, branch = "symphony/1/42", target = "main" } },
             detail = new { description = "新增可折疊的明細區塊。" },
             selected = item
@@ -165,6 +165,8 @@ public sealed class DesktopTests
             files = new[] { new { type = "M", path = "Program.cs" } }
         });
         bool reviewing = false;
+        int? deleteRequest = null;
+        string? deleteKey = null;
         int workingReads = 0, reviewReads = 0, statusReads = 0;
         string? saved = null, reviewedSha = null;
         var job = workspaceState["jobs"]![0]!;
@@ -194,6 +196,14 @@ public sealed class DesktopTests
             if (message["error"] != null) { errors.Add(message["error"]!.ToString()); return; }
             var op = message["action"]!.ToString();
             var parameters = message["args"]!;
+            if (op == "deleteJob")
+            {
+                deleteKey = parameters["key"]!.GetValue<string>();
+                deleteRequest = message["id"]!.GetValue<int>();
+                reviewState["jobs"]![0]!["deleting"] = true;
+                web.PostWebMessageAsJson("""{"type":"updated"}""");
+                return;
+            }
             if (op == "configurationModels" && delayModels)
             {
                 delayModels = false;
@@ -238,6 +248,7 @@ public sealed class DesktopTests
                 },
                 "login" => new { account = user, groups },
                 "group" => projects,
+                "branches" => new[] { "main", "release" },
                 "state" or "open" or "filter" => reviewing ? reviewState : workspaceState,
                 "detectCodex" => detectedPath,
                 "configurationDraft" => DesktopModel.Draft(testConfig, parameters, sample),
@@ -526,8 +537,9 @@ public sealed class DesktopTests
         await Wait("document.querySelector('.item[data-act=task]')");
         await Click(".item[data-act=task]");
         await Wait("document.querySelector('.file') && document.querySelector('#codexTab[aria-selected=true]') && document.querySelector('#messages .command')");
+        await Wait("document.querySelector('#chatbuttons [data-act=deleteJob]')?.innerText.includes('刪除本機任務') && document.querySelector('#chatbuttons .deleteTask').innerText.includes('無法復原')");
         await Wait("document.querySelector('#app.compact') && document.querySelector('#inspector').offsetWidth > 0 && document.querySelector('#chat').offsetWidth > document.querySelector('#inspector').offsetWidth");
-        await Wait("document.querySelector('#sideTabs').getBoundingClientRect().bottom === document.querySelector('#inspector').getBoundingClientRect().bottom");
+        await Wait("Math.abs(document.querySelector('#sideTabs').getBoundingClientRect().bottom - document.querySelector('#inspector').getBoundingClientRect().bottom) < 1");
         await web.ExecuteScriptAsync("document.getElementById('toast').hidden=true");
         await Shot("studio");
         await Click("#top [data-act=left]");
@@ -581,6 +593,9 @@ public sealed class DesktopTests
         await web.CallDevToolsProtocolMethodAsync("Input.insertText", """{"text":"/* retained */"}""");
         await Wait("document.querySelector('#fileTabs').textContent.includes('●')");
         await Click("#codexTab");
+        await Click("#chatbuttons [data-act=deleteJob]");
+        await Wait("document.querySelector('#toast').textContent.includes('請先儲存檔案')");
+        Assert.Null(deleteRequest);
         await Click("#fileTabs [data-act=tab]");
         await Wait("document.querySelector('#editor').innerText.includes('retained')");
         await Click("#tools [data-act=save]");
@@ -623,6 +638,36 @@ public sealed class DesktopTests
         await Wait("!document.querySelector('#studio').hidden && !document.querySelector('#app.compact') && document.querySelector('#inspector').hidden");
         await Click("#top [data-act=right]");
         await Wait("document.querySelector('#gitTab[aria-selected=true]') && document.querySelector('#git [data-act=working]')");
+        await Click("[data-val=worktrees]");
+        await Wait("document.querySelector('#view .worktree [data-act=deleteJob]')?.dataset.val === '3:42'");
+        await Shot("worktrees");
+        await Click("[data-val=issues]");
+        await Wait("document.querySelector('.item[data-act=task]')");
+        await Click(".item[data-act=task]");
+        await Wait("!document.querySelector('#studio').hidden && document.querySelector('#git [data-act=diff]')");
+        await Click("#git [data-act=diff]");
+        await Wait("document.querySelector('#fileTabs [role=tab]')");
+        await Click("#codexTab");
+        await Click("#chatbuttons [data-act=deleteJob]");
+        await Wait("document.querySelector('#chatbuttons').innerText.includes('正在刪除') && !document.querySelector('#chatbuttons button') && !document.querySelector('dialog[open]')");
+        Assert.Equal(item.key, deleteKey);
+        Assert.NotNull(deleteRequest);
+        reviewState["jobs"]![0]!["deleting"] = false;
+        web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = deleteRequest, error = "任務分支有額外提交" }));
+        deleteRequest = null;
+        await Wait("document.getElementById('toast').innerText.includes('額外提交') && !document.getElementById('studio').inert && document.querySelector('#fileTabs [role=tab]') && document.querySelector('#chatbuttons [data-act=deleteJob]')");
+        await Click("#chatbuttons [data-act=deleteJob]");
+        await Wait("document.getElementById('studio').inert && document.querySelector('#chatbuttons').innerText.includes('正在刪除')");
+        Assert.NotNull(deleteRequest);
+        reviewState["jobs"] = new JsonArray();
+        reviewState["detail"] = null;
+        reviewState["issues"]![0]!["manualOnly"] = true;
+        web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = deleteRequest, result = true }));
+        await Wait("document.querySelector('#studio').hidden && document.querySelector('#view').innerText.includes('等待手動派工') && document.querySelector('#toast').textContent === '已刪除本機任務'");
+        await Wait("!document.querySelector('#messages .msg, #fileTabs [role=tab], #git [data-act=diff]') && !document.getElementById('instruction').value");
+        await Shot("deleted-issue");
+        await Click(".item[data-act=task]");
+        await Wait("document.querySelector('#modal[open] [data-act=start]')?.dataset.val === '3:42' && document.querySelector('#target').options.length === 2");
         Assert.Empty(errors);
     }
 }

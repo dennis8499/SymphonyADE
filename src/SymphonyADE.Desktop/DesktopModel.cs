@@ -42,7 +42,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         if (savingConfiguration) return false;
         if (configurationDirty && !Confirm("設定尚未儲存", "放棄尚未儲存的設定？")) return false;
         if (engine?.Critical == true || changing || connecting || dirty.Count > 0)
-        { MessageBox.Show(owner, "請先儲存尚未寫入的檔案，並等候發佈或清理完成。"); return false; }
+        { MessageBox.Show(owner, "請先儲存尚未寫入的檔案，並等候發佈、清理或刪除完成。"); return false; }
         return engine?.Busy != true && terminals.Count == 0 || Confirm("結束目前作業", "停止執行中的任務和終端？工作目錄將保留。");
     }
     bool Confirm(string caption, string body) => MessageBox.Show(owner, body, caption, MessageBoxButton.YesNo,
@@ -134,7 +134,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         codexNotification = notice;
         foreach (var job in engine.Jobs.Values)
         {
-            if (job.Phase == Phase.Waiting)
+            if (job.Phase == Phase.Waiting && !job.Deleting)
             {
                 if (seenWait.Add(job.Key)) notify($"{job.Project.Path} #{job.Issue.Iid} 等待回答");
             }
@@ -148,6 +148,9 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         job.Key,
         job.Phase,
         job.Note,
+        job.Deleting,
+        job.DeletePending,
+        canDelete = job.Unpublished && !job.Removing && !Current.Locked(job.Key),
         job.Target,
         job.Project.Path,
         job.Issue.Iid,
@@ -194,7 +197,11 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             e.RecheckAt,
             remember,
             projects = e.Projects.Values,
-            issues = all.Skip((page - 1) * 50).Take(50).Select(i => new { i.Key, i.Iid, i.Title, i.ProjectId, i.Created, i.Labels, i.Url }),
+            issues = all.Skip((page - 1) * 50).Take(50).Select(i => new
+            {
+                i.Key, i.Iid, i.Title, i.ProjectId, i.Created, i.Labels, i.Url,
+                manualOnly = e.RequiresManualStart(i.Key)
+            }),
             total = e.Issues.Count,
             filtered = all.Length,
             page,
@@ -294,6 +301,14 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
                 return await api!.Branches(id, default);
             case "start": Current.Invalidate(key); Current.Enqueue(key, S(a, "prompt"), S(a, "target")); return null;
             case "stop": await Current.Stop(key); return null;
+            case "deleteJob":
+                if (changing) throw new InvalidOperationException("切換工作區中，請稍後再試。");
+                if (dirty.Contains(key)) throw new InvalidOperationException("請先儲存檔案或關閉分頁並放棄編輯。");
+                if (terminals.ContainsKey(key)) throw new InvalidOperationException("請先關閉此任務的終端機。");
+                await Current.DeleteJob(key);
+                inspections.Remove(key);
+                seenWait.Remove(key);
+                return null;
             case "edit": await Current.Edit(key); return null;
             case "capture": await Current.Snapshot(key); return null;
             case "steer": await Current.Steer(key, S(a, "text")); return null;
@@ -312,9 +327,17 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
                 await Current.Publish(key, S(a, "nonce"), S(a, "title"), S(a, "description"), B(a, "encodingConfirmed")); return true;
             case "reconcile": await Current.Reconcile(key); return null;
             case "scan":
-                foreach (var item in Current.Jobs.Values.Where(j => j.Work != null && j.CleanedAt == null && !j.Busy).ToArray())
-                    try { inspections[item.Key] = await git!.Inspect(item, default); }
-                    catch (Exception ex) { inspections[item.Key] = new(0, Safe(ex.Message)); }
+                var workspace = Current;
+                foreach (var item in workspace.Jobs.Values.Where(j => j.Work != null && j.CleanedAt == null && !j.Busy).ToArray())
+                {
+                    if (engine != workspace) break;
+                    if (item.Deleting || item.DeletePending || workspace.Jobs.GetValueOrDefault(item.Key) != item) continue;
+                    Inspection result;
+                    try { result = await git!.Inspect(item, default); }
+                    catch (Exception ex) { result = new(0, Safe(ex.Message)); }
+                    if (engine == workspace && workspace.Jobs.GetValueOrDefault(item.Key) == item && !item.Deleting && !item.DeletePending)
+                        inspections[item.Key] = result;
+                }
                 return null;
             case "restore": await Current.Restore(key); inspections.Remove(key); return null;
             case "clean": return await Clean(a["keys"]!.Deserialize<string[]>()!);

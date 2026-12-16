@@ -104,6 +104,52 @@ public class RulesTests
         Assert.Throws<ArgumentOutOfRangeException>(() => poll.Configure(0, true));
     }
     [Fact]
+    public void SQLiteDeletionForgetsOnlyOneJobAndRetainsManualStartAcrossReopen()
+    {
+        var root = Directory.CreateTempSubdirectory("ade-delete-").FullName;
+        var settings = Config with { Root = root };
+        var job = Job();
+        job.Mr = null;
+        job.Phase = Phase.Paused;
+        job.DeletePending = true;
+        job.Thread = "old";
+        var other = new Job(job.Issue with { ProjectId = 12 }, job.Project with { Id = 12 }, "main");
+        try
+        {
+            using (var store = new Store(settings, root))
+            {
+                store.Save(job);
+                store.Save(other);
+                store.Log(job.Key, new(Now, "message", "discard"));
+                store.Log(other.Key, new(Now, "message", "keep"));
+            }
+            using (var store = new Store(settings, root))
+            {
+                Assert.True(store.Jobs().Single(j => j.Key == job.Key).DeletePending);
+                store.DeleteJob(job.Key);
+            }
+            using (var store = new Store(settings, root))
+            {
+                Assert.Equal(other.Key, Assert.Single(store.Jobs()).Key);
+                Assert.Empty(store.Read(job.Key));
+                Assert.Equal("keep", Assert.Single(store.Read(other.Key)).Text);
+                Assert.Equal(job.Key, Assert.Single(store.ManualOnly()));
+                store.Save(new(job.Issue, job.Project, "release"));
+            }
+            using var reopened = new Store(settings, root);
+            Assert.Empty(reopened.ManualOnly());
+            var fresh = reopened.Jobs().Single(j => j.Key == job.Key);
+            Assert.Null(fresh.Thread);
+            Assert.Null(fresh.Review);
+            Assert.Equal("release", fresh.Target);
+        }
+        finally
+        {
+            if (Paths.Same(Path.GetDirectoryName(root)!, Path.GetTempPath()) && Path.GetFileName(root).StartsWith("ade-delete-"))
+                Directory.Delete(root, true);
+        }
+    }
+    [Fact]
     public void SQLiteRecoveryAndWorkflowReload()
     {
         string root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "ade-state-" + Guid.NewGuid().ToString("N"))).FullName;

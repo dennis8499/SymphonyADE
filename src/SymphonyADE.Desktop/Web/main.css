@@ -1068,13 +1068,48 @@ hr {
 }
 #compose .between {
   justify-content: end;
+  flex-wrap: wrap;
 }
 #shortcut {
   margin-right: auto;
   padding-left: 4px;
 }
+#chatbuttons {
+  display: contents;
+}
 #chatbuttons .actions {
   justify-content: end;
+}
+.deleteTask {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 3px;
+}
+#chatbuttons .deleteTask {
+  order: -1;
+  margin-right: auto;
+}
+.deleteTask button {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 35%, transparent);
+}
+.deleteTask button:hover {
+  background: color-mix(in srgb, var(--bad) 12%, var(--panel));
+  border-color: var(--bad);
+}
+.deleteTask small {
+  font-size: 11px;
+}
+.worktree {
+  flex-wrap: wrap;
+}
+.worktree .grow {
+  flex-basis: 180px;
+}
+.worktree .deleteTask {
+  align-items: end;
+  margin-left: auto;
 }
 #reply:not(:empty) {
   padding: 14px;

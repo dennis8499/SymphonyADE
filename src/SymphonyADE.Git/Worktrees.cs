@@ -38,8 +38,9 @@ public sealed partial class Worktrees(Settings settings, string token) : IWorksp
             if (!Directory.Exists(repo))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(repo)!);
-                await git.Run(Root, ct, ["init", "--bare", repo]);
-                await File.WriteAllTextAsync(marker, settings.Identity + "|" + job.Project.Id, ct);
+                ct.ThrowIfCancellationRequested();
+                await git.Run(Root, CancellationToken.None, ["init", "--bare", repo]);
+                await File.WriteAllTextAsync(marker, settings.Identity + "|" + job.Project.Id);
             }
             Paths.NoLink(marker);
             Require(File.Exists(marker) && await File.ReadAllTextAsync(marker, ct) == settings.Identity + "|" + job.Project.Id,
@@ -50,9 +51,11 @@ public sealed partial class Worktrees(Settings settings, string token) : IWorksp
                 $"+refs/heads/{job.Target}:{target}"], auth: true);
             var sha = await Read(repo, ct, "rev-parse", target);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            await Read(repo, ct, "worktree", "add", "-b", branch, path, sha);
+            // Finish registering a checkout once add starts. The caller saves it before observing cancellation.
+            ct.ThrowIfCancellationRequested();
+            await Read(repo, CancellationToken.None, "worktree", "add", "-b", branch, path, sha);
             var work = new Checkout(repo, path, branch, job.Target, sha, Guid.NewGuid().ToString("N"));
-            await Mark(work, ct);
+            await Mark(work, CancellationToken.None);
             return work;
         }
         finally { gate.Release(); }
@@ -74,11 +77,15 @@ public sealed partial class Worktrees(Settings settings, string token) : IWorksp
     async Task Mark(Checkout w, CancellationToken ct) =>
         await File.WriteAllTextAsync(await Metadata(w, ct), w.Id, ct);
 
+    async Task<string[][]> Entries(Checkout w, CancellationToken ct)
+    {
+        var list = await git.Run(w.Repository, ct, ["worktree", "list", "--porcelain", "-z"]);
+        return list.Split("\0\0", StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split('\0')).ToArray();
+    }
     public async Task Check(Checkout w, CancellationToken ct)
     {
         Require(await File.ReadAllTextAsync(await Metadata(w, ct), ct) == w.Id);
-        var list = await git.Run(w.Repository, ct, ["worktree", "list", "--porcelain", "-z"]);
-        var entry = list.Split("\0\0", StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split('\0'))
+        var entry = (await Entries(w, ct))
             .SingleOrDefault(row => row[0].StartsWith("worktree ", StringComparison.Ordinal) && Paths.Same(row[0][9..], w.Path));
         Require(entry != null && entry.Contains("branch refs/heads/" + w.Branch) && !entry.Any(v => v.StartsWith("locked", StringComparison.Ordinal)));
     }
@@ -104,7 +111,10 @@ public sealed partial class Worktrees(Settings settings, string token) : IWorksp
         if (status != "") reason = "含未提交、暫存或未追蹤的檔案";
         var extras = (await git.Run(w.Path, ct, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z"]))
             .Split('\0', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal).ToArray();
-        long bytes = await Task.Run(() =>
+        return new(await ScanTree(w, ct), reason, extras);
+    }
+    static Task<long> ScanTree(Checkout w, CancellationToken ct, bool checkInUse = false) =>
+        Task.Run(() =>
         {
             long size = 0;
             var dirs = new Stack<DirectoryInfo>();
@@ -114,13 +124,26 @@ public sealed partial class Worktrees(Settings settings, string token) : IWorksp
                 {
                     ct.ThrowIfCancellationRequested();
                     Require(!entry.Attributes.HasFlag(FileAttributes.ReparsePoint), "包含連結，請手動檢查。");
-                    if (entry is DirectoryInfo sub) { Require(sub.Name != ".git", "包含巢狀儲存庫。"); dirs.Push(sub); }
-                    else size += ((FileInfo)entry).Length;
+                    if (entry.Name.Equals(".git", StringComparison.OrdinalIgnoreCase))
+                        Require(entry is FileInfo && Paths.Same(dir.FullName, w.Path), "包含巢狀儲存庫。");
+                    if (entry is DirectoryInfo sub) { dirs.Push(sub); continue; }
+                    if (entry.Name.Equals("HEAD", StringComparison.OrdinalIgnoreCase) &&
+                        Directory.Exists(Path.Combine(dir.FullName, "objects")) && Directory.Exists(Path.Combine(dir.FullName, "refs")))
+                        throw new IOException("包含巢狀 Git 儲存庫。");
+                    size += ((FileInfo)entry).Length;
+                    if (!checkInUse) continue;
+                    // On Windows Git can unlink .git before it encounters a locked file.
+                    try
+                    {
+                        using var handle = File.OpenHandle(entry.FullName, FileMode.Open, FileAccess.Read, FileShare.None);
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        throw new IOException("檔案正在使用或無法存取，請關閉後重試。" + Path.GetRelativePath(w.Path, entry.FullName), ex);
+                    }
                 }
             return size;
         }, ct);
-        return new(bytes, reason, extras);
-    }
     public async Task Remove(Job job, string[] approvedExtras, CancellationToken ct)
     {
         var check = await Inspect(job, ct);

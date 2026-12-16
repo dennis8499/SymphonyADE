@@ -46,6 +46,7 @@ public sealed class WorktreeTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
         Directory.CreateDirectory(repo);
         await Git(repo, "init", "--bare", "-b", "main");
+        await File.WriteAllTextAsync(Path.Combine(repo, "symphony-project"), cfg.Identity + "|" + p.Id);
         var seed = Directory.CreateDirectory(Path.Combine(root, "seed")).FullName;
         await Git(seed, "init", "-b", "main");
         await File.WriteAllTextAsync(Path.Combine(seed, ".gitignore"), "bin/\n.env\n");
@@ -55,9 +56,120 @@ public sealed class WorktreeTests : IDisposable
         await Git(seed, "push", repo, "main");
         var sha = await Git(seed, "rev-parse", "HEAD");
         await Git(repo, "branch", "symphony/4/5", sha);
-        j.Work = new(repo, dir, "symphony/4/5", "main", sha, "fixture");
+        j.Work = new(repo, dir, "symphony/4/5", "main", sha, Guid.NewGuid().ToString("N"));
         await svc.Restore(j.Work, CancellationToken.None);
         return (svc, j);
+    }
+    static Task Discard(Worktrees service, Job job, Func<Task>? hook = null) =>
+        service.Discard(job, hook ?? (() => Task.CompletedTask), () => job.DeletePending = true, default);
+
+    [Fact]
+    public async Task DiscardRemovesDirtyWorkAndOwnedRefsOnlyAndReleasesTheBranchName()
+    {
+        var (svc, j) = await Prepare();
+        var w = j.Work!;
+        var tracked = Path.Combine(w.Path, "訂單.sql");
+        await File.WriteAllTextAsync(tracked, "staged");
+        await Git(w.Path, "add", ".");
+        await File.WriteAllTextAsync(tracked, "unstaged");
+        await File.WriteAllTextAsync(Path.Combine(w.Path, ".env"), "ignored");
+        await File.WriteAllTextAsync(Path.Combine(w.Path, "new.txt"), "untracked");
+        j.Review = await svc.Snapshot(j, default);
+        await File.WriteAllTextAsync(tracked, "next version");
+        await svc.Snapshot(j, default); // A snapshot ref may exist before the job was saved.
+        await Git(w.Repository, "update-ref", "refs/symphony/other/keep", w.Base);
+        await Git(w.Repository, "branch", "symphony/4/50", w.Base);
+        await Assert.ThrowsAsync<IOException>(() => svc.Remove(j, [], default));
+        int hooks = 0;
+        await Discard(svc, j, () => { hooks++; return Task.CompletedTask; });
+        Assert.True(j.DeletePending);
+        Assert.False(Directory.Exists(w.Path));
+        Assert.Equal("", await Git(w.Repository, "for-each-ref", "refs/symphony/" + w.Id, "refs/heads/" + w.Branch));
+        Assert.Equal(w.Base, await Git(w.Repository, "rev-parse", "refs/symphony/other/keep"));
+        Assert.Equal(w.Base, await Git(w.Repository, "rev-parse", "symphony/4/50"));
+        await Discard(svc, j, () => { hooks++; return Task.CompletedTask; }); // SQLite commit was interrupted.
+        Assert.Equal(1, hooks);
+        await Git(w.Repository, "worktree", "add", "-b", w.Branch, w.Path, w.Base);
+        Assert.False(File.Exists(Path.Combine(w.Path, ".env")));
+        Assert.False(File.Exists(Path.Combine(w.Path, "new.txt")));
+        await Assert.ThrowsAnyAsync<IOException>(() => Discard(svc, j));
+        Assert.True(Directory.Exists(w.Path));
+    }
+
+    [Fact]
+    public async Task InterruptedRefTransactionPreservesBranchAndReviewForRetry()
+    {
+        var (svc, j) = await Prepare();
+        var w = j.Work!;
+        await File.WriteAllTextAsync(Path.Combine(w.Path, "change.txt"), "new");
+        j.Review = await svc.Snapshot(j, default);
+        var reviewRef = $"refs/symphony/{w.Id}/{j.Review!.Sha}";
+        var blocker = Path.Combine(w.Repository, reviewRef + ".lock");
+        await File.WriteAllTextAsync(blocker, "");
+        await Assert.ThrowsAsync<IOException>(() => Discard(svc, j));
+        Assert.False(Directory.Exists(w.Path));
+        Assert.True(j.DeletePending);
+        Assert.Equal(w.Base, await Git(w.Repository, "rev-parse", w.Branch));
+        Assert.Equal(j.Review.Sha, await Git(w.Repository, "rev-parse", reviewRef));
+        File.Delete(blocker);
+        j.Recover();
+        await Discard(svc, j);
+        Assert.Equal("", await Git(w.Repository, "for-each-ref", reviewRef, "refs/heads/" + w.Branch));
+    }
+
+    [Fact]
+    public async Task DiscardCanRetryAfterAFileIsUnlocked()
+    {
+        var (svc, j) = await Prepare();
+        var work = j.Work!;
+        var file = Path.Combine(work.Path, "locked.txt");
+        await using (var locked = File.Open(file, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+        {
+            var ex = await Assert.ThrowsAsync<IOException>(() => Discard(svc, j));
+            Assert.Contains("locked.txt", ex.Message);
+            Assert.False(j.DeletePending);
+            Assert.True(File.Exists(Path.Combine(work.Path, ".git")));
+            Assert.True(File.Exists(Path.Combine(work.Path, "訂單.sql")));
+            Assert.Equal(work.Base, await Git(work.Repository, "rev-parse", work.Branch));
+        }
+        await Discard(svc, j);
+        Assert.False(Directory.Exists(work.Path));
+    }
+
+    [Fact]
+    public async Task DiscardRechecksCommitAfterHookAndGuardsOwnershipAndNestedRepositories()
+    {
+        var (svc, j) = await Prepare();
+        var w = j.Work!;
+        j.Work = w with { Id = Guid.NewGuid().ToString("N") };
+        await Assert.ThrowsAsync<IOException>(() => Discard(svc, j));
+        j.Work = w;
+        var inner = Directory.CreateDirectory(Path.Combine(w.Path, "bin")).FullName;
+        var nested = Path.Combine(inner, ".git");
+        await File.WriteAllTextAsync(nested, "gitdir: other");
+        await Assert.ThrowsAsync<IOException>(() => Discard(svc, j));
+        File.Delete(nested);
+        await Assert.ThrowsAsync<IOException>(() => Discard(svc, j, () => Git(w.Path,
+            "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-m", "manual")));
+        var ex = await Assert.ThrowsAsync<IOException>(() => Discard(svc, j));
+        Assert.Contains("額外提交", ex.Message);
+        Assert.False(j.DeletePending);
+        Assert.Equal("manual", await Git(w.Path, "log", "-1", "--format=%s"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DiscardCanFinishAfterOrdinaryCleanupOrInterruptedRefDeletion(bool cleaned)
+    {
+        var (svc, j) = await Prepare();
+        var w = j.Work!;
+        await svc.Remove(j, [], default);
+        await Assert.ThrowsAsync<IOException>(() => Discard(svc, j));
+        if (cleaned) j.CleanedAt = DateTimeOffset.UtcNow;
+        else j.DeletePending = true;
+        await Discard(svc, j, () => throw new InvalidOperationException("No directory to run a hook in"));
+        Assert.Equal("", await Git(w.Repository, "for-each-ref", "refs/heads/" + w.Branch));
     }
     [Fact]
     public async Task WorkingDiffReadsHeadAndDiskWithoutChangingIndexOrCreatingReview()

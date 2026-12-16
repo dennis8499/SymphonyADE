@@ -10,7 +10,10 @@ public sealed class EngineTests
         public readonly List<Job> Seed = [];
         public readonly Clock Time = new(Now);
         public string? Revoked;
-        public int Pushes, Posts, Removals, Restores;
+        public int Pushes, Posts, Removals, Restores, Discards;
+        public bool InUse, KeepRunning, FailBeforeRemove, FailDiscard, FailShutdown;
+        public TaskCompletionSource? FinishPrepare, FinishDiscard;
+        public readonly HashSet<string> Manual = [];
         public bool RevokeDuringPush, Offline, Uncertain;
         public string[] Ignored = [];
         public Merge? Remote;
@@ -29,7 +32,7 @@ public sealed class EngineTests
         {
             Sessions.Add(settings);
             return new Agent(this);
-        }, _ => false, Time, environment);
+        }, _ => InUse, Time, environment);
         public Task<Account> Authenticate(CancellationToken ct) => Offline ? throw new HttpRequestException() : Task.FromResult(Config.User);
         public Task<Group[]> Groups(CancellationToken ct) => Task.FromResult(new[] { Config.Group });
         public Task<Project[]> Projects(long group, CancellationToken ct) => Task.FromResult(Available);
@@ -53,12 +56,23 @@ public sealed class EngineTests
             if (Uncertain) throw new HttpRequestException();
             return Task.FromResult(Remote);
         }
-        public Task<Checkout> Prepare(Job j, CancellationToken ct) => Task.FromResult(new Checkout("repo", j.Key,
-            Eligibility.Branch(7, j.Issue.Iid), "main", "base", "id"));
+        public async Task<Checkout> Prepare(Job j, CancellationToken ct)
+        {
+            if (FinishPrepare != null) await FinishPrepare.Task;
+            return new Checkout("repo", j.Key, Eligibility.Branch(7, j.Issue.Iid), j.Target, "base", "id");
+        }
         public Task Check(Checkout w, CancellationToken ct) => Task.CompletedTask;
         public Task Restore(Checkout w, CancellationToken ct) { Restores++; return Task.CompletedTask; }
         public Task<Inspection> Inspect(Job j, CancellationToken ct) => Task.FromResult(new Inspection(20, null, Ignored));
         public Task Remove(Job j, string[] approved, CancellationToken ct) { Removals++; return Task.CompletedTask; }
+        public async Task Discard(Job job, Func<Task> beforeRemove, Action beginRemoval, CancellationToken ct)
+        {
+            await beforeRemove();
+            beginRemoval();
+            Discards++;
+            if (FailDiscard) throw new IOException("Git failed");
+            if (FinishDiscard != null) await FinishDiscard.Task.WaitAsync(ct);
+        }
         public Task<Review?> Snapshot(Job j, CancellationToken ct) => Task.FromResult(RulesTests.Job().Review);
         public EncodingNotice[] Notices = [];
         public Task<FileDiff> Diff(Job j, string file, CancellationToken ct, bool big5First = false,
@@ -71,9 +85,12 @@ public sealed class EngineTests
         public Task Align(Job j, CancellationToken ct) => Task.CompletedTask;
         public Workflow Load(string path, Job j, RunSettings settings) => new("test", []);
         public Task Hook(string name, Checkout w, Workflow flow, CancellationToken ct, Action<string>? notice = null) =>
+            name == "before_remove" && FailBeforeRemove ? throw new IOException("hook failed") :
             name == "after_run" && AfterRunFailure is { } state
                 ? throw new CodexBlockedException(state, "after_run blocked") : Task.CompletedTask;
-        public void Save(Job j) { }
+        public void Save(Job j) { if (!j.Automatic && j.Phase == Phase.Queued) Manual.Remove(j.Key); }
+        public string[] ManualOnly() => [.. Manual];
+        public void DeleteJob(string key) { Seed.RemoveAll(j => j.Key == key); Manual.Add(key); }
         public Job[] Jobs() => [.. Seed];
         public void Log(string k, Activity activity) { }
         public Activity[] Read(string k, int count) => [];
@@ -91,6 +108,7 @@ public sealed class EngineTests
                 if (f.OnConnect != null) EnvironmentChecked?.Invoke(f.OnConnect);
                 f.Threads.Add(thread);
                 receive(new("thread", thread ?? "new-thread"));
+                if (f.KeepRunning) await Task.Delay(Timeout.Infinite, ct);
                 if (f.ExceedOnce)
                 {
                     f.ExceedOnce = false;
@@ -108,13 +126,184 @@ public sealed class EngineTests
             finally { f.Current--; }
         }
         public Task Steer(string text, CancellationToken ct) => Task.CompletedTask;
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        public ValueTask DisposeAsync() => f.FailShutdown ? ValueTask.FromException(new IOException("still running")) : ValueTask.CompletedTask;
     }
     static void Answer(Engine e, string key) => e.Reply(key, "id", new(new() { { "q", "ok" } }));
     static async Task Until(Func<bool> condition)
     {
         using var end = new CancellationTokenSource(4000);
         while (!condition()) await Task.Delay(10, end.Token);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DeleteStopsOneRunBeforeDiscardAndWaitsForManualStartAcrossSyncAndRestart(bool running)
+    {
+        const string key = "11:13";
+        var f = new Fake { KeepRunning = running, MultipleRequests = true, FinishDiscard = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        await using (var e = f.Create())
+        {
+            await e.Refresh();
+            var job = e.Jobs[key];
+            Assert.Equal(running ? Phase.Running : Phase.Waiting, job.Phase);
+            var deleting = e.DeleteJob(key);
+            try
+            {
+                await Until(() => f.Discards == 1);
+                Assert.True(job.Deleting && e.Locked(key) && e.Critical);
+                Assert.Null(e.Pending(key));
+                Assert.Equal(1, f.Current);
+                Assert.Throws<InvalidOperationException>(() => Answer(e, key));
+                Assert.Throws<InvalidOperationException>(() => e.Enqueue(key, "", ""));
+                await Assert.ThrowsAsync<InvalidOperationException>(() => e.DeleteJob(key));
+                await e.Refresh();
+                Assert.Same(job, e.Jobs[key]);
+            }
+            finally { f.FinishDiscard.SetResult(); }
+            await deleting;
+            Assert.False(e.Critical);
+            Assert.True(e.Issues.ContainsKey(key));
+            Assert.True(e.RequiresManualStart(key));
+            Assert.False(e.RequiresManualStart("12:13"));
+            Assert.True(e.Jobs.ContainsKey("12:13"));
+            Assert.False(e.Jobs.ContainsKey(key));
+            Assert.Throws<InvalidOperationException>(() => e.Enqueue(key, "", "", true));
+            await e.Tick();
+            await e.Refresh();
+            Assert.False(e.Jobs.ContainsKey(key));
+        }
+        await using var next = f.Create();
+        await next.Refresh();
+        Assert.False(next.Jobs.ContainsKey(key));
+        Assert.True(next.RequiresManualStart(key));
+        await next.Stop("11:14");
+        var fresh = next.Enqueue(key, "new", "release");
+        Assert.False(next.RequiresManualStart(key));
+        Assert.Empty(f.Manual);
+        Assert.Null(f.Threads.Last());
+        Assert.Equal("release", fresh.Target);
+        Assert.Empty(fresh.History);
+        Assert.Equal(1, f.Discards);
+        Assert.Equal(0, f.Pushes + f.Posts);
+    }
+
+    [Fact]
+    public async Task DeletePreservesCheckoutIfAgentShutdownFails()
+    {
+        var f = new Fake { FailShutdown = true };
+        await using var e = f.Create();
+        e.Configure(f.Config with { Projects = [new(11)] });
+        await e.Refresh();
+        var job = e.Enqueue("11:13", "", "");
+        var ex = await Assert.ThrowsAsync<IOException>(() => e.DeleteJob(job.Key));
+        Assert.Contains("無法確認 Codex 已停止", ex.Message);
+        Assert.Equal(0, f.Discards);
+        Assert.Same(job, e.Jobs[job.Key]);
+        Assert.False(job.DeletePending || e.Critical);
+    }
+
+    [Fact]
+    public async Task DeleteDuringPrepareWaitsForCheckoutAndNeverStartsAgent()
+    {
+        var f = new Fake { FinishPrepare = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        await using var e = f.Create();
+        e.Configure(f.Config with { Projects = [new(11)] });
+        await e.Refresh();
+        var job = e.Enqueue("11:13", "", "");
+        Assert.Null(job.Work);
+        var deletion = e.DeleteJob(job.Key);
+        f.FinishPrepare.SetResult();
+        await deletion;
+        Assert.NotNull(job.Work);
+        Assert.Empty(f.Sessions);
+        Assert.Equal(1, f.Discards);
+        Assert.Empty(e.Jobs);
+    }
+
+    [Theory]
+    [InlineData(Phase.Queued)]
+    [InlineData(Phase.Retry)]
+    [InlineData(Phase.Paused)]
+    [InlineData(Phase.Failed)]
+    [InlineData(Phase.NoChanges)]
+    [InlineData(Phase.Editing)]
+    [InlineData(Phase.Ineligible)]
+    public async Task DeleteUnpublishedJobWithoutRequiringCurrentEligibility(Phase phase)
+    {
+        var f = new Fake();
+        await using var e = f.Create();
+        var job = RulesTests.Job();
+        job.Mr = null;
+        job.Phase = phase;
+        if (phase is Phase.Queued or Phase.Retry) job.Work = null;
+        e.Jobs.Add(job.Key, job);
+        await e.DeleteJob(job.Key);
+        Assert.Empty(e.Jobs);
+        Assert.Equal(job.Work == null ? 0 : 1, f.Discards);
+        Assert.True(e.RequiresManualStart(job.Key));
+    }
+
+    [Fact]
+    public async Task DeleteBlocksPublishedOrInUseAndKeepsReviewOnHookFailure()
+    {
+        var f = new Fake();
+        await using var e = f.Create();
+        var job = RulesTests.Job();
+        e.Jobs.Add(job.Key, job);
+        Task Delete() => e.DeleteJob(job.Key);
+        job.Phase = Phase.Review;
+        await Assert.ThrowsAsync<InvalidOperationException>(Delete);
+        job.Mr = null;
+        foreach (var phase in new[] { Phase.Published, Phase.Publishing, Phase.Merged, Phase.Uncertain })
+        {
+            job.Phase = phase;
+            await Assert.ThrowsAsync<InvalidOperationException>(Delete);
+        }
+        job.Phase = Phase.Review;
+        job.Pushed = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(Delete);
+        job.Pushed = false;
+        job.PostPending = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(Delete);
+        job.PostPending = false;
+        f.InUse = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(Delete);
+        f.InUse = false;
+        f.FailBeforeRemove = true;
+        await Assert.ThrowsAsync<IOException>(Delete);
+        Assert.False(job.DeletePending || job.Deleting || e.Locked(job.Key));
+        Assert.Equal(Phase.Review, job.Phase);
+        Assert.Equal(0, f.Discards);
+        f.FailBeforeRemove = false;
+        await Delete();
+        Assert.Empty(e.Jobs);
+    }
+
+    [Fact]
+    public async Task InterruptedDeleteOnlyAllowsRetryEvenAfterRecovery()
+    {
+        var f = new Fake { FailDiscard = true };
+        var job = RulesTests.Job();
+        job.Phase = Phase.Review;
+        job.Mr = null;
+        f.Seed.Add(job);
+        await using (var e = f.Create())
+        {
+            await Assert.ThrowsAsync<IOException>(() => e.DeleteJob(job.Key));
+            Assert.True(job.DeletePending);
+            Assert.False(e.RequiresManualStart(job.Key));
+        }
+        await using var again = f.Create();
+        await again.Refresh();
+        Assert.Equal(Phase.Paused, job.Phase);
+        Assert.Throws<InvalidOperationException>(() => again.Enqueue(job.Key, "", ""));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => again.Edit(job.Key));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => again.Remove(job.Key, false, []));
+        f.FailDiscard = false;
+        await again.DeleteJob(job.Key);
+        Assert.DoesNotContain(job.Key, again.Jobs.Keys);
+        Assert.True(again.RequiresManualStart(job.Key));
     }
 
     sealed class Runtime : ICodexEnvironmentService
