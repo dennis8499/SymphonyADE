@@ -1,0 +1,143 @@
+namespace SymphonyADE;
+
+public sealed partial class Engine
+{
+    sealed class Run(CancellationTokenSource cancel)
+    {
+        public CancellationTokenSource Cancel { get; } = cancel;
+        public Task Task { get; set; } = Task.CompletedTask;
+        public IAgentSession? Agent;
+        public bool Disqualified;
+    }
+    async Task Execute(Job job, Run run)
+    {
+        var ct = run.Cancel.Token;
+        try
+        {
+            job.StartedAt = time.GetUtcNow();
+            Set(job, Phase.Running, "驗證專案權限與工作目錄");
+            job.Issue = await tracker.Verify(Config, job.Project, job.Issue.Iid, ct);
+            var branch = Eligibility.Branch(Config.User.Id, job.Issue.Iid);
+            if (await tracker.Head(job.Project.Id, branch, ct) != null ||
+                (await tracker.Related(job.Project.Id, branch, job.Target, ct)).Length > 0)
+                throw new InvalidOperationException("遠端已有這個分支或相關 MR，請先核對。");
+            var create = job.Work == null;
+            var work = job.Work = await git.Prepare(job, ct);
+            store.Save(job);
+            var flow = loader.Load(work.Path, job);
+            if (create) await loader.Hook("after_create", work, flow, ct);
+            await loader.Hook("before_run", work, flow, ct);
+            try
+            {
+                string continuation = job.Prompt;
+                for (int turn = 0; turn < flow.Turns; turn++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    await git.Check(work, ct);
+                    flow = loader.Load(work.Path, job);
+                    if (turn > 0) await tracker.Verify(Config, job.Project, job.Issue.Iid, ct);
+                    Set(job, Phase.Running, "Codex 執行中");
+                    string last = "";
+                    string prompt = flow.Prompt + "\n" + continuation +
+                        "\n若需要使用者回答，請使用提問工具，或讓最後訊息以 [QUESTION] 開頭。需要下一回合繼續工作請以 [CONTINUE] 開頭。完成後直接總結並列出驗證結果。";
+                    await using (var agent = sessions())
+                    {
+                        run.Agent = agent;
+                        await agent.Run(work.Path, job.Thread, prompt, e =>
+                        {
+                            switch (e.Kind)
+                            {
+                                case "thread": job.Thread = e.Text; store.Save(job); break;
+                                case "tokens": if (long.TryParse(e.Text, out var count)) job.Tokens = count; break;
+                                case "message": last = e.Text; Log(job, e.Kind, e.Text); break;
+                                default: Log(job, e.Kind, e.Text); break;
+                            }
+                        }, (request, token) => Ask(job, request, token), ct);
+                        run.Agent = null;
+                    }
+                    ct.ThrowIfCancellationRequested();
+                    if (last.TrimStart().StartsWith("[QUESTION]", StringComparison.Ordinal))
+                    {
+                        var answer = await Ask(job, new("followup", "input", "需要補充資訊", [new("answer", last, [])]), ct);
+                        continuation = answer.Responses["answer"];
+                    }
+                    else if (last.TrimStart().StartsWith("[CONTINUE]", StringComparison.Ordinal)) continuation = "請接續上次進度。";
+                    else { job.TestSummary = last; break; }
+                    if (turn + 1 >= flow.Turns) throw new InvalidOperationException("已達回合限制，請確認進度後繼續。");
+                }
+            }
+            finally
+            {
+                try { await loader.Hook("after_run", work, flow, ct); }
+                catch (Exception e) { Log(job, "status", "after_run 未完成。" + e.Message); }
+            }
+            ct.ThrowIfCancellationRequested();
+            await tracker.Verify(Config, job.Project, job.Issue.Iid, ct);
+            await Capture(job, ct);
+        }
+        catch (Exception e)
+        {
+            if (run.Disqualified || e is AccessLostException) Set(job, Phase.Ineligible, "Issue 已失去資格，保留本機變更。");
+            else if (ct.IsCancellationRequested) Set(job, Phase.Paused, "已中斷，可人工接手。");
+            else if ((e is HttpRequestException or TimeoutException or ServiceException { Transient: true }) && ++job.Attempts < 3)
+            {
+                var delay = TimeSpan.FromSeconds(job.Attempts * 30);
+                if (e is ServiceException { RetryAfter: { } retry } && retry > delay) delay = retry;
+                job.RetryAt = time.GetUtcNow() + delay;
+                Set(job, Phase.Retry, $"{e.Message} · {job.RetryAt.Value.ToLocalTime():T} 後重試");
+            }
+            else Set(job, Phase.Failed, e.Message);
+        }
+        finally
+        {
+            requests.Remove(job.Key);
+            running.Remove(job.Key);
+            run.Cancel.Dispose();
+            Changed?.Invoke();
+        }
+    }
+    async Task<Answer> Ask(Job job, Request q, CancellationToken ct)
+    {
+        var pending = new TaskCompletionSource<Answer>(TaskCreationOptions.RunContinuationsAsynchronously);
+        requests[job.Key] = (q, pending);
+        try
+        {
+            Set(job, Phase.Waiting, q.Text);
+            var value = await pending.Task.WaitAsync(ct);
+            Set(job, Phase.Running, "已回覆，繼續執行。");
+            return value;
+        }
+        finally { requests.Remove(job.Key); }
+    }
+    public void Reply(string key, string id, Answer answer)
+    {
+        if (!Eligible(key) || !requests.TryGetValue(key, out var r) || r.Ask.Id != id ||
+            r.Ask.Questions.Any(q => !answer.Responses.TryGetValue(q.Id, out var value) || string.IsNullOrWhiteSpace(value)))
+            throw new InvalidOperationException("問題已失效或回覆不完整。");
+        if (r.Response.TrySetResult(answer)) Log(Jobs[key], "user", r.Ask.Kind == "approval" ?
+            (answer.Accept ? "同意本次操作" : "拒絕本次操作") : string.Join("\n", answer.Responses.Values));
+    }
+    public async Task Steer(string key, string text)
+    {
+        if (!Eligible(key) || !running.TryGetValue(key, out var run) || run.Agent == null || requests.ContainsKey(key))
+            throw new InvalidOperationException("目前沒有可補充指示的回合。");
+        await run.Agent.Steer(text, run.Cancel.Token);
+        Log(Jobs[key], "user", text);
+    }
+    async Task Capture(Job job, CancellationToken ct)
+    {
+        var review = await reviews.Snapshot(job, ct);
+        if (job.Review != null && job.Review.Sha != review?.Sha) job.History.Add(job.Review);
+        job.Review = review;
+        Set(job, review == null ? Phase.NoChanges : Phase.Review, review == null ? "沒有變更" : "已建立本機審查版本。");
+    }
+    public async Task Stop(string key)
+    {
+        if (running.TryGetValue(key, out var run))
+        {
+            run.Cancel.Cancel();
+            await run.Task;
+        }
+        else if (Jobs[key].Phase is Phase.Queued or Phase.Retry) Set(Jobs[key], Phase.Paused, "已停止派工。");
+    }
+}

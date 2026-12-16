@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="src/SymphonyADE.Core/SymphonyADE.Core.csproj" />
+  <Project Path="src/SymphonyADE.GitLab/SymphonyADE.GitLab.csproj" />
+  <Project Path="src/SymphonyADE.Git/SymphonyADE.Git.csproj" />
+  <Project Path="src/SymphonyADE.Agents.Codex/SymphonyADE.Agents.Codex.csproj" />
+  <Project Path="src/SymphonyADE.Infrastructure/SymphonyADE.Infrastructure.csproj" />
+  <Project Path="src/SymphonyADE.Orchestration/SymphonyADE.Orchestration.csproj" />
+  <Project Path="src/SymphonyADE.Desktop/SymphonyADE.Desktop.csproj" />
+  <Project Path="tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj" />
+  <Project Path="tests/SymphonyADE.IntegrationTests/SymphonyADE.IntegrationTests.csproj" />
+  <Project Path="tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj" />
+</Solution>

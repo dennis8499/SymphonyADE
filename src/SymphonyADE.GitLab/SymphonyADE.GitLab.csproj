@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../SymphonyADE.Core/SymphonyADE.Core.csproj" />
+  </ItemGroup>
+</Project>

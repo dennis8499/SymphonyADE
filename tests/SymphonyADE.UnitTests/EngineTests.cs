@@ -1,0 +1,164 @@
+namespace SymphonyADE.Tests;
+
+public sealed class EngineTests
+{
+    static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+    sealed class Fake : IIssueTracker, IWorkspaceManager, IReviewService, IWorkflowLoader, IStateStore
+    {
+        public readonly Settings Config = new(@"C:\Temp\fixtures", new("http://localhost"), new(7, "dev", "Dev", "test@example.org"),
+            new(4, "group"), [new(11, true), new(12, true)]);
+        public readonly List<Job> Seed = [];
+        public readonly Clock Time = new(Now);
+        public string? Revoked;
+        public int Pushes, Posts, Removals, Restores;
+        public bool RevokeDuringPush, Offline, Uncertain;
+        public string[] Ignored = [];
+        public Merge? Remote;
+        public int Current, Max;
+        public readonly Project[] Available = [RulesTests.Job().Project, new(12, 4, "group/other", "main", "https://localhost/group/other.git")];
+        public Engine Create() => new(Config, this, this, this, this, this, () => new Agent(this), _ => false, Time);
+        public Task<Account> Authenticate(CancellationToken ct) => Offline ? throw new HttpRequestException() : Task.FromResult(Config.User);
+        public Task<Group[]> Groups(CancellationToken ct) => Task.FromResult(new[] { Config.Group });
+        public Task<Project[]> Projects(long group, CancellationToken ct) => Task.FromResult(Available);
+        Issue Row(long pid, long iid) => RulesTests.Job().Issue with { ProjectId = pid, Iid = iid };
+        public Task<Issue[]> Issues(Project p, long u, CancellationToken ct)
+            => Task.FromResult(new[] { Row(p.Id, 13), Row(p.Id, 14) }.Where(i => i.Key != Revoked).ToArray());
+        public Task<Issue> Verify(Settings settings, Project p, long iid, CancellationToken ct)
+        {
+            var issue = Row(p.Id, iid);
+            if (issue.Key == Revoked) throw new AccessLostException("revoked");
+            return Task.FromResult(issue);
+        }
+        public Task<string[]> Branches(long id, CancellationToken ct) => Task.FromResult(new[] { "main" });
+        public Task<string?> Head(long id, string name, CancellationToken ct) => Task.FromResult(name == "main" ? "base" : Pushes > 0 ? "head" : null);
+        public Task<Merge[]> Related(long id, string source, string target, CancellationToken ct) => Task.FromResult<Merge[]>(Remote == null ? [] : [Remote]);
+        public Task<Merge> ReadMr(long id, long iid, CancellationToken ct) => Task.FromResult(Remote!);
+        public Task<Merge> Draft(Job j, string title, string desc, CancellationToken ct)
+        {
+            Posts++;
+            Remote = new(1, j.Project.Id, j.Work!.Branch, j.Target, "head", "opened", true, null, "http://localhost/mr");
+            if (Uncertain) throw new HttpRequestException();
+            return Task.FromResult(Remote);
+        }
+        public Task<Checkout> Prepare(Job j, CancellationToken ct) => Task.FromResult(new Checkout("repo", j.Key,
+            Eligibility.Branch(7, j.Issue.Iid), "main", "base", "id"));
+        public Task Check(Checkout w, CancellationToken ct) => Task.CompletedTask;
+        public Task Restore(Checkout w, CancellationToken ct) { Restores++; return Task.CompletedTask; }
+        public Task<Inspection> Inspect(Job j, CancellationToken ct) => Task.FromResult(new Inspection(20, null, Ignored));
+        public Task Remove(Job j, string[] approved, CancellationToken ct) { Removals++; return Task.CompletedTask; }
+        public Task<Review?> Snapshot(Job j, CancellationToken ct) => Task.FromResult(RulesTests.Job().Review);
+        public Task<(string Before, string After)> Diff(Job j, string file, CancellationToken ct) => Task.FromResult(("before", "after"));
+        public Task Validate(Job j, CancellationToken ct) => Task.CompletedTask;
+        public Task CheckTarget(Job j, string head, CancellationToken ct) => Task.CompletedTask;
+        public Task Push(Job j, CancellationToken ct) { Pushes++; if (RevokeDuringPush) Revoked = j.Key; return Task.CompletedTask; }
+        public Task Align(Job j, CancellationToken ct) => Task.CompletedTask;
+        public Workflow Load(string path, Job j) => new("test", []);
+        public Task Hook(string name, Checkout w, Workflow flow, CancellationToken ct) => Task.CompletedTask;
+        public void Save(Job j) { }
+        public Job[] Jobs() => [.. Seed];
+        public void Log(string k, Activity activity) { }
+        public Activity[] Read(string k, int count) => [];
+        public void Dispose() { }
+    }
+    sealed class Agent(Fake f) : IAgentSession
+    {
+        public async Task Run(string path, string? thread, string prompt, Action<AgentEvent> receive, Func<Request, CancellationToken, Task<Answer>> ask, CancellationToken ct)
+        {
+            f.Max = Math.Max(++f.Current, f.Max);
+            try
+            {
+                await ask(new("id", "input", "question", [new("q", "choice", [])]), ct);
+                receive(new("message", "done"));
+            }
+            finally { f.Current--; }
+        }
+        public Task Steer(string text, CancellationToken ct) => Task.CompletedTask;
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+    static void Answer(Engine e, string key) => e.Reply(key, "id", new(new() { { "q", "ok" } }));
+    static async Task Until(Func<bool> condition)
+    {
+        using var end = new CancellationTokenSource(4000);
+        while (!condition()) await Task.Delay(10, end.Token);
+    }
+
+    [Fact]
+    public async Task SameIidAcrossProjectsWaitsIndependentlyAndLosingAssignmentStopsOnlyOne()
+    {
+        var f = new Fake();
+        await using var e = f.Create();
+        await e.Refresh();
+        Assert.Equal(2, f.Max);
+        Assert.NotNull(e.Pending("11:13"));
+        Assert.NotNull(e.Pending("12:13"));
+        Assert.Equal(Phase.Queued, e.Jobs["12:14"].Phase);
+        Answer(e, "11:13");
+        await Until(() => e.Jobs["11:13"].Phase == Phase.Review);
+        f.Revoked = "12:13";
+        await e.Refresh();
+        await Until(() => e.Jobs["12:13"].Phase == Phase.Ineligible);
+        Assert.False(e.Eligible("12:13"));
+        Assert.Equal(0, f.Pushes);
+        Assert.Equal(0, f.Removals);
+        await e.Tick();
+        Assert.NotNull(e.Pending("12:14"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PublishRequiresCurrentDiffAndStopsAfterRevocation(bool revoke)
+    {
+        var f = new Fake { RevokeDuringPush = revoke };
+        await using var e = f.Create();
+        await e.Refresh();
+        Answer(e, "11:13");
+        await Until(() => e.Jobs["11:13"].Phase == Phase.Review);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Preview("11:13"));
+        await e.Diff("11:13", "test.cs");
+        string token = await e.Preview("11:13");
+        Assert.Equal(0, f.Pushes);
+        Task Publish() => e.Publish("11:13", token, "title", "body");
+        if (revoke) await Assert.ThrowsAsync<AccessLostException>(Publish);
+        else await Publish();
+        await Assert.ThrowsAsync<InvalidOperationException>(Publish);
+        Assert.Equal(1, f.Pushes);
+        Assert.Equal(revoke ? 0 : 1, f.Posts);
+    }
+    [Fact]
+    public async Task NetworkLossAfterPostRequiresReadOnlyReconciliation()
+    {
+        var f = new Fake { Uncertain = true };
+        var job = RulesTests.Job(); job.Mr = null; job.Phase = Phase.Review;
+        var publisher = new Publisher(f.Config, f, f, f, f.Time);
+        await Assert.ThrowsAsync<HttpRequestException>(() => publisher.Publish(job, "title", "", default));
+        Assert.Equal(Phase.Uncertain, job.Phase);
+        await publisher.Reconcile(job, default);
+        Assert.Equal(1, f.Posts);
+        Assert.Equal(Phase.Published, job.Phase);
+    }
+    [Fact]
+    public async Task CleanupRequiresFreshMrEvenWhenIssueHasDisappeared()
+    {
+        var job = RulesTests.Job();
+        var f = new Fake { Remote = job.Mr, Revoked = job.Key };
+        f.Seed.Add(job);
+        await using var e = f.Create();
+        f.Time.Now = Now.AddDays(6); await e.Refresh();
+        Assert.Equal(0, f.Removals);
+        f.Time.Now = Now.AddDays(7);
+        f.Ignored = [".env"]; await e.Refresh();
+        Assert.Equal(0, f.Removals);
+        f.Ignored = []; f.Offline = true; await e.Refresh();
+        Assert.Equal(0, f.Removals);
+        f.Time.Now = f.Time.Now.AddHours(1); f.Offline = false;
+        await e.Refresh();
+        Assert.Equal(1, f.Removals);
+        Assert.NotNull(job.CleanedAt);
+        await e.Restore(job.Key);
+        Assert.Equal(1, f.Restores);
+        Assert.Null(job.CleanedAt);
+        await e.Refresh();
+        Assert.Equal(1, f.Removals);
+    }
+}

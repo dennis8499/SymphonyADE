@@ -1,0 +1,127 @@
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+namespace SymphonyADE.Tests;
+
+public sealed class GitLabFactAttribute : FactAttribute
+{
+    public GitLabFactAttribute()
+    {
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ADE_LOCAL_FIXTURE")))
+            Skip = "請透過 scripts/test-gitlab.ps1 啟動拋棄式 GitLab。";
+    }
+}
+public class GitLabTests
+{
+    sealed class FixtureAgent : IAgentSession
+    {
+        public async Task Run(string cwd, string? thread, string prompt, Action<AgentEvent> receive,
+            Func<Request, CancellationToken, Task<Answer>> ask, CancellationToken ct)
+        {
+            Assert.Contains("ready", prompt);
+            await File.WriteAllTextAsync(Path.Combine(cwd, "fixture.txt"), "reviewed", ct);
+            receive(new("message", "Tested locally"));
+        }
+        public Task Steer(string text, CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+    [GitLabFact]
+    public async Task DeveloperPublishesExactlyOneReviewedDraft()
+    {
+        var url = Environment.GetEnvironmentVariable("ADE_LOCAL_FIXTURE")!;
+        Assert.True(new Uri(url).IsLoopback);
+        using var admin = new HttpClient { BaseAddress = new(url + "/api/v4/") };
+        admin.DefaultRequestHeaders.Add("PRIVATE-TOKEN", Environment.GetEnvironmentVariable("ADE_LOCAL_TOKEN"));
+        async Task<JsonNode> Post(string path, object value)
+        {
+            using var r = await admin.PostAsJsonAsync(path, value);
+            if (!r.IsSuccessStatusCode) throw new InvalidOperationException($"Fixture {path} {r.StatusCode}. " + (await r.Content.ReadFromJsonAsync<JsonNode>())?["message"]);
+            return (await r.Content.ReadFromJsonAsync<JsonNode>())!;
+        }
+        async Task<long> Create(string path, object value) => (await Post(path, value))["id"]!.GetValue<long>();
+        string name = "ade" + Guid.NewGuid().ToString("N")[..8];
+        long user = await Create("users", new { username = name, name, email = name + "@example.org", skip_confirmation = true, password = "Fixture!" + Guid.NewGuid() });
+        string token = (await Post($"users/{user}/personal_access_tokens", new { name = "test", scopes = new[] { "api" }, expires_at = DateTime.UtcNow.AddDays(2).ToString("yyyy-MM-dd") }))["token"]!.ToString();
+        long group = await Create("groups", new { name, path = name + "-group", visibility = "private" });
+        await Post($"groups/{group}/members", new { user_id = user, access_level = 30 });
+        long sub = await Create("groups", new { name = "sub", path = "sub", parent_id = group });
+        var project = await Create("projects", new { name = "app", namespace_id = group, initialize_with_readme = true });
+        await Post("projects", new { name = "nested", namespace_id = sub, initialize_with_readme = true });
+        await Post($"projects/{project}/issues", new { title = "other", labels = Eligibility.Label });
+        await Post($"projects/{project}/issues", new { title = "missing", assignee_ids = new[] { user } });
+        await Post($"projects/{project}/issues", new { title = "ready", assignee_ids = new[] { user }, labels = Eligibility.Label });
+        using var api = new GitLabClient(new(url), token);
+        var me = await api.Authenticate(default);
+        Assert.Equal(user, me.Id);
+        var groupInfo = Assert.Single(await api.Groups(default), g => g.Id == group);
+        var p = Assert.Single(await api.Projects(group, default));
+        Assert.Equal(project, p.Id);
+        var issue = Assert.Single(await api.Issues(p, user, default));
+        Assert.Equal("ready", issue.Title);
+        var temp = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "ade-live-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            var cfg = new Settings(temp, new(url), me, groupInfo, [new(project, true)], RetentionDays: 0);
+            var store = new Store(cfg, temp);
+            var git = new Worktrees(cfg, token);
+            await using var engine = new Engine(cfg, api, git, git, store, new WorkflowLoader(() => ""), () => new FixtureAgent(), _ => false);
+            await engine.Refresh();
+            Assert.Equal("", engine.Notice);
+            var job = Assert.Single(engine.Jobs.Values);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            while (engine.Busy) await Task.Delay(75, deadline.Token);
+            Assert.True(job.Phase == Phase.Review, job.Note);
+            Assert.NotNull(job.Work);
+            Assert.NotNull(job.Review);
+            var diff = await engine.Diff(job.Key, "fixture.txt");
+            Assert.Equal("reviewed", diff.After);
+            string approval = await engine.Preview(job.Key);
+            Assert.Null(await api.Head(project, job.Work.Branch, default));
+            Assert.Empty(await api.Related(project, job.Work.Branch, job.Target, default));
+            // A teammate updates the target while the human is reading the approval dialog.
+            await Post($"projects/{project}/repository/files/teammate.txt",
+                new { branch = job.Target, content = "independent", commit_message = "Update the target" });
+            await Assert.ThrowsAsync<InvalidOperationException>(() => engine.Publish(job.Key, approval, "sample", "tested"));
+            Assert.Null(await api.Head(project, job.Work.Branch, default));
+            Assert.Equal(Phase.Review, job.Phase);
+            await engine.Diff(job.Key, "fixture.txt");
+            approval = await engine.Preview(job.Key);
+            Assert.NotEqual(job.Work.Base, job.ReviewedTarget);
+            await engine.Publish(job.Key, approval, "sample", "tested");
+            Assert.Equal(Phase.Published, job.Phase);
+            Assert.True(job.Mr!.Draft);
+            Assert.True(job.Mr.Matches(job));
+            Assert.Equal(job.Review.Sha, await api.Head(project, job.Work.Branch, default));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => engine.Publish(job.Key, approval, "sample", "tested"));
+            Assert.Single(await api.Related(project, job.Work.Branch, job.Target, default));
+            Assert.True((await git.Inspect(job, default)).Safe);
+            await engine.Refresh();
+            Assert.True(Directory.Exists(job.Work.Path));
+            // Only the disposable fixture administrator can simulate the subsequent human merge.
+            var mrPath = $"projects/{project}/merge_requests/{job.Mr.Iid}";
+            using var ready = await admin.PutAsJsonAsync(mrPath, new { title = "Reviewed by fixture" });
+            ready.EnsureSuccessStatusCode();
+            for (int retry = 0; ; retry++)
+            {
+                using var result = await admin.PutAsJsonAsync(mrPath + "/merge", new { sha = job.Review.Sha });
+                if (result.IsSuccessStatusCode) break;
+                if (retry >= 15) result.EnsureSuccessStatusCode();
+                await Task.Delay(1000);
+            }
+            await engine.Refresh();
+            Assert.True(job.Phase == Phase.Merged, job.Note + " " + engine.Notice);
+            Assert.False(Directory.Exists(job.Work.Path), job.Note);
+            await engine.Restore(job.Key);
+            Assert.Equal("reviewed", await File.ReadAllTextAsync(Path.Combine(job.Work.Path, "fixture.txt")));
+            await engine.Refresh();
+            Assert.True(Directory.Exists(job.Work.Path));
+        }
+        finally
+        {
+            if (Paths.Same(Path.GetDirectoryName(temp)!, Path.GetTempPath()) && Path.GetFileName(temp).StartsWith("ade-live-"))
+            {
+                foreach (var f in Directory.EnumerateFiles(temp, "*", SearchOption.AllDirectories)) File.SetAttributes(f, FileAttributes.Normal);
+                Directory.Delete(temp, true);
+            }
+        }
+    }
+}

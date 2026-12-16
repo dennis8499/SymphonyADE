@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>SymphonyADE</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <InternalsVisibleTo Include="SymphonyADE.DesktopTests" />
+  </ItemGroup>
+  <Target Name="RestoreFrontend" Inputs="Web/package.json;Web/package-lock.json" Outputs="Web/node_modules/.package-lock.json">
+    <Exec WorkingDirectory="Web" Command="npm ci --ignore-scripts --no-audit --no-fund" />
+  </Target>
+  <Target Name="BuildFrontend" BeforeTargets="PrepareForBuild" DependsOnTargets="RestoreFrontend" Inputs="Web/index.html;Web/main.js;Web/main.css;Web/editor.js;Web/package-lock.json;Web/build.mjs" Outputs="wwwroot/main.js;wwwroot/assets.txt">
+    <Exec WorkingDirectory="Web" Command="npm run build" />
+  </Target>
+  <Target Name="IncludeFrontend" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildFrontend">
+    <ReadLinesFromFile File="wwwroot/assets.txt">
+      <Output TaskParameter="Lines" ItemName="WebAsset" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <Content Include="@(WebAsset);wwwroot/index.html;wwwroot/THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="../SymphonyADE.Core/SymphonyADE.Core.csproj" />
+    <ProjectReference Include="../SymphonyADE.GitLab/SymphonyADE.GitLab.csproj" />
+    <ProjectReference Include="../SymphonyADE.Git/SymphonyADE.Git.csproj" />
+    <ProjectReference Include="../SymphonyADE.Agents.Codex/SymphonyADE.Agents.Codex.csproj" />
+    <ProjectReference Include="../SymphonyADE.Infrastructure/SymphonyADE.Infrastructure.csproj" />
+    <ProjectReference Include="../SymphonyADE.Orchestration/SymphonyADE.Orchestration.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3719.77" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+</Project>

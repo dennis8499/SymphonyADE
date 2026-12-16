@@ -1,0 +1,120 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+
+namespace SymphonyADE;
+
+public sealed class Store : IStateStore
+{
+    public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SymphonyADE");
+    readonly SqliteConnection db;
+    readonly FileStream lease;
+    readonly object gate = new();
+    public Store(Settings settings, string? data = null)
+    {
+        settings.Validate();
+        Directory.CreateDirectory(settings.Root);
+        var metadata = Paths.Inside(settings.Root, ".symphony");
+        Directory.CreateDirectory(metadata);
+        lease = new FileStream(Paths.Inside(metadata, "manager.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        try
+        {
+            var file = Paths.Inside(metadata, "workspace.json");
+            if (!File.Exists(file))
+            {
+                using var output = File.Open(file, FileMode.CreateNew);
+                JsonSerializer.Serialize(output, new { identity = settings.Identity, id = Guid.NewGuid() });
+            }
+            var info = JsonNodeInfo(file);
+            if (info.Identity != settings.Identity) throw new IOException("此資料夾已綁定其他帳戶或群組，請選擇其他資料夾。");
+            var folder = Directory.CreateDirectory(Path.Combine(data ?? Home, info.Id.ToString("N")));
+            db = Open(Path.Combine(folder.FullName, "state.db"));
+            Execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, body TEXT NOT NULL)");
+            Execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, task TEXT, body TEXT)");
+            Execute("CREATE INDEX IF NOT EXISTS event_task ON events(task,id)");
+        }
+        catch { lease.Dispose(); throw; }
+    }
+    static (string? Identity, Guid Id) JsonNodeInfo(string path)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        return (doc.RootElement.GetProperty("identity").GetString(), doc.RootElement.GetProperty("id").GetGuid());
+    }
+    static SqliteConnection Open(string file)
+    {
+        var conn = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file, Pooling = false }.ToString());
+        conn.Open();
+        return conn;
+    }
+    static SqliteConnection Profiles()
+    {
+        Directory.CreateDirectory(Home);
+        var connection = Open(Path.Combine(Home, "profiles.db"));
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "CREATE TABLE IF NOT EXISTS profiles (path TEXT PRIMARY KEY COLLATE NOCASE, settings TEXT, token BLOB, used INTEGER)";
+        cmd.ExecuteNonQuery();
+        return connection;
+    }
+    public static Settings[] Recent()
+    {
+        using var conn = Profiles();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT settings FROM profiles ORDER BY used DESC";
+        using var rows = cmd.ExecuteReader();
+        List<Settings> list = [];
+        while (rows.Read()) list.Add(JsonSerializer.Deserialize<Settings>(rows.GetString(0))!);
+        return [.. list];
+    }
+    public static string Token(Settings s)
+    {
+        using var conn = Profiles();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT token FROM profiles WHERE path=$root";
+        cmd.Parameters.AddWithValue("$root", s.Root);
+        if (cmd.ExecuteScalar() is not byte[] bytes) return "";
+        try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(bytes, Encoding.UTF8.GetBytes(s.Identity), DataProtectionScope.CurrentUser)); }
+        catch (CryptographicException) { return ""; }
+    }
+    public static void Remember(Settings s, string? token)
+    {
+        using var conn = Profiles();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "INSERT OR REPLACE INTO profiles VALUES($root,$settings,$token,$used)";
+        cmd.Parameters.AddWithValue("$root", s.Root);
+        cmd.Parameters.AddWithValue("$settings", JsonSerializer.Serialize(s));
+        cmd.Parameters.AddWithValue("$token", string.IsNullOrEmpty(token) ? DBNull.Value :
+            ProtectedData.Protect(Encoding.UTF8.GetBytes(token), Encoding.UTF8.GetBytes(s.Identity), DataProtectionScope.CurrentUser));
+        cmd.Parameters.AddWithValue("$used", DateTime.UtcNow.Ticks);
+        cmd.ExecuteNonQuery();
+    }
+    void Execute(string query, string? id = null, object? value = null)
+    {
+        lock (gate)
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = query;
+            if (id != null) cmd.Parameters.AddWithValue("$id", id);
+            if (value != null) cmd.Parameters.AddWithValue("$body", JsonSerializer.Serialize(value));
+            cmd.ExecuteNonQuery();
+        }
+    }
+    T[] Query<T>(string sql, string? id = null)
+    {
+        lock (gate)
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = sql;
+            if (id != null) cmd.Parameters.AddWithValue("$id", id);
+            using var rows = cmd.ExecuteReader();
+            List<T> result = [];
+            while (rows.Read()) result.Add(JsonSerializer.Deserialize<T>(rows.GetString(0))!);
+            return [.. result];
+        }
+    }
+    public void Save(Job job) => Execute("INSERT OR REPLACE INTO jobs VALUES($id,$body)", job.Key, job);
+    public Job[] Jobs() => Query<Job>("SELECT body FROM jobs");
+    public void Log(string key, Activity activity) => Execute("INSERT INTO events(task,body) VALUES($id,$body)", key, activity);
+    public Activity[] Read(string key, int limit = 300) => Query<Activity>($"SELECT body FROM events WHERE task=$id ORDER BY id DESC LIMIT {Math.Clamp(limit, 1, 10000)}", key).Reverse().ToArray();
+    public void Dispose() { lock (gate) { db.Dispose(); lease.Dispose(); } }
+}
