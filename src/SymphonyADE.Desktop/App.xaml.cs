@@ -10,6 +10,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        CodexSession.SweepSkills();
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { ContentRootPath = AppContext.BaseDirectory });
         builder.Services.AddSingleton<ClockService>();
         builder.Services.AddHostedService(s => s.GetRequiredService<ClockService>());

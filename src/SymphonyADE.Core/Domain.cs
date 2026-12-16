@@ -6,6 +6,12 @@ public record Account(long Id, string Username, string Name, string Email);
 public record Group(long Id, string Path);
 public record Project(long Id, long GroupId, string Path, string DefaultBranch, string Remote);
 public record Overrides(string Toml = "", string Workflow = "");
+public sealed record SelectedSkill(string Name, string Source, string? Markdown = null, int Version = 0);
+public sealed record WorkflowSelection(string Id, string Title, int Version, string Reason, string Markdown, SelectedSkill[] Skills);
+public interface ITemplateSource
+{
+    WorkflowSelection? SelectWorkflow(Issue issue);
+}
 public record ProjectSetting(long Id, bool Auto = false, string Target = "", Overrides? Custom = null, bool Big5First = false);
 public record Connection(string Url, string CaFile = "");
 public record Settings(string Root, Connection Server, Account User, Group Group, ProjectSetting[] Projects,
@@ -30,7 +36,7 @@ public record Settings(string Root, Connection Server, Account User, Group Group
 }
 
 public record Issue(long ProjectId, long Iid, string Title, string Description, string State,
-    long[] Assignees, string[] Labels, string Url, DateTimeOffset Created)
+    long[] Assignees, string[] Labels, string Url, DateTimeOffset Created, DateTimeOffset? Updated = null)
 {
     public string Key => FormattableString.Invariant($"{ProjectId}:{Iid}");
 }
@@ -81,6 +87,7 @@ public sealed class Job(Issue issue, Project project, string target)
     public DateTimeOffset? CleanedAt { get; set; }
     public bool Restored { get; set; }
     public bool CreateHookPending { get; set; }
+    public WorkflowSelection? Selection { get; set; }
     public bool Automatic { get; set; }
     public DateTimeOffset? StartedAt { get; set; }
     public string Note { get; set; } = "";

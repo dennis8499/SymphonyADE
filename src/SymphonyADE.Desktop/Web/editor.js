@@ -302,6 +302,7 @@ export function create(helpers) {
   function refreshTree() {
     if (!id) return
     $('files').innerHTML = `<div class="between paneTitle">檔案總管<div class="row">
+      ${editing ? btn('exportTemplate', '', 'Layers', 'plain small', '', '從範本寫入專案') : ''}
       ${editing ? btn('create', '', 'FilePlus2', 'plain small', '', '新增檔案') : ''}
       ${btn('folder', '', 'FolderOpen', 'plain small', id, '開啟工作目錄')}
       ${btn('treeRefresh', '', 'RefreshCw', 'plain small', '', '更新檔案樹')}</div></div><div id="tree"></div>`
@@ -397,6 +398,14 @@ export function create(helpers) {
       tools()
     }
     if (op === 'treeRefresh') refreshTree()
+    if (op === 'templateWritten') {
+      for (const [name, file] of files) {
+        if (file.path.toLowerCase() === v.toLowerCase() && file.kind === 'file' && !file.dirty) close(name)
+      }
+      refreshTree()
+      git.visibility(true)
+      await open(v)
+    }
     if (op === 'codex') show()
     if (op === 'tab') show(v)
     if (op === 'closeFile') close(v)

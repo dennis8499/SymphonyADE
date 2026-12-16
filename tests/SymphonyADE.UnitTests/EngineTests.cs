@@ -3,8 +3,11 @@ namespace SymphonyADE.Tests;
 public sealed class EngineTests
 {
     static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
-    sealed class Fake : IIssueTracker, IWorkspaceManager, IReviewService, IWorkflowLoader, IStateStore, ICodexOwnerStore
+    sealed class Fake : IIssueTracker, IWorkspaceManager, IReviewService, IWorkflowLoader, IStateStore, ICodexOwnerStore, ITemplateSource
     {
+        public TemplateLibrary Library = TemplateLibrary.Empty;
+        public string? VerifiedLabel;
+        public WorkflowSelection? SelectWorkflow(Issue issue) => Library.Select(issue.ProjectId, issue.Labels);
         public readonly Settings Config = new(@"C:\Temp\fixtures", new("http://localhost"), new(7, "dev", "Dev", "test@example.org"),
             new(4, "group"), [new(11, true), new(12, true)]);
         public readonly List<Job> Seed = [];
@@ -43,7 +46,7 @@ public sealed class EngineTests
         {
             var issue = Row(p.Id, iid);
             if (issue.Key == Revoked) throw new AccessLostException("revoked");
-            return Task.FromResult(issue);
+            return Task.FromResult(VerifiedLabel == null ? issue : issue with { Labels = [Eligibility.Label, VerifiedLabel] });
         }
         public Task<string[]> Branches(long id, CancellationToken ct) => Task.FromResult(new[] { "main" });
         public Task<string?> Head(long id, string name, CancellationToken ct) => Task.FromResult(name == "main" ? "base" : Pushes > 0 ? "head" : null);
@@ -83,7 +86,8 @@ public sealed class EngineTests
         public Task CheckTarget(Job j, string head, CancellationToken ct) => Task.CompletedTask;
         public Task Push(Job j, CancellationToken ct) { Pushes++; if (RevokeDuringPush) Revoked = j.Key; return Task.CompletedTask; }
         public Task Align(Job j, CancellationToken ct) => Task.CompletedTask;
-        public Workflow Load(string path, Job j, RunSettings settings) => new("test", []);
+        public Workflow Load(string path, Job j, RunSettings settings) => j.Selection == null
+            ? new("test", []) : WorkflowLoader.Resolve(null, j, settings).Result;
         public Task Hook(string name, Checkout w, Workflow flow, CancellationToken ct, Action<string>? notice = null) =>
             name == "before_remove" && FailBeforeRemove ? throw new IOException("hook failed") :
             name == "after_run" && AfterRunFailure is { } state
@@ -507,6 +511,28 @@ public sealed class EngineTests
         f.Time.Now = Now.AddMinutes(2);
         await e.Tick();
         Assert.NotEmpty(f.Sessions);
+    }
+
+    [Fact]
+    public async Task RoutesUseVerifiedLabelsForBothDispatchPathsAndIsolateProjects()
+    {
+        var f = new Fake { VerifiedLabel = "bug" };
+        f.Library = f.Library.WithRoutes(new(11, null, [new("bug", "workflow-fix-bug", ["skill-fix-bug"])]))
+            .WithRoutes(new(12, new("", "workflow-verify-tests", ["skill-verify-tests"]), []));
+        await using var engine = f.Create();
+        engine.Configure(f.Config with { Projects = [new(11, true), new(12)] });
+        await engine.Refresh();
+        var manual = engine.Enqueue("12:13", "", "");
+        Assert.DoesNotContain("bug", engine.Issues[manual.Key].Labels);
+        Assert.Equal("fix-bug", Assert.Single(f.Sessions[0].Skills).Name);
+        Assert.Equal("verify-tests", Assert.Single(f.Sessions[1].Skills).Name);
+        f.Library = TemplateLibrary.Empty;
+        Assert.Equal("workflow-fix-bug", engine.Jobs["11:13"].Selection?.Id);
+        Answer(engine, manual.Key);
+        await Until(() => manual.Phase == Phase.Review);
+        engine.Enqueue(manual.Key, "", "");
+        Assert.Null(manual.Selection);
+        Assert.Empty(f.Sessions.Last().Skills);
     }
 
     [Fact]

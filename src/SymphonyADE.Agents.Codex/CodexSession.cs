@@ -131,6 +131,7 @@ public sealed partial class CodexSession(RunSettings settings) : IAgentSession
         if (policy["approvals_reviewer"] != null) parameters["approvalsReviewer"] = policy["approvals_reviewer"]!;
         if (policy["model"] != null) parameters["model"] = policy["model"]!;
         if (thread != null) parameters["threadId"] = thread;
+        await LoadSkills(cwd, ct);
         await VerifyIdentity(ct);
         var session = await Call(thread == null ? "thread/start" : "thread/resume", parameters, ct);
         threadId = Text(session["thread"], "id");
@@ -169,7 +170,7 @@ public sealed partial class CodexSession(RunSettings settings) : IAgentSession
         {
             ["threadId"] = threadId!,
             ["cwd"] = cwd,
-            ["input"] = Input(prompt),
+            ["input"] = Input(prompt).Concat(skillInputs).ToArray(),
             ["approvalPolicy"] = policy["approval_policy"]!
         };
         if (verified!.Profile is { } profile) turn["permissions"] = profile;
@@ -299,6 +300,6 @@ public sealed partial class CodexSession(RunSettings settings) : IAgentSession
             readerStop.Cancel();
             if (pump != null) await Task.WhenAny(pump, Task.Delay(500));
         }
-        finally { child.Dispose(); child = null; readerStop.Dispose(); }
+        finally { child.Dispose(); child = null; readerStop.Dispose(); lease?.Dispose(); }
     }
 }

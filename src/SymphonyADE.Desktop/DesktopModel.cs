@@ -18,6 +18,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
     readonly CodexEnvironmentService codex = new();
     string? codexNotification;
     Engine? engine;
+    Store? workspaceStore;
     GitLabClient? api, login;
     Worktrees? git;
     Account? account;
@@ -104,6 +105,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             if (same) await CloseWorkspace();
             var store = new Store(cfg);
             if (!same) await CloseWorkspace();
+            workspaceStore = store;
             api = login; login = null;
             token = pendingToken; pendingToken = "";
             remember = B(a, "remember");
@@ -233,7 +235,9 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         };
         settings.Validate();
         if (settings.CodexPath != "") CodexBinary.Find(settings.CodexPath);
-        var automatic = settings.Projects.Where(p => p.Auto && (p.Custom != null || settings.Custom != null) &&
+        var routes = workspaceStore!.Templates().Routes;
+        var automatic = settings.Projects.Where(p => p.Auto && (p.Custom != null || settings.Custom != null ||
+            routes.Any(route => route.Project == 0 || route.Project == p.Id)) &&
             !e.Config.Projects.Any(old => old.Id == p.Id && old.Auto)).ToArray();
         if (automatic.Length > 0 && !ConfirmExecution(settings, automatic))
             throw new OperationCanceledException("已取消，設定尚未儲存。");
@@ -248,6 +252,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         foreach (string key in terminals.Keys.ToArray()) await CloseTerminal(key);
         codexNotification = null;
         configurationDirty = false;
+        workspaceStore = null;
         engine = null; api = null; git = null; inspections.Clear(); dirty.Clear(); seenWait.Clear(); token = "";
     }
     public async ValueTask DisposeAsync() { login?.Dispose(); await CloseWorkspace(); }
@@ -270,6 +275,9 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             case "configurationDraft" or "configurationCheck" or "configurationSave" or "configurationInspect" or
                 "configurationModels" or "configurationDirty":
                 return await Configuration(action, a);
+            case "templateList" or "templateDocument" or "templateSave" or "templateDelete" or
+                "templateRoutes" or "templatePreview" or "templateExport" or "templateWrite":
+                return await Templates(action, a);
             case "approvalLink": OpenApprovalLink(key, S(a, "request")); return null;
             case "login": return await Login(a);
             case "group":

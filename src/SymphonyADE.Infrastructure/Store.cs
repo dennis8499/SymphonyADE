@@ -6,19 +6,21 @@ using Microsoft.Data.Sqlite;
 
 namespace SymphonyADE;
 
-public sealed class Store : IStateStore, ICodexOwnerStore
+public sealed class Store : IStateStore, ICodexOwnerStore, ITemplateSource
 {
     // Keep local commands, prompts and tool definitions out of plaintext profile JSON.
-    sealed class PrivateSettings : JsonConverter<Overrides>
+    sealed class PrivateSettings<T> : JsonConverter<T> where T : class
     {
-        public override Overrides Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) =>
-            JsonSerializer.Deserialize<Overrides>(ProtectedData.Unprotect(reader.GetBytesFromBase64(),
+        public override T Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) =>
+            JsonSerializer.Deserialize<T>(ProtectedData.Unprotect(reader.GetBytesFromBase64(),
                 null, DataProtectionScope.CurrentUser))!;
-        public override void Write(Utf8JsonWriter writer, Overrides value, JsonSerializerOptions options) =>
+        public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
             writer.WriteBase64StringValue(ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(value),
                 null, DataProtectionScope.CurrentUser));
     }
-    internal static readonly JsonSerializerOptions ProfileJson = new() { Converters = { new PrivateSettings() } };
+    internal static readonly JsonSerializerOptions ProfileJson = new() { Converters = { new PrivateSettings<Overrides>() } };
+    static readonly JsonSerializerOptions StateJson = new() { Converters = {
+        new PrivateSettings<WorkflowSelection>(), new PrivateSettings<TemplateLibrary>() } };
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SymphonyADE");
     readonly SqliteConnection db;
     readonly FileStream lease;
@@ -44,6 +46,7 @@ public sealed class Store : IStateStore, ICodexOwnerStore
             db = Open(Path.Combine(folder.FullName, "state.db"));
             Execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, body TEXT NOT NULL)");
             Execute("CREATE TABLE IF NOT EXISTS manual_only (id TEXT PRIMARY KEY)");
+            Execute("CREATE TABLE IF NOT EXISTS templates (id INTEGER PRIMARY KEY, body TEXT NOT NULL)");
             Execute("CREATE TABLE IF NOT EXISTS codex_owner (id INTEGER PRIMARY KEY, body TEXT NOT NULL)");
             Execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, task TEXT, body TEXT)");
             Execute("CREATE INDEX IF NOT EXISTS event_task ON events(task,id)");
@@ -111,7 +114,7 @@ public sealed class Store : IStateStore, ICodexOwnerStore
             cmd.Transaction = transaction;
             cmd.CommandText = query;
             if (id != null) cmd.Parameters.AddWithValue("$id", id);
-            if (value != null) cmd.Parameters.AddWithValue("$body", JsonSerializer.Serialize(value));
+            if (value != null) cmd.Parameters.AddWithValue("$body", JsonSerializer.Serialize(value, StateJson));
             cmd.ExecuteNonQuery();
             transaction?.Commit();
         }
@@ -125,8 +128,19 @@ public sealed class Store : IStateStore, ICodexOwnerStore
             if (id != null) cmd.Parameters.AddWithValue("$id", id);
             using var rows = cmd.ExecuteReader();
             List<T> result = [];
-            while (rows.Read()) result.Add(JsonSerializer.Deserialize<T>(rows.GetString(0))!);
+            while (rows.Read()) result.Add(JsonSerializer.Deserialize<T>(rows.GetString(0), StateJson)!);
             return [.. result];
+        }
+    }
+    public TemplateLibrary Templates() => Query<TemplateLibrary>("SELECT body FROM templates WHERE id=1").SingleOrDefault() ?? TemplateLibrary.Empty;
+    public WorkflowSelection? SelectWorkflow(Issue issue) => Templates().Select(issue.ProjectId, issue.Labels);
+    public void SaveTemplates(TemplateLibrary next)
+    {
+        lock (gate)
+        {
+            if (next.Revision != Templates().Revision + 1)
+                throw new InvalidOperationException("範本已更新，請重新載入。");
+            Execute("INSERT OR REPLACE INTO templates VALUES(1,$body)", value: next);
         }
     }
     public CodexOwner? ReadOwner()

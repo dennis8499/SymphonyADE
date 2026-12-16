@@ -75,6 +75,12 @@ public class CodexTests
     public Task LiveCliCanStreamAndResumeUsingOnlyLocalModel() => Simulate(new(""));
 
     [LocalCodex]
+    public Task LiveCliInjectsTemporarySkillsAndResumes() => Simulate(new RunSettings("")
+    {
+        Skills = [new("ade-fixture-skill", "library", "---\nname: ade-fixture-skill\ndescription: Test task\n---\nVerify ADE_SKILL_EVIDENCE_7924.\n")]
+    });
+
+    [LocalCodex]
     public Task LiveCliResumesReadOnly() => Simulate(new("", new("sandbox_mode='read-only'")));
 
     [LocalCodex]
@@ -189,7 +195,9 @@ public class CodexTests
             }
             Assert.Equal("POST", method);
             Assert.True(length > 0);
-            Assert.Equal(length, await reader.ReadBlockAsync(new char[length].AsMemory(), ct));
+            var payload = new char[length];
+            Assert.Equal(length, await reader.ReadBlockAsync(payload.AsMemory(), ct));
+            if (settings.Skills.Length > 0) Assert.True(new string(payload).Contains("ADE_SKILL_EVIDENCE_7924"), "Missing skill instructions");
             var metadata = new { id = "resp_" + n, @object = "response", created_at = 1 };
             var item = new
             {
@@ -258,7 +266,7 @@ public class CodexTests
                     }
                 };
                 var events = new List<AgentEvent>();
-                var run = session.Run(folder, thread, "回覆 ok", events.Add, (_, _) => throw new Exception(), ct);
+                var run = session.Run(folder, thread, settings.Skills.Length > 0 ? "$ade-fixture-skill 回覆 ok" : "回覆 ok", events.Add, (_, _) => throw new Exception(), ct);
                 var first = await Task.WhenAny(run, reply);
                 if (first.IsFaulted) await deadline.CancelAsync();
                 await Task.WhenAll(run, reply);

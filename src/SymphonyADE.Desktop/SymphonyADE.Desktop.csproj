@@ -16,7 +16,7 @@
   <Target Name="RestoreFrontend" Inputs="Web/package.json;Web/package-lock.json" Outputs="Web/node_modules/.package-lock.json">
     <Exec WorkingDirectory="Web" Command="npm ci --ignore-scripts --no-audit --no-fund" />
   </Target>
-  <Target Name="BuildFrontend" BeforeTargets="PrepareForBuild" DependsOnTargets="RestoreFrontend" Inputs="Web/index.html;Web/main.js;Web/main.css;Web/editor.js;Web/gitPanel.js;Web/preferences.js;Web/preferences.css;Web/package-lock.json;Web/build.mjs" Outputs="wwwroot/main.js;wwwroot/assets.txt">
+  <Target Name="BuildFrontend" BeforeTargets="PrepareForBuild" DependsOnTargets="RestoreFrontend" Inputs="Web/index.html;Web/main.js;Web/main.css;Web/editor.js;Web/gitPanel.js;Web/preferences.js;Web/preferences.css;Web/templates.js;Web/templates.css;Web/package-lock.json;Web/build.mjs" Outputs="wwwroot/main.js;wwwroot/assets.txt">
     <Exec WorkingDirectory="Web" Command="npm run build" />
   </Target>
   <Target Name="IncludeFrontend" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildFrontend">

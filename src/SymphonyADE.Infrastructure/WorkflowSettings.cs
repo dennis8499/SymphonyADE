@@ -1,4 +1,5 @@
 using System.Text;
+using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 using YamlDotNet.Serialization;
 
@@ -10,25 +11,38 @@ public sealed record WorkflowSettings(string Mode, string Body, int? Turns, int?
 {
     public static readonly string[] Names = ["after_create", "before_run", "after_run", "before_remove"];
 
+    internal static (YamlMappingNode Map, string Header, string Body) Decode(string text)
+    {
+        if (Encoding.UTF8.GetByteCount(text) > TemplateDocument.Limit || text.Contains('\0'))
+            throw new InvalidDataException("文件須為 128 KiB 以內的文字。");
+        text = text.ReplaceLineEndings("\n");
+        if (!text.StartsWith("---\n", StringComparison.Ordinal) && text != "---") return (new(), "", text);
+        var lines = text.Split('\n');
+        int end = Array.IndexOf(lines, "---", 1);
+        if (end < 0) throw new InvalidDataException("workflow_parse_error · YAML 標頭未結束。");
+        var header = string.Join('\n', lines[1..end]);
+        try
+        {
+            var yaml = new YamlStream();
+            yaml.Load(new StringReader(header + "\n"));
+            var map = yaml.Documents.Count == 0 ? new YamlMappingNode() :
+                yaml.Documents.Count == 1 && yaml.Documents[0].RootNode is YamlMappingNode root ? root :
+                throw new InvalidDataException("workflow_front_matter_not_a_map · YAML 標頭必須是對應表。");
+            return (map, header, string.Join('\n', lines[(end + 1)..]));
+        }
+        catch (YamlException ex) { throw new InvalidDataException($"workflow_parse_error · 請檢查 YAML 第 {ex.Start.Line + 1} 行。"); }
+    }
+
     public static WorkflowSettings Parse(string? text, bool repository = false)
     {
-        text = (text ?? "").ReplaceLineEndings("\n");
-        if (Encoding.UTF8.GetByteCount(text) > 128 * 1024) throw new InvalidDataException("工作流程不可超過 128 KiB。");
-        if (!repository && RunSettings.Redact(text) != text)
+        var (map, _, body) = Decode(text ?? "");
+        if (!repository && text != null && RunSettings.Redact(text) != text)
             throw new InvalidDataException("請從工作流程移除明文憑證。");
-        var map = new YamlMappingNode();
-        string body = text;
-        if (text.StartsWith("---\n", StringComparison.Ordinal) || text == "---")
-        {
-            var lines = text.Split('\n');
-            int end = Array.IndexOf(lines, "---", 1);
-            if (end < 0) throw new InvalidDataException("工作流程的 YAML 標頭未結束。");
-            var yaml = new YamlStream();
-            yaml.Load(new StringReader(string.Join('\n', lines[1..end]) + "\n"));
-            if (yaml.Documents.Count > 0)
-                map = yaml.Documents.Single().RootNode as YamlMappingNode ?? throw new InvalidDataException("無效的 YAML 設定。");
-            body = string.Join('\n', lines[(end + 1)..]);
-        }
+        return FromMap(map, body, repository);
+    }
+
+    internal static WorkflowSettings FromMap(YamlMappingNode map, string body, bool repository)
+    {
         static string? Value(YamlMappingNode m, string k) =>
             m.Children.TryGetValue(k, out var v) ? v is YamlScalarNode s ? s.Value : throw new InvalidDataException($"{k} 必須是文字。") : null;
         YamlMappingNode Section(string k) => map.Children.TryGetValue(k, out var n)

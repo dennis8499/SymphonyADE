@@ -1,4 +1,9 @@
 ---
+tracker:
+  kind: gitlab
+  active_states: [opened]
+  terminal_states: [closed]
+  required_labels: ["symphony:ready"]
 agent:
   max_turns: 20
 hooks:

@@ -20,6 +20,8 @@ public sealed partial class Engine
             job.StartedAt = time.GetUtcNow();
             Set(job, Phase.Running, "驗證專案權限與工作目錄");
             job.Issue = await tracker.Verify(Config, job.Project, job.Issue.Iid, ct);
+            // Resolve against the full, freshly verified issue, never the polling summary.
+            var selection = (store as ITemplateSource)?.SelectWorkflow(job.Issue);
             var branch = Eligibility.Branch(Config.User.Id, job.Issue.Iid);
             if (await tracker.Head(job.Project.Id, branch, ct) != null ||
                 (await tracker.Related(job.Project.Id, branch, job.Target, ct)).Length > 0)
@@ -27,10 +29,12 @@ public sealed partial class Engine
             var create = job.Work == null;
             var work = job.Work = await git.Prepare(job, ct);
             job.CreateHookPending |= create;
+            job.Selection = selection;
             store.Save(job);
             ct.ThrowIfCancellationRequested();
             var report = await RequireCodex(job, settings, ct);
             var flow = loader.Load(work.Path, job, settings);
+            if (flow.Source != null) Log(job, "status", flow.Source);
             void Notice(string text) => Log(job, "status", text);
             if (job.CreateHookPending)
             {
@@ -56,7 +60,7 @@ public sealed partial class Engine
                     string last = "";
                     string prompt = flow.Prompt + "\n" + continuation +
                         "\n若需要使用者回答，請使用提問工具，或讓最後訊息以 [QUESTION] 開頭。需要下一回合繼續工作請以 [CONTINUE] 開頭。完成後直接總結並列出驗證結果。";
-                    var agent = sessions(settings);
+                    var agent = sessions(flow.Skills is { Length: > 0 } skills ? settings with { Skills = skills } : settings);
                     try
                     {
                         run.Agent = agent;

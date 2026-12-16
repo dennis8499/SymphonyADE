@@ -12,12 +12,17 @@ public sealed class GitLabFactAttribute : FactAttribute
 }
 public class GitLabTests
 {
-    sealed class FixtureAgent : IAgentSession
+    sealed class FixtureAgent(RunSettings settings) : IAgentSession
     {
         public async Task Run(string cwd, string? thread, string prompt, Action<AgentEvent> receive,
             Func<Request, CancellationToken, Task<Answer>> ask, CancellationToken ct)
         {
             Assert.Contains("ready", prompt);
+            Assert.Contains("驗收錯誤修復", prompt);
+            Assert.Contains("$fix-bug", prompt);
+            Assert.Equal("fix-bug", Assert.Single(settings.Skills).Name);
+            Assert.False(File.Exists(Path.Combine(cwd, "WORKFLOW.md")));
+            Assert.False(Directory.Exists(Path.Combine(cwd, ".agents")));
             Assert.Contains("保留原編碼", prompt);
             var readme = Path.Combine(cwd, "README.md");
             var original = await File.ReadAllBytesAsync(readme, ct);
@@ -53,7 +58,7 @@ public class GitLabTests
         await Post("projects", new { name = "nested", namespace_id = sub, initialize_with_readme = true });
         await Post($"projects/{project}/issues", new { title = "other", labels = Eligibility.Label });
         await Post($"projects/{project}/issues", new { title = "missing", assignee_ids = new[] { user } });
-        await Post($"projects/{project}/issues", new { title = "ready", assignee_ids = new[] { user }, labels = Eligibility.Label });
+        await Post($"projects/{project}/issues", new { title = "ready", assignee_ids = new[] { user }, labels = Eligibility.Label + ",bug" });
         using var api = new GitLabClient(new(url), token);
         var me = await api.Authenticate(default);
         Assert.Equal(user, me.Id);
@@ -68,7 +73,10 @@ public class GitLabTests
             var cfg = new Settings(temp, new(url), me, groupInfo, [new(project, true)], RetentionDays: 0);
             var store = new Store(cfg, temp);
             var git = new Worktrees(cfg, token);
-            await using var engine = new Engine(cfg, api, git, git, store, new WorkflowLoader(() => ""), _ => new FixtureAgent(), _ => false);
+            var library = store.Templates().Save("", "workflow", "錯誤驗收", "驗收錯誤修復 {{ issue.identifier }}");
+            store.SaveTemplates(library);
+            store.SaveTemplates(library.WithRoutes(new(project, null, [new("bug", library.Custom.Single().Id, ["skill-fix-bug"])])));
+            await using var engine = new Engine(cfg, api, git, git, store, new WorkflowLoader(() => ""), s => new FixtureAgent(s), _ => false);
             await engine.Refresh();
             Assert.Equal("", engine.Notice);
             var job = Assert.Single(engine.Jobs.Values);
@@ -77,6 +85,7 @@ public class GitLabTests
             Assert.True(job.Phase == Phase.Review, job.Note);
             Assert.NotNull(job.Work);
             Assert.NotNull(job.Review);
+            Assert.Equal(new[] { "README.md", "fixture.txt" }, job.Review.Files.Select(x => x.Path).Order(StringComparer.Ordinal));
             Assert.Contains(new Change("fixture.txt", "?"), await git.Status(job.Work, deadline.Token));
             Assert.Equal("reviewed", (await git.WorkingDiff(job.Work, "fixture.txt", deadline.Token)).After);
             await Assert.ThrowsAsync<InvalidOperationException>(() => engine.Preview(job.Key));

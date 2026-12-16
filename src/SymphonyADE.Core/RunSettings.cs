@@ -13,6 +13,7 @@ namespace SymphonyADE;
 // layers on each launch. These defaults intentionally match the original launcher.
 public sealed record RunSettings(string Executable, Overrides? Workspace = null, Overrides? Project = null, bool Big5First = false)
 {
+    public SelectedSkill[] Skills { get; init; } = [];
     public const string Restricted = """
         sandbox_mode = "workspace-write"
         approval_policy = "on-request"

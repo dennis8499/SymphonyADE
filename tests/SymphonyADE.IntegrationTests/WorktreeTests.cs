@@ -64,6 +64,29 @@ public sealed class WorktreeTests : IDisposable
         service.Discard(job, hook ?? (() => Task.CompletedTask), () => job.DeletePending = true, default);
 
     [Fact]
+    public async Task OnlyExplicitExportsEnterTheGitReview()
+    {
+        var (git, job) = await Prepare();
+        var work = job.Work!;
+        var library = TemplateLibrary.Empty.WithRoutes(new(job.Project.Id,
+            new("", "workflow-fix-bug", ["skill-fix-bug"]), []));
+        job.Selection = library.Select(job.Project.Id, job.Issue.Labels);
+        var flow = WorkflowLoader.Resolve(work.Path, job, new("")).Result;
+        Assert.Contains("$fix-bug", flow.Prompt);
+        Assert.Equal("", await Git(work.Path, "status", "--porcelain"));
+        foreach (var id in new[] { "workflow-fix-bug", "skill-fix-bug" })
+        {
+            var item = library.Get(id);
+            var preview = TemplateExport.Preview(work, item);
+            Assert.False(File.Exists(Path.Combine(work.Path, preview.File)));
+            TemplateExport.Write(work, item, preview.Version);
+        }
+        var review = await git.Snapshot(job, default);
+        Assert.NotNull(review);
+        Assert.Equal([".agents/skills/fix-bug/SKILL.md", "WORKFLOW.md"], review.Files.Select(file => file.Path).Order());
+    }
+
+    [Fact]
     public async Task DiscardRemovesDirtyWorkAndOwnedRefsOnlyAndReleasesTheBranchName()
     {
         var (svc, j) = await Prepare();

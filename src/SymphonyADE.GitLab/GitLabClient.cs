@@ -139,7 +139,7 @@ public sealed class GitLabClient : IIssueTracker
             : row["assignee"] is { } one ? [Id(one)] : [];
         return new(Id(row, "project_id"), Id(row, "iid"), Str(row, "title"), full ? Str(row, "description") : "",
             Str(row, "state"), assigned, row["labels"]?.AsArray().Select(l => l!.GetValue<string>()).ToArray() ?? [],
-            Str(row, "web_url"), row["created_at"]?.GetValue<DateTimeOffset>() ?? default);
+            Str(row, "web_url"), row["created_at"]?.GetValue<DateTimeOffset>() ?? default, row["updated_at"]?.GetValue<DateTimeOffset>());
     }
     public async Task<Issue[]> Issues(Project project, long userId, CancellationToken ct)
     {

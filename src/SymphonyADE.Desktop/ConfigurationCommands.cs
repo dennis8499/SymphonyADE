@@ -33,7 +33,7 @@ internal sealed partial class DesktopModel
             (Current.Projects.GetValueOrDefault(p.Id)?.Path ?? "#" + p.Id) + (p.Auto ? "（自動派工）" : "（手動）"))));
         return Confirm("套用自訂執行設定", "以下專案將在下次執行時套用設定。\n\n" + string.Join("\n\n", targets) +
             "\n\n開放網路、完整存取或自動同意工具操作可能讓 Issue 觸發本機指令或外部寫入。" +
-            "MCP、Apps 及已信任的 Codex Hooks 具有各自的權限。自動派工的專案也會使用這些設定。\n\n確認套用？");
+            "MCP、Apps 及已信任的 Codex Hooks 具有各自的權限。自動派工也會套用範本及綁定的技能，請先檢閱指引與工作流程腳本。\n\n確認套用？");
     }
 
     async Task<object?> Configuration(string action, JsonNode args)
@@ -49,6 +49,7 @@ internal sealed partial class DesktopModel
         var sample = new Job(new(id, 42, "更新訂單明細的顯示方式", "新增可折疊的明細區塊。", "opened",
             [cfg.User.Id], [Eligibility.Label], "", DateTimeOffset.UtcNow),
             engine.Projects.GetValueOrDefault(id) ?? new(id, cfg.Group.Id, "Example/Backend", "main", ""), "main");
+        sample.Selection = workspaceStore!.SelectWorkflow(sample.Issue);
         if (action == "configurationDraft") return Draft(cfg, args, sample, job);
         var original = Layer(cfg, id) ?? new();
         var layer = args["draft"]?.Deserialize<Overrides>(Json) ?? original;
@@ -78,7 +79,9 @@ internal sealed partial class DesktopModel
                 foreach (var scope in scopes)
                 {
                     _ = scope.run.Effective();
-                    WorkflowLoader.Resolve(null, sample, scope.run);
+                    var issue = sample.Issue with { ProjectId = scope.p.Id };
+                    WorkflowLoader.Resolve(null, new Job(issue, sample.Project, sample.Target)
+                        { Selection = workspaceStore.SelectWorkflow(issue) }, scope.run);
                 }
                 WorkflowLoader.Resolve(dir, sample, run);
                 if (save && layer != original && (layer.Toml != original.Toml || form.Hooks.Count > 0 ||
@@ -160,7 +163,8 @@ internal sealed partial class DesktopModel
             turns,
             timeoutMs,
             hooks,
-            source = repository ? $"Issue #{job!.Issue.Iid} · WORKFLOW.md" : "內建工作流程",
+            source = (repository ? $"Issue #{job!.Issue.Iid} · WORKFLOW.md" : sample.Selection == null ? "內建工作流程" : "本機範本")
+                + (sample.Selection is { } selection ? " · " + selection.Title : ""),
             workspace = id == 0 ? null : RunSettings.Parse(cfg.Custom?.Toml),
             previous = cfg.Resolve(id).Effective()
         };

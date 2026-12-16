@@ -124,17 +124,44 @@ SymphonyADE 是一套繁體中文的 Windows 桌面工作區，讓開發者從�
 - `.gitignore` 忽略的檔案也會檢查，例如 `.env` 和編譯輸出。這類目錄不會自動清理。單筆手動清理另需確認額外檔案清單，**刪除這些檔案後無法從 Git 還原**。
 - 重新核對通過後執行 `git worktree remove`，保留本機分支、遠端分支、審查參照及紀錄。按「重建」可從保留的本機分支取回檔案。重建後只接受手動清理。
 
-## 專案工作流程
+## 工作流程與 Skills 範本
 
-選用的 `WORKFLOW.md` 放在專案目標分支根目錄，可參考 [範例](docs/WORKFLOW.example.md)。缺檔會套用內建繁體中文提示。無效的 YAML、未定義的 Liquid 變數或篩選器會讓任務回報錯誤。支援 UTF-8，最大 128 KiB。
+在「工作區設定 → 範本管理」建立供這個工作區重複使用的指引。產生、檢查和預覽都在本機完成，不呼叫模型、不執行腳本，也不修改 GitLab 或任務檔案。
+
+### 讓帶有 bug 標籤的 Issue 使用修復流程
+
+1. 在「工作流程範本」複製「錯誤修復」，填入團隊的驗收條件。可插入 Liquid 變數，切換首次執行與重試來預覽，再儲存範本。
+2. 在「Skills」複製「錯誤修復」，使用專屬名稱，例如 `orders-regression`。將重現步驟、應執行的測試和通過條件寫入正文。技能正文使用 Markdown，會原樣交給 Codex。
+3. 在「派工規則」選取專案，按「新增規則」，輸入 `bug`，選取剛儲存的工作流程，在「隨任務載入的 Skills」勾選技能。只在提示詞插入 `$orders-regression` 不會建立綁定。
+4. 在「模擬標籤」分兩行填入 `symphony:ready` 和 `bug`。可選擇模擬缺檔或以該專案的任務目錄為基準。核對所選範本、技能來源、最終提示詞和生效腳本後，按「儲存規則」。
+5. 啟動一張符合派工資格的 Issue。活動紀錄會顯示選用原因和範本版本。若要停用規則，可取消「啟用」再儲存。要刪除自訂範本，須先解除所有預設和規則的引用，包括停用中的規則。
+
+兩種文件都有「功能開發」、「錯誤修復」、「程式碼審查」、「測試驗證」和空白起點。內建項目唯讀。可在表單與「Markdown / YAML」間切換，含額外欄位或註解的標頭須在原始碼模式修改。請勿填入權杖或密碼。憑證欄位請使用 `$VAR_NAME`，範本管理不會展開環境變數。
+
+### 套用順序
+
+手動啟動、自動派工和重試都會先重新驗證 GitLab Issue。以當次取得的原始標籤，依序選用第一條已啟用且精確符合的專案規則、專案預設、工作區預設。每次只採用一組工作流程與技能，未選到範本時沿用原有行為。規則不改變指派、專案權限、`opened` 及 `symphony:ready` 資格。執行中的任務保留當次選定的範本與範本庫技能版本。
+
+| 任務根目錄 | 有選到範本 | 沒選到範本 |
+| --- | --- | --- |
+| 有 `WORKFLOW.md` | 保留專案設定、腳本與正文，接著附加範本正文及綁定的技能 | 使用專案檔案 |
+| 缺少 `WORKFLOW.md` | 採用整份範本與綁定的技能 | 使用內建繁體中文提示 |
+
+之後依序套用「工作流程」的工作區和專案[本機覆寫](docs/WORKFLOW.override.example.md)。提示可選 `inherit`、`append` 或 `replace`。任何一層明確取代提示時，也會移除範本綁定的技能。省略的回合數、逾時和腳本沿用上一層，個別腳本設為 `""` 可停用。
+
+Codex 可使用範本庫技能、專案 `.agents/skills/<name>/SKILL.md` 或已安裝的技能。後兩者依名稱和來源核對。範本庫技能僅在執行時暫存到 Git 工作目錄外，由 app-server 載入。無法載入、遭停用、名稱衝突或來源不符時會停止該次執行。請檢查 CLI 版本、專案信任設定與組織政策。若已將同名技能匯出供團隊使用，請改綁「專案」來源。
+
+### 寫入專案與檔案格式
+
+需要團隊共用時，先接手編輯任務並儲存開啟中的檔案。按檔案總管的「從範本寫入專案」，逐一選取範本、比對差異，再按「確認寫入專案」。目的地固定為 [WORKFLOW.md](docs/WORKFLOW.example.md) 或 [.agents/skills/&lt;name&gt;/SKILL.md](docs/skills/verify-acceptance/SKILL.md)。只寫入所選檔案，不包含本機規則、技能綁定或設定覆寫。檔案或範本在預覽後變更時必須重新預覽。變更仍需經過原本的 Git 審查和草稿 MR 流程。
+
+支援 UTF-8，每份文件最大 128 KiB。無效的 YAML、未定義的 Liquid 變數或篩選器會回報錯誤。產生器採用 [Symphony 規格第 5 節](https://github.com/openai/symphony/blob/main/SPEC.md#5-workflow-specification-repository-contract) 的 YAML 標頭與 Liquid 正文。GitLab 預設標頭含 `tracker.kind: gitlab`、狀態清單與必要標籤。桌面端使用工作區已驗證的 GitLab 站台、帳號、專案、權限、輪詢和並行設定。`tracker.provider`、`polling`、`workspace`、`codex` 及其他擴充欄位可在原始碼保留和匯出，不會改寫桌面設定。匯到其他 Symphony 服務時，請依其 GitLab 介面補齊連線設定。
 
 支援 `agent.max_turns` 及 `hooks.timeout_ms`，預設 20 回合及 60,000 毫秒。四個 PowerShell Hook 依序用於建立後、執行前、執行後及清理前，分別為 `after_create`、`before_run`、`after_run`、`before_remove`。Hook 透過 Codex 沙箱執行，清理前的 Hook 失敗會保留目錄。請只在信任的專案上啟用自動派工，並先檢查這些腳本。
 
-可在「工作流程」以表單調整，或按「Markdown / YAML」編輯[本機覆寫範例](docs/WORKFLOW.override.example.md)。工作流程先讀取任務目錄的 `WORKFLOW.md` 或內建提示，再套用工作區和專案覆寫。提示可選 `inherit`、`append` 或 `replace`，省略的回合數、逾時和腳本沿用上一層。將個別腳本設為 `""` 可停用它。預覽使用模擬 Issue，專案層優先取最近的本機工作目錄作為基準，缺檔時使用內建提示。預覽不執行腳本。
-
 工作流程的 PowerShell 腳本固定在離線沙箱內執行，寫入限任務工作目錄，與「工具與擴充」的 Codex Hooks 分開管理。企業指定權限設定檔、只准管理員提供的 Hook 或無法套用此沙箱時，程式會停止該腳本及相關作業。請在啟用前確認腳本內容。
 
-提示可使用 `issue.identifier`、`issue.id`、`issue.iid`、`issue.project_id`、`issue.title`、`issue.description`、`issue.labels`、`issue.state`、`issue.url`、`issue.created_at`、`issue.assignees` 及 `attempt`。首次執行時 `attempt` 為空。工作區的權限、輪詢、並行與清理設定由桌面端管理。
+Liquid 可用 `issue.identifier`、`issue.id`、`issue.iid`、`issue.project_id`、`issue.title`、`issue.description`、`issue.labels`（轉小寫）、`issue.state`、`issue.url`、`issue.created_at`、`issue.updated_at`、`issue.assignees`、`issue.assignee_id`（單一受指派者）、`issue.native_ref` 及 `issue.dispatchable`。目前 `issue.priority` 和 `issue.branch_name` 為空，`issue.blocked_by` 為空清單。首次執行時 `attempt` 為 `nil`，重試時從 1 起算。
 
 ## 本機資料與限制
 
@@ -144,6 +171,8 @@ SymphonyADE 是一套繁體中文的 Windows 桌面工作區，讓開發者從�
 | `<工作區>\repositories` | 每個專案各一份 Git bare 儲存庫 |
 | `<工作區>\worktrees\<專案>\Issue-<IID>` | 每張 Issue 的工作目錄 |
 | `%LOCALAPPDATA%\SymphonyADE` | 連線設定、SQLite 任務與活動紀錄及 WebView2 使用者資料 |
+
+自訂範本、派工規則和任務所選範本的快照以目前 Windows 帳號的 DPAPI 加密，存於工作區對應的 `state.db`。本機技能在執行期間以 UTF-8 存於 `%LOCALAPPDATA%\SymphonyADE\runtime-skills`。工作階段結束後移除，程式啟動時會再清理中斷留下的暫存檔。送給模型的提示、技能內容、匯出的檔案及活動紀錄仍可能含專案資訊。
 
 勾選記住權杖時，使用 Windows DPAPI 依目前 Windows 帳戶加密。未勾選時，開啟工作區會移除該設定原先儲存的權杖。工作區及任務資料含原始碼、Issue 內容與對話，請妥善管理資料夾存取與備份。Codex 使用本機 CLI 的模型設定，執行時會將任務內容傳給該模型服務。請遵守組織的程式碼與資料使用規範。
 

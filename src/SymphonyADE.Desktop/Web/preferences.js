@@ -1,10 +1,12 @@
 import './preferences.css'
+import { templateStudio } from './templates.js'
 
 const tabs = [
   ['general', '一般設定', 'Settings2'],
   ['runtime', 'Codex 執行環境', 'Terminal'],
   ['tools', '工具與擴充', 'Layers'],
   ['workflow', '工作流程', 'Workflow'],
+  ['templates', '範本管理', 'Layers'],
   ['advanced', '進階設定', 'CodeXml'],
   ['diagnosis', '環境檢查', 'Activity'],
 ]
@@ -67,6 +69,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   let scope = 0,
     page = 'general',
     data,
+    templates,
     inspector,
     networkReport,
     previewState,
@@ -96,11 +99,13 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     mark(dirty)
   })
   function dispose() {
+    templates?.dispose()
+    templates = null
     buffer?.dispose()
     buffer = null
   }
   function leave() {
-    if (busy || ((dirty || generalDirty) && !confirm('放棄尚未儲存的設定？'))) return false
+    if (busy || (templates && !templates.canLeave()) || ((dirty || generalDirty) && !confirm('放棄尚未儲存的設定？'))) return false
     generalDirty = false
     mark(false)
     dispose()
@@ -312,7 +317,8 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   function workflow() {
     const f = data.form
     return `<div class="prefIntro"><div><h2>任務工作流程</h2><small>預覽基準 · ${esc(data.source)}　使用模擬 Issue，不執行腳本。</small></div>
-      ${action('source', 'Markdown / YAML', 'CodeXml')}</div>
+      <div class="row">${action('routes', '預設範本與標籤規則', 'Layers')}${action('source', 'Markdown / YAML', 'CodeXml')}</div></div>
+      <small>以下為本機覆寫，於選定工作流程後套用。取代提示會一併移除範本綁定的技能。</small>
       <section class="box pad stack">
       <div class="prefFields"><label>提示詞<select id="promptMode">${[
         ['inherit', '繼承'],
@@ -324,7 +330,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       <label>最大回合數<input id="turns" type="number" min="1" placeholder="繼承 · ${data.turns ?? 20}" value="${f.turns ?? ''}"></label>
       <label>腳本逾時（毫秒）<input type="number" id="hookTimeout" min="1" placeholder="繼承 · ${data.timeoutMs ?? 60000}" value="${f.timeoutMs ?? ''}"></label></div>
       <label id="promptField" ${f.mode === 'inherit' ? 'hidden' : ''}>Liquid 提示詞<textarea rows="5" id="template" placeholder="請處理 {{ issue.identifier }}。">${esc(f.body)}</textarea></label>
-      <details><summary>可用變數</summary><div class="mono">${['identifier', 'id', 'iid', 'project_id', 'title', 'description', 'labels', 'state', 'assignees', 'url', 'created_at', 'blocked_by'].map((x) => '{{ issue.' + x + ' }}').join('　')}　{{ attempt }}</div></details>
+      <details><summary>可用變數</summary><div class="mono">${['identifier', 'id', 'iid', 'project_id', 'title', 'description', 'labels', 'state', 'assignees', 'url', 'created_at', 'updated_at', 'blocked_by', 'priority', 'branch_name', 'assignee_id', 'native_ref', 'dispatchable'].map((x) => '{{ issue.' + x + ' }}').join('　')}　{{ attempt }}</div></details>
       <div><h3>PowerShell Hooks</h3><small>固定使用離線沙箱，寫入限於該任務的工作目錄。</small></div>
       ${Object.entries(hookNames)
         .map(([k, label]) => {
@@ -488,7 +494,26 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       nav.inert = false
     }
   }
-  async function open(next) {
+  async function open(next, routes = false) {
+    if (templates) {
+      if (!templates.canLeave()) return
+      dispose()
+      data = null
+    }
+    if (next === 'templates') {
+      if (generalDirty || dirty) throw new Error('請先儲存設定再管理範本。')
+      const library = await rpc('templateList')
+      page = next
+      data = null
+      dispose()
+      panel.hidden = false
+      form.hidden = true
+      nav.querySelectorAll('[data-tab]').forEach(b => b.className = b.dataset.tab === page ? 'selected' : 'plain')
+      panel.innerHTML = '<div id="templateStudio"></div>'
+      templates = templateStudio({ $, rpc, esc, ico, state, toast, fail, library, scope, routes })
+      $('view').scrollTop = 0
+      return
+    }
     if (next === 'general' && dirty) {
       if (!confirm('放棄尚未儲存的自訂設定？')) return
       data = null
@@ -581,6 +606,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
         section = op === 'source' ? 'workflow' : 'toml'
         return open('advanced')
       }
+      if (op === 'routes') return open('templates', true)
       if (op === 'diff') return open('diff')
       if (op === 'development' || op === 'restricted') {
         if (data.draft.toml.trim() && !confirm('替換目前這一層的 TOML 設定？')) return
@@ -619,7 +645,8 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   panel.onkeydown = (e) => {
     if (e.ctrlKey && e.key.toLowerCase() === 's') {
       e.preventDefault()
-      $('applyPrefs').click()
+      if (templates) templates.save()
+      else $('applyPrefs').click()
     }
   }
   return {

@@ -892,6 +892,47 @@ async function taskOpen(v) {
   if (!select.isConnected) return
   select.replaceChildren(...branches.map((b) => new Option(b, b, false, b === target)))
 }
+async function exportTemplate() {
+  if (editor.dirty()) throw new Error('請先儲存未完成的編輯。')
+  const task = key
+  const { items, revision } = await rpc('templateList')
+  if (task !== key) return
+  modal(`${dialogHead('從範本寫入專案')}
+    <small>此操作會修改目前 Issue 的工作目錄。需要團隊共用時，請循 Git 審查流程送出。</small>
+    <label>選擇範本<select id="tplTarget">${items.map(t=>`<option value="${escape(t.id)}">${escape(t.title)} · ${escape(t.name || 'WORKFLOW.md')} · ${t.builtIn?'內建':'自訂'}</option>`).join('')}</select></label>
+    <div class="mono wrap" id="tplFile"></div><div id="tplDiff"></div>
+    <div class="end"><button id="tplWrite" class="primary" disabled>確認寫入專案</button></div>`)
+  const dialog = $('modal'), select = $('tplTarget'), write = $('tplWrite')
+  let diff, current, serial = 0
+  async function load() {
+    const stamp = ++serial
+    write.disabled = true
+    diff?.dispose()
+    $('dialogError').textContent = ''
+    $('tplFile').textContent = ''
+    const result = await rpc('templateExport',{key:task,id:select.value,revision})
+    const {settingsEditor} = await import('./editor.js')
+    if (stamp !== serial || !dialog.open || !select.isConnected) return
+    current = result
+    $('tplFile').textContent = current.file
+    diff = settingsEditor($('tplDiff'),current.after,current.before,'workflow')
+    write.disabled = current.after === current.before
+  }
+  dialog.addEventListener('close',()=>{ serial++; diff?.dispose() },{once:true})
+  select.onchange = () => load().catch(fail)
+  write.onclick = async () => {
+    write.disabled = select.disabled = true
+    try {
+      if (editor.dirty() || key !== task) throw new Error('請儲存檔案並重新預覽。')
+      const file = await rpc('templateWrite',{key:task,id:select.value,revision,version:current.version})
+      dialog.close()
+      if (task === key) await editor.action('templateWritten',file)
+      toast('已寫入 '+file)
+    } catch (e) { fail(e); select.disabled = false }
+  }
+  await load()
+}
+
 async function preview() {
   const j = current, r = state.detail.review
   const summary = await rpc('preview', { key: j.key })
@@ -1064,6 +1105,8 @@ async function act(op, v, b) {
       await rpc('answer', { request: q.id, answers, accept: op === 'approve' })
       break
     }
+    case 'exportTemplate':
+      return exportTemplate()
     case 'preview':
       await preview()
       return

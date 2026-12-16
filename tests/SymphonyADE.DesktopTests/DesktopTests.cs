@@ -74,7 +74,7 @@ public sealed class DesktopTests
         { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        await result.Task.WaitAsync(TimeSpan.FromSeconds(50));
+        await result.Task.WaitAsync(TimeSpan.FromSeconds(85));
     }
 
     static async Task NativeShell()
@@ -173,6 +173,8 @@ public sealed class DesktopTests
         string? detectedPath = @"C:\Tools\codex.exe";
         const string pickedPath = @"D:\My Tools\codex.exe";
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var library = TemplateLibrary.Empty;
+        bool exported = false;
         var codexReport = new CodexReadiness(CodexState.Restricted, "部分工具受企業政策限制",
             new("chatgpt", "enterprise", "d***@example.org", "Engineering", "not-for-web", true),
             "symphonyade/0.177.4", "openai",
@@ -196,6 +198,31 @@ public sealed class DesktopTests
             if (message["error"] != null) { errors.Add(message["error"]!.ToString()); return; }
             var op = message["action"]!.ToString();
             var parameters = message["args"]!;
+            if (op.StartsWith("template", StringComparison.Ordinal))
+            {
+                try
+                {
+                    if (op == "templateSave") library = library.Save(parameters["id"]!.ToString(), parameters["kind"]!.ToString(),
+                        parameters["title"]!.ToString(), parameters["text"]!.ToString());
+                    if (op == "templateRoutes") library = library.WithRoutes(parameters["route"]!.Deserialize<TemplateRoutes>(options)!);
+                    if (op == "templateWrite") exported = parameters["version"]!.ToString() == "fixture" &&
+                        parameters["key"]!.ToString() == "3:42";
+                    object result = op switch
+                    {
+                        "templateDocument" => DesktopModel.Document(parameters),
+                        "templatePreview" => DesktopModel.RoutePreview(library,testConfig,parameters,sample.Project,null),
+                        "templateExport" => new TemplateExport("WORKFLOW.md","","# Example","fixture"),
+                        "templateWrite" => "WORKFLOW.md",
+                        _ => DesktopModel.LibraryView(library)
+                    };
+                    web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = message["id"]!.GetValue<int>(), result }, options));
+                }
+                catch (Exception ex)
+                {
+                    web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = message["id"]!.GetValue<int>(), error = ex.Message }));
+                }
+                return;
+            }
             if (op == "deleteJob")
             {
                 deleteKey = parameters["key"]!.GetValue<string>();
@@ -533,6 +560,48 @@ public sealed class DesktopTests
         await Wait("document.getElementById('applyPrefs').disabled");
         Assert.Null(RunSettings.Parse(testConfig.Projects.Single().Custom!.Toml)["model"]);
         Assert.Equal("general", testConfig.Resolve(3).Effective()["model"]!.ToString());
+        await Click("[data-tab=templates]");
+        await Wait("document.querySelectorAll('.tplItem').length===4");
+        await Shot("templates");
+        await Click("[data-tpl=copy][data-value=workflow-fix-bug]");
+        await Wait("document.querySelector('#tplPreview')?.textContent.includes('Example/Backend#42') && !document.querySelector('#templateStudio').inert");
+        await Wait("document.querySelector('#tplGitLab')?.checked && !document.querySelector('#tplTurns').disabled");
+        await Click("[data-tpl=toggle]");
+        await Wait("document.querySelector('#prefEditor .monaco-editor') && !document.querySelector('#templateStudio').inert");
+        await Click("[data-tpl=toggle]");
+        await Wait("document.querySelector('#tplBody') && !document.querySelector('#templateStudio').inert");
+        await web.ExecuteScriptAsync("document.querySelector('#tplTitle').value='自訂修復';document.querySelector('#tplBody').value='解決 {{ issue.title }}'");
+        await Click("[data-tpl=save]");
+        await Wait("document.querySelectorAll('.tplItem').length===5");
+        Assert.Equal("自訂修復", Assert.Single(library.Custom).Title);
+        await Click("[data-tpl=tab][data-value=skill]");
+        await Click("[data-tpl=new]");
+        await Wait("document.querySelector('#tplName') && !document.querySelector('#templateStudio').inert");
+        await web.ExecuteScriptAsync("""
+            document.querySelector('#tplTitle').value='查核訂單'
+            document.querySelector('#tplName').value='check-orders'
+            document.querySelector('#tplDescription').value='確認訂單明細'
+            document.querySelector('#tplBody').value='檢查數量。'
+            """);
+        await Click("[data-tpl=save]");
+        await Wait("document.querySelectorAll('.tplItem').length===5 && document.querySelector('#templateStudio').innerText.includes('check-orders')");
+        await Click("[data-tpl=tab][data-value=routes]");
+        await Wait("document.querySelector('#tplScope')?.value==='3' && !document.querySelector('#templateStudio').inert");
+        await Click("[data-tpl=add]");
+        await Wait("document.querySelector('[data-label]') && !document.querySelector('#templateStudio').inert");
+        await web.ExecuteScriptAsync("""
+            document.querySelector('[data-label]').value='bug'
+            document.querySelector('[data-rule="0"] [data-flow]').value='workflow-fix-bug'
+            document.querySelector('[data-rule="0"] [value="skill-fix-bug"]').checked=true
+            document.querySelector('#tplLabels').value='bug'
+            """);
+        await Click("[data-tpl=preview]");
+        await Wait("document.querySelector('#tplMessages').textContent.includes('標籤 bug') && document.querySelector('#tplPreview').textContent.includes('$fix-bug')");
+        await Shot("template-rules");
+        await Click("[data-tpl=save]");
+        await Wait("!document.querySelector('#templateStudio').inert");
+        await Wait("document.querySelector('#tplLabels').value==='bug' && document.querySelector('#tplMessages').textContent.includes('標籤 bug')");
+        Assert.Equal("workflow-fix-bug", library.Select(3, ["bug"])?.Id);
         await Click("[data-val=dashboard]");
         await Wait("document.querySelector('.item[data-act=task]')");
         await Click(".item[data-act=task]");
@@ -581,6 +650,13 @@ public sealed class DesktopTests
         await Wait("document.querySelector('#chatbuttons [data-act=edit]')");
         await Click("#chatbuttons [data-act=edit]");
         await Wait("document.querySelector('#chatbuttons [data-act=terminal]')");
+        await Click("[data-act=exportTemplate]");
+        await Wait("document.querySelector('#tplDiff .monaco-diff-editor') && !document.querySelector('#tplWrite').disabled");
+        await Click("#tplWrite");
+        await Wait("!document.querySelector('#modal').open && document.querySelector('#fileTabs').textContent.includes('WORKFLOW.md')");
+        Assert.True(exported);
+        await Click("#fileTabs [aria-selected=true] + [data-act=closeFile]");
+        await Click("#codexTab");
         await Click("#chatbuttons [data-act=terminal]");
         await Wait("document.querySelector('#terminal .xterm')");
         await Click("#chatbuttons [data-act=closeTerm]");

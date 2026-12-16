@@ -1,0 +1,29 @@
+#templateStudio .tplItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+}
+#templateStudio .tplItem + .tplItem { border-top: 1px solid var(--line); }
+.tplItem small { margin-left: 8px; }
+.tplItem .trim { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.tplLine, .tplPicks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.tplLine { margin: 12px 0; }
+.tplLine > label:has(input:not([type=checkbox]), select, textarea), .tplLine > select {
+  min-width: 148px;
+  flex: 1;
+}
+.tplPicks { margin: 10px 0; }
+.tplPicks label { padding: 6px 10px; background: var(--hover); border-radius: 6px; }
+.tplLine label:has([type=checkbox]), .tplPicks label { display: flex; align-items: center; gap: 6px; align-self: center; }
+#tplLayers details { margin-bottom: 6px; }
+#tplError:not(:empty) { padding: 8px 12px; background: var(--panel); border-radius: 8px; }
+#tplPreview { overflow-wrap: anywhere; margin-top: 0; }
+#modal:has(#tplDiff) { width: min(1000px, 90vw); max-width: 90vw; }
+#tplDiff { height: clamp(240px, 51vh, 660px); }
