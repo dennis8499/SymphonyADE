@@ -1,5 +1,8 @@
 # 貼到「進階設定 → Codex TOML」的工作區或專案層。
 # 此範例只允許工作目錄寫入，開放命令連網與即時搜尋。
+# 如需改用 CLI 允許的具名權限設定檔，可取消下一行註解。
+# default_permissions = ":read-only"
+# 選用後會略過 sandbox_mode 和 sandbox_workspace_write。移除此鍵可恢復繼承。
 sandbox_mode = "workspace-write"
 approval_policy = "on-request"
 approvals_reviewer = "user"

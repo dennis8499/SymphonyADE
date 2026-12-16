@@ -701,6 +701,13 @@ hr {
 #top > b {
   font-size: 14px;
 }
+#top > #codexState {
+  max-width: clamp(145px, 23vw, 360px);
+  flex: 0 1 auto;
+  min-width: 114px;
+  background: var(--hover);
+}
+#codexState .dot { flex: none; }
 #top button.plain {
   padding: 7px;
 }

@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 
 namespace SymphonyADE;
 
-public sealed class Store : IStateStore
+public sealed class Store : IStateStore, ICodexOwnerStore
 {
     // Keep local commands, prompts and tool definitions out of plaintext profile JSON.
     sealed class PrivateSettings : JsonConverter<Overrides>
@@ -43,6 +43,7 @@ public sealed class Store : IStateStore
             var folder = Directory.CreateDirectory(Path.Combine(data ?? Home, info.Id.ToString("N")));
             db = Open(Path.Combine(folder.FullName, "state.db"));
             Execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, body TEXT NOT NULL)");
+            Execute("CREATE TABLE IF NOT EXISTS codex_owner (id INTEGER PRIMARY KEY, body TEXT NOT NULL)");
             Execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, task TEXT, body TEXT)");
             Execute("CREATE INDEX IF NOT EXISTS event_task ON events(task,id)");
         }
@@ -124,6 +125,22 @@ public sealed class Store : IStateStore
             return [.. result];
         }
     }
+    public CodexOwner? ReadOwner()
+    {
+        try
+        {
+            var bytes = Query<byte[]>("SELECT body FROM codex_owner WHERE id=1").SingleOrDefault();
+            return bytes == null ? null : JsonSerializer.Deserialize<CodexOwner>(
+                ProtectedData.Unprotect(bytes, null, DataProtectionScope.CurrentUser));
+        }
+        catch (Exception e) when (e is CryptographicException or JsonException or FormatException)
+        {
+            // Require confirmation rather than silently trusting a different Windows login.
+            return new("", Guid.Empty);
+        }
+    }
+    public void SaveOwner(CodexOwner value) => Execute("INSERT OR REPLACE INTO codex_owner VALUES(1,$body)",
+        value: ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(value), null, DataProtectionScope.CurrentUser));
     public void Save(Job job) => Execute("INSERT OR REPLACE INTO jobs VALUES($id,$body)", job.Key, job);
     public Job[] Jobs() => Query<Job>("SELECT body FROM jobs");
     public void Log(string key, Activity activity) => Execute("INSERT INTO events(task,body) VALUES($id,$body)", key, activity);

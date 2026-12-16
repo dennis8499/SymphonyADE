@@ -114,12 +114,17 @@ public class RulesTests
         {
             using (var store = new Store(settings, root))
             {
+                Assert.Null(store.ReadOwner());
+                store.SaveOwner(new("fixture-account-identity", Guid.NewGuid()));
                 Assert.Throws<IOException>(() => new Store(settings, root));
                 job.Phase = Phase.Publishing; job.PostPending = true;
                 store.Save(job);
                 store.Log(job.Key, new(Now, "event", "測試"));
             }
+            var database = Assert.Single(Directory.GetFiles(root, "state.db", SearchOption.AllDirectories));
+            Assert.DoesNotContain("fixture-account-identity", System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(database)));
             using var again = new Store(settings, root);
+            Assert.Equal("fixture-account-identity", again.ReadOwner()!.Fingerprint);
             var restored = Assert.Single(again.Jobs());
             restored.Recover();
             Assert.Equal(Phase.Uncertain, restored.Phase);

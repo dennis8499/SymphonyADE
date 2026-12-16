@@ -76,7 +76,8 @@ public sealed record RunSettings(string Executable, Overrides? Workspace = null,
 
     const string SecretPattern = @"(?i)\b(bearer\s+\S+|glpat-\S+|sk-[a-z0-9_-]{18,}|(?:api[_-]?key|access[_-]?token|password|secret)\s*=\s*['""]?[\w.+/-]{6,})";
 
-    public static string Redact(string text) => Regex.Replace(text, SecretPattern, "[已遮蔽]");
+    public static string Redact(string text) => Regex.Replace(Regex.Replace(text, SecretPattern, "[已遮蔽]"),
+        @"(?i)\b(https?://)[^/\s@]+@", "$1[已遮蔽]@");
 
     static void Check(JsonNode? node)
     {
@@ -109,6 +110,10 @@ public sealed record RunSettings(string Executable, Overrides? Workspace = null,
         var obj = Parse(Restricted);
         Merge(obj, Parse(Workspace?.Toml));
         Merge(obj, Parse(Project?.Toml));
+        if (obj.Any(p => p.Key is "forced_chatgpt_workspace_id" or "forced_login_method" or "cli_auth_credentials_store" or "chatgpt_base_url"))
+            throw new InvalidDataException("請在 Codex CLI 或企業管理政策中設定登入方式與工作區。");
+        if (obj["default_permissions"] is { } profile && string.IsNullOrWhiteSpace(profile.GetValue<string>()))
+            throw new InvalidDataException("請選擇有效的 Codex 權限設定檔。");
         var ade = obj["symphony"]!.AsObject();
         if (ade.Any(p => p.Key is not ("mcp" or "tools_approval")) ||
             ade["tools_approval"]?.ToString() is not ("inherit" or "prompt" or "writes" or "auto" or "approve"))
@@ -138,10 +143,15 @@ public sealed record RunSettings(string Executable, Overrides? Workspace = null,
         _ => throw new InvalidDataException("TOML 不接受空值。")
     };
 
-    public void Configure(ProcessStartInfo info)
+    public void Configure(ProcessStartInfo info, JsonObject? resolved = null)
     {
         CodexBinary.FilterEnvironment(info);
-        var config = Effective();
+        var config = resolved?.DeepClone().AsObject() ?? Effective();
+        if (config["default_permissions"] != null)
+        {
+            config.Remove("sandbox_mode");
+            config.Remove("sandbox_workspace_write");
+        }
         if (!config["symphony"]!["mcp"]!.GetValue<bool>() && config["mcp_servers"] is JsonObject servers)
             foreach (var (_, server) in servers) server!["enabled"] = false;
         foreach (var (name, value) in config)
@@ -199,6 +209,6 @@ public sealed record RunSettings(string Executable, Overrides? Workspace = null,
         JsonNode? actual = parsed;
         foreach (var part in key.Split('.')) actual = actual?[part];
         if (!JsonNode.DeepEquals(actual, value)) throw new InvalidDataException("請在進階編輯器中調整這個內嵌設定。");
-        return result;
+        return string.IsNullOrWhiteSpace(result) ? "" : result;
     }
 }

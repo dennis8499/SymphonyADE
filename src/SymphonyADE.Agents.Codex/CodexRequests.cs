@@ -99,7 +99,11 @@ public sealed partial class CodexSession
         {
             var result = await Decision(Text(msg, "method"), msg["params"]!, Enabled("request_permissions_tool"),
                 child!.StartInfo.WorkingDirectory, ask, ct, files);
-            if (result != null) await Send(new { id, result }, ct);
+            if (result != null)
+            {
+                await VerifyIdentity(ct);
+                await Send(new { id, result }, ct);
+            }
             else await Send(new { id, error = new { code = -32601, message = "Unsupported operation" } }, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }

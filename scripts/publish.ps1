@@ -17,7 +17,8 @@ Copy-Item -LiteralPath (Join-Path $root 'docs') -Destination $package -Recurse
 $required = @('SymphonyADE.exe', 'SymphonyADE.dll', 'WebView2Loader.dll', 'coreclr.dll',
     'wwwroot/index.html', 'wwwroot/main.js', 'wwwroot/main.css', 'wwwroot/worker.js',
     'wwwroot/THIRD-PARTY-NOTICES.txt', 'README.md', 'docs/WORKFLOW.example.md',
-    'Tomlyn.dll', 'System.Text.Encoding.CodePages.dll', 'docs/Codex.example.toml', 'docs/WORKFLOW.override.example.md')
+    'Tomlyn.dll', 'System.Text.Encoding.CodePages.dll', 'docs/Codex.example.toml', 'docs/WORKFLOW.override.example.md',
+    'docs/Codex-Deployment.md')
 $required += Get-Content -LiteralPath (Join-Path $root 'src/SymphonyADE.Desktop/wwwroot/assets.txt')
 foreach ($asset in $required) {
     $path = Join-Path $package $asset

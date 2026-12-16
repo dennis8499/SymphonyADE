@@ -13,6 +13,7 @@ public sealed partial class Engine
     {
         var ct = run.Cancel.Token;
         var settings = Config.Resolve(job.Project.Id);
+        bool modelCompleted = false;
         try
         {
             job.StartedAt = time.GetUtcNow();
@@ -24,10 +25,17 @@ public sealed partial class Engine
                 throw new InvalidOperationException("遠端已有這個分支或相關 MR，請先核對。");
             var create = job.Work == null;
             var work = job.Work = await git.Prepare(job, ct);
+            job.CreateHookPending |= create;
             store.Save(job);
+            var report = await RequireCodex(job, settings, ct);
             var flow = loader.Load(work.Path, job, settings);
             void Notice(string text) => Log(job, "status", text);
-            if (create) await loader.Hook("after_create", work, flow, ct, Notice);
+            if (job.CreateHookPending)
+            {
+                await loader.Hook("after_create", work, flow, ct, Notice);
+                job.CreateHookPending = false;
+                store.Save(job);
+            }
             await loader.Hook("before_run", work, flow, ct, Notice);
             try
             {
@@ -37,7 +45,11 @@ public sealed partial class Engine
                     ct.ThrowIfCancellationRequested();
                     await git.Check(work, ct);
                     flow = loader.Load(work.Path, job, settings);
-                    if (turn > 0) await tracker.Verify(Config, job.Project, job.Issue.Iid, ct);
+                    if (turn > 0)
+                    {
+                        await tracker.Verify(Config, job.Project, job.Issue.Iid, ct);
+                        report = await RequireCodex(job, settings, ct);
+                    }
                     Set(job, Phase.Running, "Codex 執行中");
                     string last = "";
                     string prompt = flow.Prompt + "\n" + continuation +
@@ -45,11 +57,27 @@ public sealed partial class Engine
                     await using (var agent = sessions(settings))
                     {
                         run.Agent = agent;
+                        if (report != null)
+                        {
+                            if (job.ThreadGeneration != owner?.Generation || report.Identity?.CanResume != true ||
+                                job.ThreadProvider != report.Provider)
+                                job.Thread = null;
+                            if (agent is ICheckedCodexSession guarded)
+                            {
+                                guarded.ExecutionPolicy = report.Effective;
+                                guarded.EnvironmentChecked = actual => CheckTransport(job.Project.Id, report, actual);
+                            }
+                        }
                         await agent.Run(work.Path, job.Thread, prompt, e =>
                         {
                             switch (e.Kind)
                             {
-                                case "thread": job.Thread = e.Text; store.Save(job); break;
+                                case "thread":
+                                    job.Thread = e.Text;
+                                    job.ThreadGeneration = report?.Identity?.CanResume == true ? owner?.Generation : null;
+                                    job.ThreadProvider = report?.Provider;
+                                    store.Save(job);
+                                    break;
                                 case "tokens": if (long.TryParse(e.Text, System.Globalization.CultureInfo.InvariantCulture, out var count)) job.Tokens = count; break;
                                 case "message": last = e.Text; Log(job, e.Kind, e.Text); break;
                                 default: Log(job, e.Kind, e.Text); break;
@@ -67,10 +95,13 @@ public sealed partial class Engine
                     else { job.TestSummary = RunSettings.Redact(last); break; }
                     if (turn + 1 >= flow.Turns) throw new InvalidOperationException("已達回合限制，請確認進度後繼續。");
                 }
+                modelCompleted = true;
             }
             finally
             {
                 try { await loader.Hook("after_run", work, flow, ct, Notice); }
+                // A secondary hook failure must not replace the model's original stop reason.
+                catch (CodexBlockedException) when (modelCompleted) { throw; }
                 catch (Exception e) { Log(job, "status", "after_run 未完成。" + e.Message); }
             }
             ct.ThrowIfCancellationRequested();
@@ -80,7 +111,8 @@ public sealed partial class Engine
         catch (Exception e)
         {
             if (run.Disqualified || e is AccessLostException) Set(job, Phase.Ineligible, "Issue 已失去資格，保留本機變更。");
-            else if (ct.IsCancellationRequested) Set(job, Phase.Paused, "已中斷，可人工接手。");
+            else if (e is CodexBlockedException blocked) PauseCodex(job, blocked, modelCompleted);
+            else if (ct.IsCancellationRequested) Set(job, Phase.Paused, switching?.Message ?? "已中斷，可人工接手。");
             else if ((e is HttpRequestException or TimeoutException or ServiceException { Transient: true }) && ++job.Attempts < 3)
             {
                 var delay = TimeSpan.FromSeconds(job.Attempts * 30);

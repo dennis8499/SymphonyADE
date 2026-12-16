@@ -68,6 +68,8 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     page = 'general',
     data,
     inspector,
+    networkReport,
+    previewState,
     encoding,
     inspectError,
     catalog,
@@ -109,6 +111,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     if (!draft) throw new Error('無法讀取設定。')
     if (data?.effective.model_provider !== draft.effective.model_provider) catalog = null
     data = draft
+    previewState = null
     mark(JSON.stringify(draft.draft) !== JSON.stringify(draft.original))
   }
   function inherited(key, fromCli, fallback) {
@@ -197,6 +200,56 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       <button type="button" class="primary small" id="applyPrefs" data-pref="save" ${dirty ? '' : 'disabled'}>${ico('Save')} 儲存設定</button>
     </div><div id="prefError" role="alert" hidden></div>`
   }
+  const environment = () => previewState || inspector?.environment || state.codex
+  function actual(key) {
+    const r = environment()
+    const profile = data.effective.default_permissions || r?.profile
+    if (profile && ['sandbox_mode', 'sandbox_workspace_write.network_access'].includes(key)) return profile
+    if (key === 'default_permissions') return profile
+    const rule = r?.restrictions?.[key]
+    if (rule) return rule
+    return get(data.effective, key) ?? get(inspector?.local, key)
+  }
+  function accountPanel(details = false) {
+    const r = environment()
+    if (!r) return ''
+    const account = r.identity
+    const lines = [
+      ['登入方式', [account?.method === 'chatgpt' ? 'ChatGPT' : account?.method, account?.email].filter(Boolean).join(' · ')],
+      ['方案與工作區', [account?.plan, account?.workspace].filter(Boolean).join(' · ')],
+      ['模型供應商', r.provider],
+    ]
+    if (details) {
+      const usage = r.usage
+      lines.push(['額度狀態', usage?.reason || (usage?.available === true ? '可用' : '無法取得')])
+      if (usage?.balance != null) lines.push(['點數餘額', usage.balance])
+      if (usage?.budget) lines.push(['支出與上限', usage.budget])
+      for (const w of usage?.windows || []) {
+        const period = w.minutes ? `${w.minutes} 分鐘` : ''
+        const reset = w.reset ? ' · 重置 ' + new Date(w.reset).toLocaleString('zh-TW') : ''
+        lines.push([[w.bucket, period].filter(Boolean).join(' · '), `已用 ${w.used}% · 剩餘 ${Math.round(100 - w.used)}%${reset}`, w.used >= 95 ? 'bad' : w.used >= 80 ? 'warn' : ''])
+      }
+      for (const [name, value] of Object.entries(inspector?.network || networkReport || {})) lines.push([name, value])
+    }
+    return `<div class="prefIntro"><h3>Codex 帳號與執行狀態</h3>
+      ${action('refreshEnvironment', '重新檢查', 'RefreshCw', 'small')}</div>
+      <section class="prefGroup" id="codexReport">
+      <div class="prefEntry"><b>${esc(r.version || 'Codex CLI')}</b><span class="${r.canRun ? 'good' : 'warn'}">${esc(r.message)}</span></div>
+      ${lines.map(([label,value,tone]) => `<div class="prefEntry"><b>${esc(label)}</b><span class="${tone || ''}">${esc(value || '—')}</span></div>`).join('')}
+      </section>`
+  }
+  function profileEntry() {
+    const r = environment()
+    const id = data.local.default_permissions
+    const profiles = r?.profiles || []
+    const parent = data.workspace?.default_permissions || '沿用沙箱或管理預設'
+    return `<div class="prefEntry"><div><b>權限設定檔</b><small>選取後由 CLI 決定寫入與連網範圍。請先核對企業政策。</small></div>
+      <div><select aria-label="權限設定檔" data-option="default_permissions">
+      ${option('', parent, id || '')}
+      ${id && !profiles.some(p => p.id === id) ? option(id, id + '（待確認）', id) : ''}
+      ${profiles.map(p => `<option value="${esc(p.id)}" ${selected(p.id,id)} ${p.allowed ? '' : 'disabled'}>${esc(p.id)}${p.allowed ? '' : '（受限）'}</option>`).join('')}
+      </select><small>${esc(profiles.find(p => p.id === data.effective.default_permissions)?.description || '')}</small></div></div>`
+  }
   function entry([key, title, hint, choices]) {
     const local = get(data.local, key),
       effective = get(data.effective, key)
@@ -212,6 +265,9 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
             : '本機'
     const value = effective ?? get(inspector?.local, key)
     const model = key === 'model'
+    const profileControlled = data.effective.default_permissions && ['sandbox_mode','sandbox_workspace_write.network_access'].includes(key)
+    const lock = profileControlled ? '由權限設定檔控制' : environment()?.restrictions?.[key]
+    const locked = lock && (profileControlled || environment()?.state !== 'PolicyBlocked')
     const values = choices === true ? { true: '開啟', false: '關閉' } : choices
     const label = values?.[value] ?? present(value)
     const network =
@@ -230,9 +286,10 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
         Object.entries(values).map(([v, l]) => option(v, l, String(local))).join('')
       : ''
     return `<div class="prefEntry">
-     <div><b>${title}</b> <small class="origin">${origin}</small><small>${hint}</small></div>
+     <div><b>${title}</b> <small class="origin">${origin}</small><small>${hint}</small>
+       ${lock ? `<small class="policyLock">${ico('LockKeyhole', 13)} ${esc(lock)}</small>` : ''}</div>
      <div><div class="row">
-       <select data-option="${key}" aria-label="${title}" ${network ? 'disabled' : ''} data-bool="${choices === true}">${options}</select>
+       <select data-option="${key}" aria-label="${title}" ${network || locked ? 'disabled' : ''} data-bool="${choices === true}">${options}</select>
        ${model ? `<button type="button" class="plain small" data-pref="refreshModels" title="重新整理模型清單" aria-label="重新整理模型清單">${ico('RefreshCw', 15)}</button>` : ''}
        <button type="button" class="plain small" data-reset="${key}" title="恢復繼承" aria-label="重設${title}" ${local === undefined ? 'disabled' : ''}>${ico('RotateCcw', 15)}</button>
      </div>
@@ -244,7 +301,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       <div class="row">${action('restricted', '受限', 'HardDrive', data.mode === 'restricted' ? 'selected' : '')}
       ${action('development', '完整開發', 'Globe', data.mode === 'development' ? 'selected' : '')}
       ${action('advanced', '自訂', 'CodeXml', data.mode === 'custom' ? 'selected' : '')}</div></div>
-      <div class="prefGroup">${runtime.map(entry).join('')}</div>`
+      <div class="prefGroup">${profileEntry()}${runtime.map(entry).join('')}</div><div id="runtimeAccount">${accountPanel()}</div>`
   }
   function extensions() {
     return `<div class="prefIntro"><div><h2>工具與擴充功能</h2><small>實際可用項目依本機 CLI、登入和組織政策而定。</small></div>
@@ -357,9 +414,10 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
        <small class="warn">${esc(r.warnings.join(' · '))}</small>`
           : ''
       }
+      ${accountPanel(true)}
       <div class="prefGroup sourceGrid">
-      <b>設定</b><b>本機</b><b>工作區</b><b>專案</b><b>預計生效</b>
-      ${[...runtime, ...tools].map(([k, n]) => `<b>${n}</b>${[get(r?.local, k), get(scope ? data.workspace : data.local, k), scope ? get(data.local, k) : null, get(data.effective, k) ?? get(r?.local, k)].map((v) => `<span>${v == null ? '—' : esc(present(v))}</span>`).join('')}`).join('')}
+      <b>設定</b><b>本機</b><b>工作區</b><b>專案</b><b>套用政策後</b>
+      ${[['default_permissions','權限設定檔'],...runtime, ...tools].map(([k, n]) => `<b>${n}</b>${[get(r?.local, k), get(scope ? data.workspace : data.local, k), scope ? get(data.local, k) : null, actual(k)].map((v) => `<span>${v == null ? '—' : esc(present(v))}</span>`).join('')}`).join('')}
       </div>`
   }
 
@@ -482,6 +540,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       perform(async () => {
         const response = await rpc('configurationDraft', { project: next })
         scope = next
+        previewState = null
         inspector = null
         encoding = inspectError = null
         catalog = null
@@ -524,13 +583,19 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       }
       if (op === 'diff') return open('diff')
       if (op === 'development' || op === 'restricted') {
-        if (data.draft.toml && !confirm('替換目前這一層的 TOML 設定？')) return
+        if (data.draft.toml.trim() && !confirm('替換目前這一層的 TOML 設定？')) return
         await load({ preset: op })
+      } else if (op === 'refreshEnvironment') {
+        await rpc('checkCodex')
+        inspector = await request('configurationInspect')
+        previewState = inspectError = null
+        catalog = null
       } else if (op === 'inspect' || op === 'encoding') {
         b.textContent = '檢查中…'
         encoding = await rpc('encodingInspect', { project: scope })
         if (op === 'inspect') {
-          inspector = inspectError = null
+          inspector = inspectError = previewState = null
+          networkReport = await rpc('codexNetwork')
           try { inspector = await request('configurationInspect') }
           catch (error) { inspectError = 'Codex 檢查失敗。' + error.message }
         }
@@ -538,8 +603,9 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       } else if (op === 'check' || op === 'save') {
         if (data.problem) throw new Error(data.problem)
         if (op === 'check') {
-          await request('configurationCheck')
-          toast('CLI 設定與工作流程檢查通過')
+          const result = await request('configurationCheck')
+          if (result?.state) previewState = result
+          toast(result?.message || 'CLI 設定與工作流程檢查通過')
         } else {
           if (!(await request('configurationSave'))) return
           data = null
@@ -559,6 +625,17 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   return {
     leave,
     dispose,
+    updateCodex: (next) => {
+      const changedAccount = state.codexRevision !== next.codexRevision
+      const changedStatus = JSON.stringify(state.codex) !== JSON.stringify(next.codex)
+      state = next
+      if (changedAccount) inspector = previewState = catalog = null
+      if (page === 'runtime' && (changedAccount || changedStatus)) {
+        if ($('runtimeAccount')) $('runtimeAccount').innerHTML = accountPanel()
+        if (changedAccount && changed) refreshModels().catch(fail)
+        else if (changedAccount && !busy) render().catch(fail)
+      } else if (changedAccount && !busy && ['diagnosis', 'tools'].includes(page)) render().catch(fail)
+    },
     generalSaved: () => {
       encoding = null
       generalDirty = false

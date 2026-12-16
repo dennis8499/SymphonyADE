@@ -50,7 +50,8 @@ public interface IWorkflowLoader
     Workflow Load(string path, Job job, RunSettings settings);
     Task Hook(string name, Checkout work, Workflow flow, CancellationToken ct, Action<string>? notice = null);
 }
-public record Workflow(string Prompt, Dictionary<string, string> Hooks, int TimeoutMs = 60000, int Turns = 20, string? Executable = null);
+public record Workflow(string Prompt, Dictionary<string, string> Hooks, int TimeoutMs = 60000, int Turns = 20,
+    string? Executable = null, RunSettings? Settings = null);
 public record Question(string Id, string Text, string[] Options, string Type = "string", bool Required = true, bool Secret = false);
 public record Request(string Id, string Kind, string Text, Question[] Questions, string? Url = null);
 public record Answer(Dictionary<string, string> Responses, bool Accept = false);

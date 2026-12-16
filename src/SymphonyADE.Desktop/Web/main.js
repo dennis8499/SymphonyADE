@@ -34,6 +34,7 @@ import {
   Layers,
   LayoutDashboard,
   Link2,
+  LockKeyhole,
   ListFilter,
   Loader,
   MessageSquare,
@@ -61,6 +62,7 @@ import {
 } from 'lucide'
 let prefs
 const icons = {
+  LockKeyhole,
   Activity,
   ArrowLeft,
   ArrowRight,
@@ -389,6 +391,22 @@ async function refresh(reset = false) {
   state = result
   draw(reset)
 }
+function codexButton() {
+  const r = state.codex
+  if (!r) return ''
+  const changed = r.state === 'Changed'
+  const used = Math.max(-1, ...(r.usage?.windows || []).map(w => w.used))
+  const account = r.identity
+  const labels = [account?.plan || account?.method, account?.workspace]
+  if (used >= 0) labels.push(`剩餘 ${Math.round(100 - used)}%`)
+  const title = [account?.email, ...labels, r.message, '按一下重新檢查'].filter(Boolean).join(' · ')
+  const status = changed ? '確認新帳號' : state.checkingCodex ? '檢查中…' : !r.canRun ? '派工暫停' :
+    labels.filter(Boolean).join(' · ') || '已就緒'
+  const tone = !r.canRun || used >= 95 ? 'bad' : used >= 80 || r.state === 'Restricted' ? 'warn' : 'good'
+  return `<button class="plain small" id="codexState" data-act="${changed ? 'confirmCodex' : 'checkCodex'}"
+     title="${escape(title)}" ${state.checkingCodex ? 'disabled' : ''}>
+     <span class="dot ${tone}"></span><span class="trim">Codex · ${escape(status)}</span></button>`
+}
 function drawNavigation() {
   const studio = screen === 'studio'
   const compact = studio ? layout.studioCompact : layout.compact
@@ -430,7 +448,7 @@ function drawNavigation() {
     `${btn('left', '', 'PanelLeft', 'plain', '', compact ? '展開導覽列' : '收合導覽列')}
     ${studio ? '' : `<span class="trim">${escape(cfg.group.path)}</span>${ico('ChevronRight', 14)}`}
     <b class="trim">${studio ? escape((current?.path || '') + ' #' + (current?.iid || '')) : name}</b>
-  <div class="grow"></div>${studio ? pill(current.phase, current.phase === 'Waiting' ? waitingLabel() : undefined) : ''}<small id="countdown"></small>${btn('sync', state.busy ? '同步中' : '立即同步', 'RefreshCw', 'small')}${btn('theme', '', dark ? 'Sun' : 'Moon', 'plain small', '', '切換主題')}
+  <div class="grow"></div>${codexButton()}${studio ? pill(current.phase, current.phase === 'Waiting' ? waitingLabel() : undefined) : ''}<small id="countdown"></small>${btn('sync', state.busy ? '同步中' : '立即同步', 'RefreshCw', 'small')}${btn('theme', '', dark ? 'Sun' : 'Moon', 'plain small', '', '切換主題')}
   ${studio ? btn('right', '', 'PanelRight', 'plain', '', layout.rightHidden ? '展開右側欄' : '收合右側欄') : ''}`
   const left = $('top').querySelector('[data-act=left]')
   left.setAttribute('aria-controls', 'nav')
@@ -450,8 +468,10 @@ function draw(reset = false) {
   }
   const studio = screen === 'studio', cfg = state.cfg
   drawNavigation()
-  $('notice').hidden = !state.notice
-  $('notice').textContent = state.notice
+  const blocked = state.codex?.canRun === false
+  const notices = [state.notice, blocked && state.codex.message, blocked && state.recheckAt && '下次檢查 ' + date(state.recheckAt)].filter(Boolean)
+  $('notice').hidden = !notices.length
+  $('notice').textContent = notices.join('　')
   $('status').innerHTML =
     `<span class="dot ${state.fresh ? 'good' : 'warn'}"></span>${escape(cfg.server.url)} <span>·</span> ${escape(cfg.user.username)}
  <span class="grow trim">${studio ? escape(current?.branch) : escape(cfg.root)}</span> ${studio ? `${current.tokens.toLocaleString('zh-TW')} tokens <span id="elapsed"></span>` : ''} 上次同步 ${date(state.last)}`
@@ -463,7 +483,10 @@ function draw(reset = false) {
     return
   }
   editor?.visibility()
-  if (screen === 'settings' && !reset && $('saveSettings')) return
+  if (screen === 'settings' && !reset && $('saveSettings')) {
+    prefs?.updateCodex(state)
+    return
+  }
   if ($('search') === document.activeElement && !reset) return
   let content =
     screen === 'worktrees'
@@ -908,6 +931,10 @@ async function act(op, v, b) {
       }
       return
     }
+    case 'checkCodex':
+    case 'confirmCodex':
+      await rpc(op)
+      break
     case 'detectCodex':
       $('saveSettings').dispatchEvent(new Event('input'))
       return detectCodex()

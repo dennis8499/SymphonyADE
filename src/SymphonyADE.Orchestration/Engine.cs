@@ -26,7 +26,7 @@ public sealed partial class Engine : IAsyncDisposable
     public bool Fresh { get; private set; }
     Issue[] candidates = [];
     public bool Stopping => lifetime.IsCancellationRequested;
-    public bool Busy => running.Count > 0 || reserved.Count > 0 || Poll.Busy;
+    public bool Busy => running.Count > 0 || reserved.Count > 0 || Poll.Busy || checking;
     public Action<string, AgentEvent>? Event { get; set; }
     public Action? Changed { get; set; }
     public Request? Pending(string key) => requests.TryGetValue(key, out var r) ? r[0].Ask : null;
@@ -34,14 +34,23 @@ public sealed partial class Engine : IAsyncDisposable
     public bool Locked(string key) => reserved.Contains(key);
     public bool Eligible(string key) => Fresh && Issues.ContainsKey(key);
     public Engine(Settings settings, IIssueTracker tracker, IWorkspaceManager git, IReviewService reviews, IStateStore store,
-        IWorkflowLoader loader, Func<RunSettings, IAgentSession> sessions, Func<Job, bool> inUse, TimeProvider? clock = null)
+        IWorkflowLoader loader, Func<RunSettings, IAgentSession> sessions, Func<Job, bool> inUse, TimeProvider? clock = null,
+        ICodexEnvironmentService? environment = null)
     {
         Config = settings; this.tracker = tracker; this.git = git; this.reviews = reviews; this.store = store;
         this.loader = loader; this.sessions = sessions; this.inUse = inUse; time = clock ?? TimeProvider.System;
+        this.environment = environment;
+        owner = (store as ICodexOwnerStore)?.ReadOwner();
         Jobs = store.Jobs().ToDictionary(j => j.Key);
         foreach (var job in Jobs.Values)
         {
             job.Recover();
+            if (environment != null && (owner == null || job.ThreadGeneration != owner.Generation))
+            {
+                job.Thread = null;
+                job.ThreadGeneration = null;
+                job.ThreadProvider = null;
+            }
             if (job.Removing)
             {
                 if (job.Work != null && !Directory.Exists(job.Work.Path)) job.CleanedAt = time.GetUtcNow();
@@ -60,6 +69,13 @@ public sealed partial class Engine : IAsyncDisposable
         foreach (var job in Jobs.Values)
             if (Config.Resolve(job.Project.Id).Big5First != next.Resolve(job.Project.Id).Big5First)
                 Invalidate(job.Key);
+        if (environment != null && (next.CodexPath != Config.CodexPath || next.Custom != Config.Custom ||
+            !next.Projects.Select(p => p.Custom).SequenceEqual(Config.Projects.Select(p => p.Custom))))
+        {
+            checks.Clear();
+            nextCheck = time.GetUtcNow();
+            revision++;
+        }
         Config = next;
         Poll.Configure(next.PollSeconds, next.Sync);
         foreach (var job in Jobs.Values.Where(j => j.Automatic && j.Phase is Phase.Queued or Phase.Retry))
@@ -78,6 +94,9 @@ public sealed partial class Engine : IAsyncDisposable
     }
     public async Task Tick()
     {
+        if (Stopping) return;
+        if (environment != null && !checking && switching == null && (nextCheck <= time.GetUtcNow() || RecheckAt <= time.GetUtcNow()))
+            await CheckCodex();
         if (Stopping) return;
         if (Poll.Next <= time.GetUtcNow() && !Poll.Busy) await Refresh();
         if (!Poll.Busy && Fresh) Dispatch();
@@ -183,6 +202,7 @@ public sealed partial class Engine : IAsyncDisposable
             throw new InvalidOperationException("請先同步並確認 Issue 資格。");
         var issue = Issues[key];
         var project = Projects[issue.ProjectId];
+        if (Blocked(project.Id) is { } block) throw new InvalidOperationException(block.Message);
         var option = Config.Projects.Single(p => p.Id == project.Id);
         if (!Jobs.TryGetValue(key, out var job))
         {
@@ -210,7 +230,7 @@ public sealed partial class Engine : IAsyncDisposable
         // Materialize only a bounded queue, even when a large group returns thousands of issues.
         if (running.Count < Config.MaxAgents)
         {
-            var capacity = Config.Projects.Where(p => p.Auto).ToDictionary(p => p.Id, p => Config.PerProject * 2);
+            var capacity = Config.Projects.Where(p => p.Auto && Blocked(p.Id) == null).ToDictionary(p => p.Id, p => Config.PerProject * 2);
             foreach (var job in Jobs.Values)
                 if (capacity.ContainsKey(job.Project.Id) && job.Phase is Phase.Queued or Phase.Running or Phase.Waiting)
                     capacity[job.Project.Id]--;
@@ -227,6 +247,7 @@ public sealed partial class Engine : IAsyncDisposable
             if (running.Count >= Config.MaxAgents) break;
             if (!Issues.ContainsKey(job.Key) || reserved.Contains(job.Key) || running.ContainsKey(job.Key) || inUse(job) ||
                job.Phase != Phase.Queued && !(job.Phase == Phase.Retry && job.RetryAt <= time.GetUtcNow())) continue;
+            if (Blocked(job.Project.Id) != null) continue;
             if (running.Keys.Count(k => Jobs[k].Project.Id == job.Project.Id) >= Config.PerProject) continue;
             var run = new Run(CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token));
             running.Add(job.Key, run);
@@ -237,7 +258,7 @@ public sealed partial class Engine : IAsyncDisposable
     {
         lifetime.Cancel();
         await Task.WhenAll(running.Values.Select(r => r.Task).ToArray());
-        while (Poll.Busy || reserved.Count > 0) await Task.Delay(40);
+        while (Poll.Busy || checking || reserved.Count > 0) await Task.Delay(40);
         lifetime.Dispose();
         tracker.Dispose();
         store.Dispose();

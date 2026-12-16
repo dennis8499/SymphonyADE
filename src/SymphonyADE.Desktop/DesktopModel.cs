@@ -15,6 +15,8 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
     readonly Dictionary<string, PowerShellTerminal> terminals = [];
     readonly Dictionary<string, Inspection> inspections = [];
     readonly HashSet<string> seenWait = [];
+    readonly CodexEnvironmentService codex = new();
+    string? codexNotification;
     Engine? engine;
     GitLabClient? api, login;
     Worktrees? git;
@@ -106,8 +108,8 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             token = pendingToken; pendingToken = "";
             remember = B(a, "remember");
             git = new Worktrees(cfg, token);
-            var flow = new WorkflowLoader(() => Current.Config.CodexPath);
-            engine = new Engine(cfg, api, git, git, store, flow, settings => new CodexSession(settings), InUse);
+            var flow = new WorkflowLoader(() => Current.Config.CodexPath, (cwd, run, ct) => Current.CheckHook(cwd, run, ct));
+            engine = new Engine(cfg, api, git, git, store, flow, settings => new CodexSession(settings), InUse, environment: codex);
             engine.Event = (key, e) =>
             {
                 if (e.Kind == "cleanup") notify(key + " " + Safe(e.Text));
@@ -117,13 +119,19 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             Title = "SymphonyADE  ·  " + cfg.Group.Path;
             Store.Remember(cfg, remember ? token : null);
             scope = search = ""; page = 1;
-            await engine.Refresh();
+            await Task.WhenAll(engine.CheckCodex(), engine.Refresh());
         }
         finally { changing = false; }
     }
     void Changed()
     {
         if (engine == null || engine.Stopping) return;
+        var status = engine.Codex;
+        var usage = status?.Usage?.Windows.Select(w => w.Used).DefaultIfEmpty().Max();
+        string? notice = status?.CanRun == false ? status.Message :
+            usage >= 95 ? "Codex 額度已使用至少 95%" : usage >= 80 ? "Codex 額度已使用至少 80%" : null;
+        if (notice != null && notice != codexNotification) notify(Safe(notice));
+        codexNotification = notice;
         foreach (var job in engine.Jobs.Values)
         {
             if (job.Phase == Phase.Waiting)
@@ -180,6 +188,10 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             e.Poll.Next,
             e.Poll.Busy,
             notice = Safe(e.Notice),
+            codex = e.Codex,
+            e.CheckingCodex,
+            e.CodexRevision,
+            e.RecheckAt,
             remember,
             projects = e.Projects.Values,
             issues = all.Skip((page - 1) * 50).Take(50).Select(i => new { i.Key, i.Iid, i.Title, i.ProjectId, i.Created, i.Labels, i.Url }),
@@ -220,12 +232,14 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             throw new OperationCanceledException("已取消，設定尚未儲存。");
         Store.Remember(settings, remember ? token : null);
         e.Configure(settings);
+        if (e.Codex == null) await e.CheckCodex();
         if (settings.Sync || settings.AutoClean) await e.Refresh();
     }
     async Task CloseWorkspace()
     {
         if (engine != null) await engine.DisposeAsync();
         foreach (string key in terminals.Keys.ToArray()) await CloseTerminal(key);
+        codexNotification = null;
         configurationDirty = false;
         engine = null; api = null; git = null; inspections.Clear(); dirty.Clear(); seenWait.Clear(); token = "";
     }
@@ -237,6 +251,14 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         switch (action)
         {
             case "init": return Profiles();
+            case "checkCodex": await Current.CheckCodex(); return null;
+            case "codexNetwork": return await Task.Run(() => CodexEnvironmentService.Network());
+            case "confirmCodex":
+                var current = Current;
+                if (current.Codex is { State: CodexState.Changed, Identity: { } identity } &&
+                    Confirm("確認 Codex 帳號切換", $"目前登入 {identity.Email ?? identity.Method} · {identity.Plan} · {identity.Workspace ?? "工作區名稱未提供"}\n\n確認後將使用此登入處理工作區的專案及自動派工。保留工作檔，改用新對話。"))
+                    await current.CheckCodex(true);
+                return null;
             case "encodingInspect": return await PowerShellHost.Inspect(Current.Config.Resolve(a["project"]!.GetValue<long>()).Big5First);
             case "configurationDraft" or "configurationCheck" or "configurationSave" or "configurationInspect" or
                 "configurationModels" or "configurationDirty":

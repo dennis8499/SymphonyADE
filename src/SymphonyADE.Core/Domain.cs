@@ -73,11 +73,14 @@ public sealed class Job(Issue issue, Project project, string target)
     public List<Review> History { get; set; } = [];
     public Merge? Mr { get; set; }
     public string? Thread { get; set; }
+    public Guid? ThreadGeneration { get; set; }
+    public string? ThreadProvider { get; set; }
     public int Attempts { get; set; }
     public DateTimeOffset? RetryAt { get; set; }
     public DateTimeOffset? PublishAfter { get; set; }
     public DateTimeOffset? CleanedAt { get; set; }
     public bool Restored { get; set; }
+    public bool CreateHookPending { get; set; }
     public bool Automatic { get; set; }
     public DateTimeOffset? StartedAt { get; set; }
     public string Note { get; set; } = "";

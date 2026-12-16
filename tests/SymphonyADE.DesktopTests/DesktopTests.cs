@@ -163,6 +163,13 @@ public sealed class DesktopTests
         string? detectedPath = @"C:\Tools\codex.exe";
         const string pickedPath = @"D:\My Tools\codex.exe";
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var codexReport = new CodexReadiness(CodexState.Restricted, "部分工具受企業政策限制",
+            new("chatgpt", "enterprise", "d***@example.org", "Engineering", "not-for-web", true),
+            "symphonyade/0.177.4", "openai",
+            new([new("codex", 300, 82, DateTimeOffset.UtcNow.AddHours(1))], true, null),
+            [new(":read-only", true), new("team", true), new(":danger-full-access", false)],
+            Restrictions: new() { ["features.plugins"] = "管理政策 · false" });
+        workspaceState["codex"] = JsonSerializer.SerializeToNode(codexReport, options);
         var testConfig = new Settings(@"D:\Workspace", new("https://gitlab.example.com"), new(1, "dev", "Demo", ""),
             new(1, "Engineering"), [new(3)]);
         var general = new CodexModel("general", "General Model", ["low", "high"], "low", true);
@@ -231,6 +238,8 @@ public sealed class DesktopTests
                     terminal = "UTF-8（中文往返成功）", git = true, big5First = false, big5 = true, warnings = Array.Empty<string>() },
                 "configurationInspect" => new
                 {
+                    environment = codexReport,
+                    network = new Dictionary<string, string> { ["HTTPS_PROXY"] = "已設定" },
                     version = "symphonyade/0.177.4",
                     sandbox = "ready",
                     layers = new[] { new { type = "user", active = true }, new { type = "project", active = true } },
@@ -342,6 +351,14 @@ public sealed class DesktopTests
             await Wait("document.querySelector('.item[data-act=task]')");
         }
         await OpenWorkspace(true);
+        await Wait("document.querySelector('#codexState')?.textContent.includes('剩餘 18%')");
+        workspaceState["codex"]!["state"] = "Changed";
+        workspaceState["codex"]!["canRun"] = false;
+        web.PostWebMessageAsJson("""{"type":"updated"}""");
+        await Wait("document.querySelector('#codexState')?.dataset.act === 'confirmCodex' && !document.querySelector('#notice').hidden");
+        workspaceState["codex"] = JsonSerializer.SerializeToNode(codexReport, options);
+        web.PostWebMessageAsJson("""{"type":"updated"}""");
+        await Wait("document.querySelector('#codexState')?.dataset.act === 'checkCodex'");
         await Shot("overview");
         await Click("[data-val=settings]");
         await Wait("document.querySelector('#seconds').value==='30'");
@@ -381,15 +398,23 @@ public sealed class DesktopTests
         await Wait($"{model}?.selectedOptions[0].textContent.includes('quick') && {model}.options[1].textContent === 'General Model'");
         await Wait($"{effort}.length === 2 && {effort}.options[1].value === 'medium' && document.getElementById('applyPrefs').disabled");
         await Shot("runtime");
+        await Wait("document.querySelector('[data-option=default_permissions] option:last-child').disabled");
+        await SelectOption("default_permissions", "team");
+        await Wait("document.querySelector('[data-option=sandbox_mode]').disabled && document.querySelector('.policyLock')");
+        await SelectOption("default_permissions", "");
+        await Wait("!document.querySelector('[data-option=sandbox_mode]').disabled");
         await Click("[data-pref=development]");
         await Wait("document.querySelector('[data-option=web_search]')?.value==='live'");
         await Click("[data-tab=tools]");
         await Wait("document.querySelector('[data-option=\"symphony.mcp\"]')?.value==='true'");
+        await Wait("document.querySelector('[data-option=\"features.plugins\"]').disabled");
         await Shot("tools");
         await Click("[data-pref=inspect]");
         await Wait("document.querySelector('.sourceGrid') && document.querySelector('#preferences').innerText.includes('team-docs')");
         await Wait("document.querySelector('.sourceGrid').innerText.includes('live')");
         await Wait("document.querySelector('#encodingReport')?.innerText.includes('950（Big5）')");
+        await Wait("document.querySelector('#codexReport')?.innerText.includes('HTTPS_PROXY') && document.querySelector('#codexReport')?.innerText.includes('d***@example.org')");
+        await Wait("document.querySelector('#codexReport').innerText.includes('已用 82%')");
         await Shot("diagnosis");
         await Click("[data-tab=workflow]");
         await Wait("document.getElementById('promptMode')");
@@ -461,6 +486,12 @@ public sealed class DesktopTests
         await Click("[data-pref=refreshModels]");
         await Wait($"{model}.querySelector('option[value=project-model]') && !{custom}.hidden && {custom}.value === '  vendor/custom  '");
         await Shot("model-custom");
+        workspaceState["codexRevision"] = 2;
+        workspaceState["codex"]!["identity"]!["workspace"] = "New workspace";
+        web.PostWebMessageAsJson("""{"type":"updated"}""");
+        await Wait("document.querySelector('#codexState')?.textContent.includes('New workspace')");
+        await Wait("document.querySelector('#codexReport')?.textContent.includes('New workspace')");
+        await Wait($"{model}.querySelector('option[value=project-model]') && !{custom}.hidden && {custom}.value === '  vendor/custom  '");
         await web.ExecuteScriptAsync("""
             const searchMode=document.querySelector('[data-option=web_search]')
             searchMode.value='disabled'

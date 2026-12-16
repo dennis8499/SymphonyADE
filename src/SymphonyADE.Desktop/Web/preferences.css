@@ -71,6 +71,13 @@
 #encodingReport {
   margin-bottom: 14px;
 }
+#codexReport { margin-bottom: 18px; }
+.prefEntry small.policyLock {
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
 .prefEntry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(240px, 30%, 410px);

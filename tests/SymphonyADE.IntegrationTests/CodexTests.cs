@@ -78,6 +78,26 @@ public class CodexTests
     public Task LiveCliResumesReadOnly() => Simulate(new("", new("sandbox_mode='read-only'")));
 
     [LocalCodex]
+    public Task LiveCliResumesNamedProfile() => Simulate(new("", new("default_permissions=':read-only'")));
+
+    [LocalCodex]
+    public async Task ReadinessUsesSelectedIndependentProviderInsteadOfChatGptQuota()
+    {
+        var settings = new RunSettings("", new("""
+            model_provider = "ade_local"
+            [model_providers.ade_local]
+            name = "Local test"
+            base_url = "http://127.0.0.1:1/v1"
+            wire_api = "responses"
+            requires_openai_auth = false
+            """));
+        var result = await new CodexEnvironmentService().Check(Path.GetTempPath(), settings, default);
+        Assert.Equal("ade_local", result.Provider);
+        Assert.True(result.CanRun, result.Message);
+        Assert.Null(result.Usage);
+    }
+
+    [LocalCodex]
     public Task LiveCliResumesGranularApprovalRules() =>
         Simulate(new("", new("""
             [approval_policy.granular]
@@ -149,12 +169,25 @@ public class CodexTests
         int port = ((IPEndPoint)server.LocalEndpoint).Port;
         async Task Reply(int n)
         {
+            while (!await HandleRequest(n)) ct.ThrowIfCancellationRequested();
+        }
+        async Task<bool> HandleRequest(int n)
+        {
             using var client = await server.AcceptTcpClientAsync(ct);
             await using var stream = client.GetStream();
             using var reader = new StreamReader(stream, Encoding.Latin1, false, leaveOpen: true);
+            var method = (await reader.ReadLineAsync(ct))?.Split(' ')[0];
             int length = 0;
             while (await reader.ReadLineAsync(ct) is { Length: > 0 } header)
                 if (header.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)) length = int.Parse(header[15..]);
+            if (method == "GET")
+            {
+                // CLI startup can probe the provider before it sends a model request.
+                try { await stream.WriteAsync("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray(), ct); }
+                catch (IOException) { /* The preflight process may have already exited. */ }
+                return false;
+            }
+            Assert.Equal("POST", method);
             Assert.True(length > 0);
             Assert.Equal(length, await reader.ReadBlockAsync(new char[length].AsMemory(), ct));
             var metadata = new { id = "resp_" + n, @object = "response", created_at = 1 };
@@ -191,17 +224,44 @@ public class CodexTests
             await stream.WriteAsync(Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: " +
                 Encoding.UTF8.GetByteCount(body) + "\r\nConnection: close\r\n\r\n" + body), ct);
             client.Client.Shutdown(SocketShutdown.Send);
+            return true;
         }
         try
         {
+            // Exercise the same provider selection and verification as a deployed client.
+            settings = settings with { Workspace = new($"""
+                model = "gpt-5.4"
+                model_provider = "ade_fixture"
+                {settings.Workspace?.Toml}
+                [model_providers.ade_fixture]
+                name = "Local test"
+                base_url = "http://127.0.0.1:{port}/v1"
+                wire_api = "responses"
+                requires_openai_auth = false
+                """) };
+            var ready = await new CodexEnvironmentService().Check(folder, settings, ct);
+            Assert.True(ready.CanRun, ready.Message);
+            Assert.Equal("ade_fixture", ready.Provider);
+            Assert.Null(ready.Usage);
             string? thread = null;
             for (int i = 1; i <= 2; i++)
             {
                 var reply = Reply(i);
-                await using var session = new CodexSession(settings, new Uri($"http://127.0.0.1:{port}/v1"));
+                await using var session = new CodexSession(settings)
+                {
+                    ExecutionPolicy = ready.Effective,
+                    EnvironmentChecked = report =>
+                    {
+                        Assert.True(report.CanRun, report.Message);
+                        Assert.Equal("ade_fixture", report.Provider);
+                        Assert.True(report.Identity?.Fingerprint == ready.Identity!.Fingerprint);
+                    }
+                };
                 var events = new List<AgentEvent>();
-                await session.Run(folder, thread, "回覆 ok", events.Add, (_, _) => throw new Exception(), ct);
-                await reply;
+                var run = session.Run(folder, thread, "回覆 ok", events.Add, (_, _) => throw new Exception(), ct);
+                var first = await Task.WhenAny(run, reply);
+                if (first.IsFaulted) await deadline.CancelAsync();
+                await Task.WhenAll(run, reply);
                 var id = events.Single(e => e.Kind == "thread").Text;
                 if (thread != null) Assert.Equal(thread, id);
                 thread = id;
@@ -211,7 +271,12 @@ public class CodexTests
         }
         finally
         {
-            if (!Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
+            // A CLI helper can retain its working directory briefly after app-server exits.
+            for (int i = 0; !Directory.EnumerateFileSystemEntries(folder).Any(); i++)
+            {
+                try { Directory.Delete(folder); break; }
+                catch (IOException) when (i < 20) { await Task.Delay(100); }
+            }
         }
     }
 }

@@ -9,6 +9,12 @@ public sealed record CodexModelCatalog(CodexModel[] Models, string? LocalModel, 
 
 public sealed partial class CodexSession
 {
+    static readonly object ClientInfo = new
+    {
+        name = "symphonyade", title = "SymphonyADE",
+        version = (System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version ??
+            typeof(CodexSession).Assembly.GetName().Version)!.ToString(3)
+    };
     JsonObject policy = null!;
     bool Enabled(string name) => policy["features"]?[name]?.GetValue<bool>() == true;
     bool Mcp => policy["symphony"]!["mcp"]!.GetValue<bool>();
@@ -28,11 +34,12 @@ public sealed partial class CodexSession
     };
 
     // No thread or turn is created when validating settings.
-    public static async Task Validate(string cwd, RunSettings settings, CancellationToken ct)
+    public static async Task Validate(string cwd, RunSettings settings, CancellationToken ct, JsonObject? resolved = null)
     {
         var info = ProcessInfo(cwd, settings);
-        settings.Configure(info);
-        foreach (var arg in new[] { "app-server", "--strict-config", "--print-startup-config" }) info.ArgumentList.Add(arg);
+        settings.Configure(info, resolved);
+        foreach (var arg in new[] { "app-server", "--strict-config", "--print-startup-config",
+            "--startup-client-info", System.Text.Json.JsonSerializer.Serialize(ClientInfo) }) info.ArgumentList.Add(arg);
         using var process = Process.Start(info)!;
         process.StandardInput.Close();
         using var stop = ct.Register(() => { try { process.Kill(true); } catch (InvalidOperationException) { } });
@@ -42,7 +49,7 @@ public sealed partial class CodexSession
         if (process.ExitCode == 0)
         {
             var startup = JsonNode.Parse(await output);
-            CheckRequirements(settings.Effective(), startup?["configRequirements"]);
+            CheckRequirements(resolved ?? settings.Effective(), startup?["configRequirements"]);
             return;
         }
         var message = "Codex 無法接受這份設定，請核對版本、欄位及管理政策。";
@@ -61,9 +68,11 @@ public sealed partial class CodexSession
     {
         if (requirements == null) return;
         foreach (var (key, rule) in new[] { ("sandbox_mode","allowedSandboxModes"),
+            ("approvals_reviewer","allowedApprovalsReviewers"),
             ("approval_policy","allowedApprovalPolicies"), ("web_search","allowedWebSearchModes"),
             ("model_provider","allowedModelProviders") })
         {
+            if (key == "sandbox_mode" && config["default_permissions"] != null) continue;
             if (requirements[rule] is JsonArray allowed && config[key] is { } value &&
                 !allowed.Any(a => JsonNode.DeepEquals(a, value)))
                 throw new InvalidDataException($"管理政策不允許指定的 {key}。");
@@ -74,24 +83,36 @@ public sealed partial class CodexSession
                     throw new InvalidDataException($"管理政策已固定 features.{feature}。");
     }
 
-    async Task<string> Connect(string cwd, CancellationToken ct, bool inspect = false)
+    async Task<string> Connect(string cwd, CancellationToken ct, bool inspect = false, bool includeProvider = false)
     {
         var start = ProcessInfo(cwd, settings);
-        if (inspect) CodexBinary.FilterEnvironment(start);
-        else settings.Configure(start);
+        if (inspect)
+        {
+            CodexBinary.FilterEnvironment(start);
+            if (includeProvider)
+            {
+                var selected = settings.Effective();
+                foreach (var key in new[] { "model_provider", "model_providers" })
+                    if (selected[key] is { } value)
+                    {
+                        start.ArgumentList.Add("-c");
+                        start.ArgumentList.Add(key + "=" + RunSettings.Literal(value));
+                    }
+            }
+        }
+        else settings.Configure(start, ExecutionPolicy);
         start.ArgumentList.Add("app-server");
         start.ArgumentList.Add("--stdio");
-        if (loopbackFixture != null) start.Environment["ADE_FIXTURE_KEY"] = "fixture";
         child = Process.Start(start)!;
         _ = child.StandardError.BaseStream.CopyToAsync(Stream.Null, readerStop.Token);
         pump = Read(child);
         var init = await Call("initialize", new
         {
-            clientInfo = new { name = "symphonyade", title = "SymphonyADE", version = "1.0.0" },
+            clientInfo = ClientInfo,
             capabilities = new { experimentalApi = true }
         }, ct);
         await Send(new { method = "initialized" }, ct);
-        return Text(init, "userAgent").Split(' ')[0];
+        return version = Text(init, "userAgent").Split(' ')[0];
     }
 
     public async Task<CodexModelCatalog> ListModels(string cwd, CancellationToken ct)
@@ -132,10 +153,11 @@ public sealed partial class CodexSession
 
     public async Task<object> Inspect(string cwd, CancellationToken ct)
     {
-        string version = await Connect(cwd, ct, true);
+        string version = await Connect(cwd, ct, true, includeProvider: true);
         var read = await Call("config/read", new { cwd, includeLayers = true }, ct);
         var cfg = read["config"]!;
-        var req = (await Call("configRequirements/read", null, ct))["requirements"];
+        var req = await Requirements(ct);
+        var environment = await Evaluate(cwd, cfg, req, ct);
         var ready = await Call("windowsSandbox/readiness", null, ct);
         var warnings = new List<string>();
         async Task<JsonArray> List(string method, object args, string prop = "data")
@@ -155,7 +177,7 @@ public sealed partial class CodexSession
             models = [];
         }
         var apps = await List("app/installed", new { forceRefresh = false }, "apps");
-        var names = new[] { "model", "model_reasoning_effort", "approval_policy", "approvals_reviewer", "web_search", "sandbox_mode" };
+        var names = new[] { "model", "model_reasoning_effort", "approval_policy", "approvals_reviewer", "web_search", "sandbox_mode", "default_permissions" };
         var local = new JsonObject();
         foreach (var k in names) if (cfg[k] is JsonValue) local[k] = cfg[k]!.DeepClone();
         var features = new JsonObject();
@@ -167,12 +189,16 @@ public sealed partial class CodexSession
         return new
         {
             version,
+            environment,
+            network = CodexEnvironmentService.Network(),
             sandbox = Text(ready, "status"),
             warnings,
             local,
             apps = apps.Select(a => Text(a, "runtimeName") + (a?["callable"]?.GetValue<bool>() == true ? " · 可用" : " · 未連接")),
             layers = read["layers"]?.AsArray().Select(l => new { type = Text(l?["name"], "type"), active = l?["disabledReason"] == null }),
-            requirements = new { sandbox = req?["allowedSandboxModes"], search = req?["allowedWebSearchModes"], approval = req?["allowedApprovalPolicies"] },
+            requirements = new { sandbox = req?["allowedSandboxModes"], search = req?["allowedWebSearchModes"],
+                approval = req?["allowedApprovalPolicies"], reviewer = req?["allowedApprovalsReviewers"],
+                login = req?["allowedLoginMethods"], provider = req?["allowedModelProviders"] },
             mcp = cfg["mcp_servers"]?.AsObject().Where(p => p.Value?["enabled"]?.GetValue<bool>() != false).Select(p => p.Key).ToArray() ?? [],
             models = models.Select(m => m.Model),
             skills = skills.Where(s => s?["enabled"]?.GetValue<bool>() == true).Select(s => Text(s, "name")),
@@ -258,7 +284,7 @@ public sealed partial class CodexSession
         return options;
     }
 
-    internal static void Verify(JsonNode session, string cwd, JsonObject config)
+    internal static void Verify(JsonNode session, string cwd, JsonObject config, bool implicitProfile = false)
     {
         string expected = Text(config, "sandbox_mode") switch
         {
@@ -268,11 +294,29 @@ public sealed partial class CodexSession
             _ => throw new InvalidDataException("不支援的沙箱模式。")
         };
         var sandbox = session["sandbox"]!;
+        var profile = config["default_permissions"]?.ToString();
         if (string.IsNullOrEmpty(Text(session["thread"], "id")) || !Paths.Same(Text(session, "cwd"), cwd) ||
             !JsonNode.DeepEquals(session["approvalPolicy"], config["approval_policy"]) ||
             config["approvals_reviewer"] != null && Text(session, "approvalsReviewer") != Text(config, "approvals_reviewer") ||
-            Text(sandbox, "type") != expected)
+            (profile == null ? Text(sandbox, "type") != expected :
+                Text(session["activePermissionProfile"], "id") != profile))
             throw new InvalidOperationException("Codex 未套用指定的工作目錄、核准策略或沙箱。");
+        if (config["model_provider"] is { } provider && Text(session, "modelProvider") != provider.ToString() ||
+            config["model"] is { } model && Text(session, "model") != model.ToString())
+            throw new InvalidDataException("Codex 未套用指定的模型或供應商，請核對模型清單和管理政策。");
+        if (profile != null)
+        {
+            string? expectedProfile = profile switch
+            {
+                ":read-only" => "readOnly",
+                ":workspace" => "workspaceWrite",
+                ":danger-full-access" => "dangerFullAccess",
+                _ => null
+            };
+            if (expectedProfile != null && Text(sandbox, "type") != expectedProfile)
+                throw new InvalidDataException("實際沙箱不符合內建權限設定檔。");
+            if (!implicitProfile) return;
+        }
         var write = config["sandbox_workspace_write"]!;
         if (expected == "workspaceWrite")
         {

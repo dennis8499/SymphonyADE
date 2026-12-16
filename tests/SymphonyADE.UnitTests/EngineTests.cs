@@ -3,7 +3,7 @@ namespace SymphonyADE.Tests;
 public sealed class EngineTests
 {
     static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
-    sealed class Fake : IIssueTracker, IWorkspaceManager, IReviewService, IWorkflowLoader, IStateStore
+    sealed class Fake : IIssueTracker, IWorkspaceManager, IReviewService, IWorkflowLoader, IStateStore, ICodexOwnerStore
     {
         public readonly Settings Config = new(@"C:\Temp\fixtures", new("http://localhost"), new(7, "dev", "Dev", "test@example.org"),
             new(4, "group"), [new(11, true), new(12, true)]);
@@ -18,11 +18,18 @@ public sealed class EngineTests
         public bool MultipleRequests;
         public readonly Project[] Available = [RulesTests.Job().Project, new(12, 4, "group/other", "main", "https://localhost/group/other.git")];
         public List<RunSettings> Sessions { get; } = [];
-        public Engine Create() => new(Config, this, this, this, this, this, settings =>
+        public CodexOwner? Owner;
+        public CodexOwner? ReadOwner() => Owner;
+        public void SaveOwner(CodexOwner value) => Owner = value;
+        public List<string?> Threads { get; } = [];
+        public bool ExceedOnce;
+        public CodexState? AfterRunFailure;
+        public CodexReadiness? OnConnect;
+        public Engine Create(ICodexEnvironmentService? environment = null) => new(Config, this, this, this, this, this, settings =>
         {
             Sessions.Add(settings);
             return new Agent(this);
-        }, _ => false, Time);
+        }, _ => false, Time, environment);
         public Task<Account> Authenticate(CancellationToken ct) => Offline ? throw new HttpRequestException() : Task.FromResult(Config.User);
         public Task<Group[]> Groups(CancellationToken ct) => Task.FromResult(new[] { Config.Group });
         public Task<Project[]> Projects(long group, CancellationToken ct) => Task.FromResult(Available);
@@ -63,20 +70,32 @@ public sealed class EngineTests
         public Task Push(Job j, CancellationToken ct) { Pushes++; if (RevokeDuringPush) Revoked = j.Key; return Task.CompletedTask; }
         public Task Align(Job j, CancellationToken ct) => Task.CompletedTask;
         public Workflow Load(string path, Job j, RunSettings settings) => new("test", []);
-        public Task Hook(string name, Checkout w, Workflow flow, CancellationToken ct, Action<string>? notice = null) => Task.CompletedTask;
+        public Task Hook(string name, Checkout w, Workflow flow, CancellationToken ct, Action<string>? notice = null) =>
+            name == "after_run" && AfterRunFailure is { } state
+                ? throw new CodexBlockedException(state, "after_run blocked") : Task.CompletedTask;
         public void Save(Job j) { }
         public Job[] Jobs() => [.. Seed];
         public void Log(string k, Activity activity) { }
         public Activity[] Read(string k, int count) => [];
         public void Dispose() { }
     }
-    sealed class Agent(Fake f) : IAgentSession
+    sealed class Agent(Fake f) : IAgentSession, ICheckedCodexSession
     {
+        public Action<CodexReadiness>? EnvironmentChecked { get; set; }
+        public System.Text.Json.Nodes.JsonObject? ExecutionPolicy { get; set; }
         public async Task Run(string path, string? thread, string prompt, Action<AgentEvent> receive, Func<Request, CancellationToken, Task<Answer>> ask, CancellationToken ct)
         {
             f.Max = Math.Max(++f.Current, f.Max);
             try
             {
+                if (f.OnConnect != null) EnvironmentChecked?.Invoke(f.OnConnect);
+                f.Threads.Add(thread);
+                receive(new("thread", thread ?? "new-thread"));
+                if (f.ExceedOnce)
+                {
+                    f.ExceedOnce = false;
+                    throw new CodexBlockedException(CodexState.Exhausted, "額度已耗盡");
+                }
                 var answer = ask(new("id", "input", "question", [new("q", "choice", [])]), ct);
                 if (f.MultipleRequests)
                 {
@@ -96,6 +115,209 @@ public sealed class EngineTests
     {
         using var end = new CancellationTokenSource(4000);
         while (!condition()) await Task.Delay(10, end.Token);
+    }
+
+    sealed class Runtime : ICodexEnvironmentService
+    {
+        public CodexReadiness Result = new(CodexState.Ready, "ok",
+            new("chatgpt", "pro", null, null, "person", true), Usage: new([], true, null));
+        public Func<RunSettings, CodexReadiness>? Read;
+        public Task<CodexReadiness> Check(string cwd, RunSettings config, CancellationToken ct) => Task.FromResult(Read?.Invoke(config) ?? Result);
+    }
+
+    [Fact]
+    public async Task IdentityChangeCancelsActiveTasksAndRequiresConfirmingTheSameNewIdentity()
+    {
+        var f = new Fake();
+        var runtime = new Runtime();
+        await using var e = f.Create(runtime);
+        await e.CheckCodex();
+        await e.Refresh();
+        var job = e.Jobs["11:13"];
+        Assert.Equal("new-thread", job.Thread);
+        var work = job.Work;
+        var previous = f.Owner;
+        runtime.Result = runtime.Result with { Identity = new("chatgpt","enterprise",null,"Team","other",true) };
+        await e.CheckCodex();
+        await Until(() => job.Phase == Phase.Paused);
+        Assert.Equal(CodexState.Changed, e.Codex!.State);
+        Assert.Throws<InvalidOperationException>(() => e.Enqueue(job.Key, "next", ""));
+        runtime.Result = runtime.Result with { Identity = runtime.Result.Identity! with { Fingerprint = "third" } };
+        await e.CheckCodex(true);
+        Assert.Equal(previous, f.Owner);
+        await e.CheckCodex(true);
+        Assert.Equal("third", f.Owner!.Fingerprint);
+        Assert.NotEqual(previous!.Generation, f.Owner.Generation);
+        Assert.Null(job.Thread);
+        Assert.Same(work, job.Work);
+        Assert.True(e.Codex!.CanRun);
+    }
+
+    [Fact]
+    public async Task LastMomentSwitchIsCaughtOnTheActualTransport()
+    {
+        var runtime = new Runtime();
+        var f = new Fake { OnConnect = runtime.Result with
+            { Identity = new("chatgpt", "enterprise", null, "Work", "work", true) } };
+        await using var e = f.Create(runtime);
+        await e.CheckCodex();
+        await e.Refresh();
+        Assert.Equal(CodexState.Changed, e.Codex!.State);
+        Assert.Empty(f.Threads);
+        Assert.Equal(Phase.Paused, e.Jobs["11:13"].Phase);
+    }
+
+    [Fact]
+    public async Task UnidentifiedWorkspaceCannotResumePreviouslyVerifiedThread()
+    {
+        var f = new Fake();
+        var runtime = new Runtime();
+        await using var e = f.Create(runtime);
+        e.Configure(f.Config with { Projects = [new(11), new(12)] });
+        await e.CheckCodex();
+        await e.Refresh();
+        var job = e.Enqueue("11:13", "", "");
+        Answer(e, job.Key);
+        await Until(() => job.Phase == Phase.Review);
+        runtime.Result = runtime.Result with { Identity = runtime.Result.Identity! with { CanResume = false } };
+        e.Enqueue(job.Key, "continue", "");
+        Assert.Equal(2, f.Threads.Count);
+        Assert.Null(f.Threads[1]);
+    }
+
+    [Fact]
+    public async Task UpgradeClearsOnlyUnattributedThreadsAndKeepsReview()
+    {
+        var f = new Fake { Owner = new("person", Guid.NewGuid()) };
+        var job = RulesTests.Job();
+        var review = job.Review;
+        job.Thread = "old-private";
+        f.Seed.Add(job);
+        await using var first = f.Create(new Runtime());
+        Assert.Null(job.Thread);
+        Assert.Same(review, job.Review);
+        job.ThreadGeneration = f.Owner.Generation;
+        job.Thread = "verified";
+        await using var second = f.Create(new Runtime());
+        Assert.Equal("verified", job.Thread);
+    }
+
+    [Theory]
+    [InlineData(CodexState.LoginRequired)]
+    [InlineData(CodexState.PolicyBlocked)]
+    [InlineData(CodexState.Unavailable)]
+    public async Task BlockedCodexStillSyncsGitLabAndRecovers(CodexState state)
+    {
+        var f = new Fake();
+        var runtime = new Runtime { Result = new(state, "blocked") };
+        await using var e = f.Create(runtime);
+        await e.CheckCodex();
+        await e.Refresh();
+        Assert.True(e.Fresh);
+        Assert.Equal(4, e.Issues.Count);
+        Assert.Empty(f.Sessions);
+        Assert.Throws<InvalidOperationException>(() => e.Enqueue("11:13", "", ""));
+        runtime.Result = new Runtime().Result;
+        await e.CheckCodex();
+        Assert.NotEmpty(f.Sessions);
+    }
+
+    [Fact]
+    public async Task QuotaGateWaitsForExplicitRecoveryAndRetainsQueue()
+    {
+        var f = new Fake { ExceedOnce = true };
+        var runtime = new Runtime();
+        await using var e = f.Create(runtime);
+        await e.CheckCodex();
+        await e.Refresh();
+        Assert.Equal(CodexState.Exhausted, e.Codex!.State);
+        Assert.Single(f.Sessions);
+        Assert.Equal(Phase.Queued, e.Jobs["11:13"].Phase);
+        Assert.Equal(Now.AddMinutes(5), e.RecheckAt);
+        var original = runtime.Result;
+        runtime.Result = original with { Usage = null };
+        f.Time.Now = Now.AddMinutes(5);
+        await e.Tick();
+        Assert.Single(f.Sessions);
+        Assert.Equal(CodexState.Exhausted, e.Codex!.State);
+        Assert.Equal(Now.AddMinutes(10), e.RecheckAt);
+        runtime.Result = original;
+        f.Time.Now = Now.AddMinutes(10);
+        await e.Tick();
+        Assert.Null(e.RecheckAt);
+        Assert.Equal(Phase.Waiting, e.Jobs["11:13"].Phase);
+        Assert.Equal("new-thread", f.Threads[1]);
+    }
+
+    [Fact]
+    public async Task PostRunFailureNeitherMasksQuotaNorReplaysSuccessfulWork()
+    {
+        var f = new Fake { ExceedOnce = true, AfterRunFailure = CodexState.PolicyBlocked };
+        var runtime = new Runtime();
+        await using var engine = f.Create(runtime);
+        engine.Configure(f.Config with { Projects = [new(11), new(12)] });
+        await engine.CheckCodex();
+        await engine.Refresh();
+        var job = engine.Enqueue("11:13", "change", "");
+        Assert.Equal(Phase.Queued, job.Phase);
+        Assert.Equal(CodexState.Exhausted, engine.Codex!.State);
+        f.AfterRunFailure = CodexState.Exhausted;
+        await engine.CheckCodex();
+        Answer(engine, job.Key);
+        await Until(() => job.Phase == Phase.Paused);
+        await engine.CheckCodex();
+        Assert.Equal(2, f.Sessions.Count);
+        Assert.Equal(Phase.Paused, job.Phase);
+    }
+
+    [Fact]
+    public async Task OnlyProjectsUsingTheExhaustedModelWaitForRecovery()
+    {
+        var f = new Fake();
+        var runtime = new Runtime();
+        bool exhausted = true;
+        runtime.Read = settings =>
+        {
+            var report = runtime.Result with { Effective = settings.Effective(), InheritedModel = "model-x" };
+            return exhausted && report.Model == "model-x" ? report with
+            {
+                State = CodexState.Exhausted,
+                Usage = new([], false, Now.AddMinutes(1), LimitedModel: "model-x")
+            } : report;
+        };
+        await using var engine = f.Create(runtime);
+        engine.Configure(f.Config with { Projects = [new(11, true), new(12, true, Custom: new("model='model-y'"))] });
+        await engine.CheckCodex();
+        await engine.Refresh();
+        Assert.Equal("model-y", Assert.Single(f.Sessions).Effective()["model"]!.ToString());
+        Assert.Equal(Phase.Waiting, engine.Jobs["12:13"].Phase);
+        Assert.Throws<InvalidOperationException>(() => engine.Enqueue("11:13", "", ""));
+        exhausted = false;
+        f.Time.Now = Now.AddMinutes(1);
+        await engine.Tick();
+        Assert.Null(engine.RecheckAt);
+        Assert.Equal(Phase.Waiting, engine.Jobs["11:13"].Phase);
+    }
+
+    [Fact]
+    public async Task ReportedResetWakesDispatchButDoesNotCancelGitLabPolling()
+    {
+        var f = new Fake();
+        var runtime = new Runtime();
+        var original = runtime.Result;
+        runtime.Result = original with { State = CodexState.Exhausted, Usage = new([], false, Now.AddMinutes(2)) };
+        await using var e = f.Create(runtime);
+        await e.CheckCodex();
+        await e.Refresh();
+        Assert.Equal(Now.AddMinutes(2), e.RecheckAt);
+        runtime.Result = original;
+        f.Time.Now = Now.AddMinutes(1);
+        await e.Tick();
+        Assert.Empty(f.Sessions);
+        Assert.Equal(f.Time.Now, e.Poll.Last);
+        f.Time.Now = Now.AddMinutes(2);
+        await e.Tick();
+        Assert.NotEmpty(f.Sessions);
     }
 
     [Fact]

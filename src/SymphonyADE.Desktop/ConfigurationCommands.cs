@@ -21,8 +21,8 @@ internal sealed partial class DesktopModel
         var groups = affected.GroupBy(p =>
         {
             var config = cfg.Resolve(p.Id).Effective();
-            var mode = config["sandbox_mode"]!.ToString();
-            var network = mode == "workspace-write"
+            var mode = (config["default_permissions"] ?? config["sandbox_mode"])!.ToString();
+            var network = config["default_permissions"] != null ? "依權限設定檔決定寫入與連網範圍" : mode == "workspace-write"
                 ? (config["sandbox_workspace_write"]!["network_access"]!.GetValue<bool>() ? "命令可連網" : "命令離線")
                 : mode == "danger-full-access" ? "完整存取" : "唯讀";
             var tools = config["symphony"]!["tools_approval"];
@@ -85,18 +85,28 @@ internal sealed partial class DesktopModel
                     WorkflowSettings.Parse(original.Workflow).Hooks.Count > 0 || affected.Any(p => p.Auto)) &&
                     !ConfirmExecution(next, affected)) return false;
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+                CodexReadiness? checkedSettings = null;
+                async Task<CodexReadiness> Validate(string cwd, RunSettings selected)
+                {
+                    var status = await codex.Check(cwd, selected, timeout.Token);
+                    if (status.State is CodexState.PolicyBlocked or CodexState.Unavailable)
+                        throw new InvalidOperationException(status.Message);
+                    await CodexSession.Validate(cwd, selected, timeout.Token, status.Effective);
+                    return status;
+                }
                 if (!save || layer.Toml != original.Toml && layer.Toml.Length > 0)
                 {
-                    await CodexSession.Validate(dir ?? cfg.Root, run, timeout.Token);
+                    checkedSettings = await Validate(dir ?? cfg.Root, run);
                     if (id == 0)
                         foreach (var other in scopes.Select(x => x.run).Where(r => r.Project?.Toml is { Length: > 0 }).Distinct())
-                            await CodexSession.Validate(cfg.Root, other, timeout.Token);
+                            await Validate(cfg.Root, other);
                 }
-                if (!save) return true;
+                if (!save) return checkedSettings;
                 if (engine != Current || cfg != Current.Config) throw new InvalidOperationException("工作區已變更，請重新檢查。");
                 Store.Remember(next, remember ? token : null);
                 configurationDirty = false;
                 engine.Configure(next);
+                await engine.CheckCodex();
                 return true;
             }
             finally { savingConfiguration = false; }
