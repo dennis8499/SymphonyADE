@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Tomlyn" Version="2.11.2" />
     <InternalsVisibleTo Include="SymphonyADE.UnitTests" />
   </ItemGroup>
 </Project>

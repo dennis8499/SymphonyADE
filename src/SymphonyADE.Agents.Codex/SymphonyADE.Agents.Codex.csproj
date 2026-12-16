@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="SymphonyADE.UnitTests" />
     <ProjectReference Include="../SymphonyADE.Core/SymphonyADE.Core.csproj" />
   </ItemGroup>
 </Project>

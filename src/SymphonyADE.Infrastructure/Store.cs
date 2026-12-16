@@ -1,12 +1,24 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 
 namespace SymphonyADE;
 
 public sealed class Store : IStateStore
 {
+    // Keep local commands, prompts and tool definitions out of plaintext profile JSON.
+    sealed class PrivateSettings : JsonConverter<Overrides>
+    {
+        public override Overrides Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) =>
+            JsonSerializer.Deserialize<Overrides>(ProtectedData.Unprotect(reader.GetBytesFromBase64(),
+                null, DataProtectionScope.CurrentUser))!;
+        public override void Write(Utf8JsonWriter writer, Overrides value, JsonSerializerOptions options) =>
+            writer.WriteBase64StringValue(ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(value),
+                null, DataProtectionScope.CurrentUser));
+    }
+    internal static readonly JsonSerializerOptions ProfileJson = new() { Converters = { new PrivateSettings() } };
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SymphonyADE");
     readonly SqliteConnection db;
     readonly FileStream lease;
@@ -63,7 +75,7 @@ public sealed class Store : IStateStore
         cmd.CommandText = "SELECT settings FROM profiles ORDER BY used DESC";
         using var rows = cmd.ExecuteReader();
         List<Settings> list = [];
-        while (rows.Read()) list.Add(JsonSerializer.Deserialize<Settings>(rows.GetString(0))!);
+        while (rows.Read()) list.Add(JsonSerializer.Deserialize<Settings>(rows.GetString(0), ProfileJson)!);
         return [.. list];
     }
     public static string Token(Settings s)
@@ -82,7 +94,7 @@ public sealed class Store : IStateStore
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "INSERT OR REPLACE INTO profiles VALUES($root,$settings,$token,$used)";
         cmd.Parameters.AddWithValue("$root", s.Root);
-        cmd.Parameters.AddWithValue("$settings", JsonSerializer.Serialize(s));
+        cmd.Parameters.AddWithValue("$settings", JsonSerializer.Serialize(s, ProfileJson));
         cmd.Parameters.AddWithValue("$token", string.IsNullOrEmpty(token) ? DBNull.Value :
             ProtectedData.Protect(Encoding.UTF8.GetBytes(token), Encoding.UTF8.GetBytes(s.Identity), DataProtectionScope.CurrentUser));
         cmd.Parameters.AddWithValue("$used", DateTime.UtcNow.Ticks);

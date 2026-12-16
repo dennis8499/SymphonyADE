@@ -63,7 +63,7 @@ public class GitLabTests
             var cfg = new Settings(temp, new(url), me, groupInfo, [new(project, true)], RetentionDays: 0);
             var store = new Store(cfg, temp);
             var git = new Worktrees(cfg, token);
-            await using var engine = new Engine(cfg, api, git, git, store, new WorkflowLoader(() => ""), () => new FixtureAgent(), _ => false);
+            await using var engine = new Engine(cfg, api, git, git, store, new WorkflowLoader(() => ""), _ => new FixtureAgent(), _ => false);
             await engine.Refresh();
             Assert.Equal("", engine.Notice);
             var job = Assert.Single(engine.Jobs.Values);

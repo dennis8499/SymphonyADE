@@ -10,13 +10,13 @@ public sealed partial class Engine : IAsyncDisposable
     readonly IReviewService reviews;
     readonly IStateStore store;
     readonly IWorkflowLoader loader;
-    readonly Func<IAgentSession> sessions;
+    readonly Func<RunSettings, IAgentSession> sessions;
     readonly Func<Job, bool> inUse;
     readonly TimeProvider time;
     readonly CancellationTokenSource lifetime = new();
     readonly Dictionary<string, Run> running = [];
     readonly HashSet<string> reserved = [];
-    readonly Dictionary<string, (Request Ask, TaskCompletionSource<Answer> Response)> requests = [];
+    readonly Dictionary<string, List<(Request Ask, TaskCompletionSource<Answer> Response)>> requests = [];
     public Dictionary<string, Job> Jobs { get; }
     public Dictionary<string, Issue> Issues { get; private set; } = [];
     public Dictionary<long, Project> Projects { get; private set; } = [];
@@ -29,12 +29,12 @@ public sealed partial class Engine : IAsyncDisposable
     public bool Busy => running.Count > 0 || reserved.Count > 0 || Poll.Busy;
     public Action<string, AgentEvent>? Event { get; set; }
     public Action? Changed { get; set; }
-    public Request? Pending(string key) => requests.TryGetValue(key, out var r) ? r.Ask : null;
+    public Request? Pending(string key) => requests.TryGetValue(key, out var r) ? r[0].Ask : null;
     public Activity[] History(string key) => store.Read(key);
     public bool Locked(string key) => reserved.Contains(key);
     public bool Eligible(string key) => Fresh && Issues.ContainsKey(key);
     public Engine(Settings settings, IIssueTracker tracker, IWorkspaceManager git, IReviewService reviews, IStateStore store,
-        IWorkflowLoader loader, Func<IAgentSession> sessions, Func<Job, bool> inUse, TimeProvider? clock = null)
+        IWorkflowLoader loader, Func<RunSettings, IAgentSession> sessions, Func<Job, bool> inUse, TimeProvider? clock = null)
     {
         Config = settings; this.tracker = tracker; this.git = git; this.reviews = reviews; this.store = store;
         this.loader = loader; this.sessions = sessions; this.inUse = inUse; time = clock ?? TimeProvider.System;
@@ -161,6 +161,7 @@ public sealed partial class Engine : IAsyncDisposable
     }
     void Set(Job job, Phase phase, string note)
     {
+        note = RunSettings.Redact(note);
         job.Phase = phase; job.Note = note;
         store.Save(job);
         if (note.Length > 0) Log(job, "status", note);
@@ -168,6 +169,7 @@ public sealed partial class Engine : IAsyncDisposable
     }
     void Log(Job job, string kind, string text)
     {
+        text = RunSettings.Redact(text);
         if (kind is not ("delta" or "output")) store.Log(job.Key, new(time.GetUtcNow(), kind, text));
         Event?.Invoke(job.Key, new(kind, text));
     }

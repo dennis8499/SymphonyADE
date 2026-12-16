@@ -152,11 +152,23 @@ public sealed class DesktopTests
         bool reviewing = false;
         string? detectedPath = @"C:\Tools\codex.exe";
         const string pickedPath = @"D:\My Tools\codex.exe";
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var testConfig = new Settings(@"D:\Workspace", new("https://gitlab.example.com"), new(1, "dev", "Demo", ""),
+            new(1, "Engineering"), [new(3)]);
+        var sample = new Job(new(3, 42, item.title, "範例", "opened", [1], [], "", DateTimeOffset.UtcNow),
+            new(3, 1, "Engineering/Backend", "main", ""), "main");
         web.WebMessageReceived += (_, e) =>
         {
             var message = JsonNode.Parse(e.WebMessageAsJson)!;
             if (message["error"] != null) { errors.Add(message["error"]!.ToString()); return; }
             var op = message["action"]!.ToString();
+            var parameters = message["args"]!;
+            if (op == "configurationSave")
+            {
+                var value = parameters["draft"]!.Deserialize<Overrides>(options);
+                testConfig = parameters["project"]!.GetValue<long>() == 0 ? testConfig with { Custom = value }
+                    : testConfig with { Projects = [new(3, Custom: value)] };
+            }
             if (op == "settings")
             {
                 var args = message["args"]!;
@@ -170,6 +182,23 @@ public sealed class DesktopTests
                 "group" => projects,
                 "state" or "open" or "filter" => reviewing ? reviewState : workspaceState,
                 "detectCodex" => detectedPath,
+                "configurationDraft" => DesktopModel.Draft(testConfig, parameters, sample),
+                "configurationInspect" => new
+                {
+                    version = "symphonyade/0.177.4",
+                    sandbox = "ready",
+                    layers = new[] { new { type = "user", active = true }, new { type = "project", active = true } },
+                    local = new { web_search = "disabled", sandbox_mode = "workspace-write" },
+                    models = new[] { "demo-model" },
+                    requirements = new { },
+                    mcp = new[] { "team-docs" },
+                    apps = Array.Empty<string>(),
+                    hooks = Array.Empty<string>(),
+                    warnings = Array.Empty<string>(),
+                    skills = new[] { "build", "test" },
+                    plugins = new[] { "team-tools" }
+                },
+                "configurationSave" or "configurationCheck" => true,
                 "pick" => pickedPath,
                 "capture" => (reviewing = true),
                 "diff" => new { before = "class Program { }", after = "class Program { int Total; }" },
@@ -179,7 +208,7 @@ public sealed class DesktopTests
                 "settings" or "dirty" => null,
                 _ => null
             };
-            web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = message["id"]!.GetValue<int>(), result = data }));
+            web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = message["id"]!.GetValue<int>(), result = data }, options));
         };
         web.Navigate("https://symphonyade.local/index.html");
         async Task Wait(string assertion)
@@ -253,6 +282,59 @@ public sealed class DesktopTests
         await SaveSettings("");
         await CheckCodex("", "找不到 Codex CLI，請手動指定");
         await Wait("document.getElementById('seconds').value === '45'");
+        await web.ExecuteScriptAsync("document.getElementById('toast').hidden=true");
+        await Click("[data-tab=runtime]");
+        await Wait("document.querySelector('#cfgScope') && document.querySelector('#preferences').innerText.includes('受限模式')");
+        await Shot("runtime");
+        await Click("[data-pref=development]");
+        await Wait("document.querySelector('[data-option=web_search]')?.value==='live'");
+        await Click("[data-tab=tools]");
+        await Wait("document.querySelector('[data-option=\"symphony.mcp\"]')?.value==='true'");
+        await Shot("tools");
+        await Click("[data-pref=inspect]");
+        await Wait("document.querySelector('.sourceGrid') && document.querySelector('#preferences').innerText.includes('team-docs')");
+        await Wait("document.querySelector('.sourceGrid').innerText.includes('live')");
+        await Shot("diagnosis");
+        await Click("[data-tab=workflow]");
+        await Wait("document.getElementById('promptMode')");
+        await web.ExecuteScriptAsync("""
+            const mode=document.getElementById('promptMode')
+            mode.value='append'
+            mode.dispatchEvent(new Event('input',{bubbles:true}))
+            document.getElementById('template').value='新增需求 {{ issue.title }}'
+            document.getElementById('turns').value='8'
+            """);
+        await Click("[data-pref=preview]");
+        await Wait("document.querySelector('#preferences pre').innerText.includes('新增需求 更新訂單')");
+        await Shot("workflow");
+        await Click("[data-tab=advanced]");
+        await Wait("document.querySelector('#prefEditor .monaco-editor .view-line')");
+        await Shot("advanced");
+        await Click("[data-pref=diff]");
+        await Wait("document.querySelector('#prefEditor .monaco-diff-editor .view-line')");
+        await Shot("settings-diff");
+        await Click("#applyPrefs");
+        await Wait("document.getElementById('applyPrefs').disabled");
+        Assert.Equal(RunSettings.Development, testConfig.Custom!.Toml);
+        Assert.Equal(8, WorkflowSettings.Parse(testConfig.Custom.Workflow).Turns);
+        await Click("[data-tab=runtime]");
+        await Wait("document.querySelector('[data-option=web_search]')");
+        await web.ExecuteScriptAsync("""
+            const scope=document.getElementById('cfgScope')
+            scope.value='3'
+            scope.dispatchEvent(new Event('change',{bubbles:true}))
+            """);
+        await Wait("document.getElementById('cfgScope').value==='3' && document.querySelector('[data-option=web_search]').value===''");
+        await web.ExecuteScriptAsync("""
+            const searchMode=document.querySelector('[data-option=web_search]')
+            searchMode.value='disabled'
+            searchMode.dispatchEvent(new Event('change',{bubbles:true}))
+            """);
+        await Wait("!document.getElementById('applyPrefs').disabled && document.querySelector('#preferences').innerText.includes('自訂模式')");
+        await Click("#applyPrefs");
+        await Wait("document.getElementById('applyPrefs').disabled");
+        Assert.Equal("disabled", testConfig.Resolve(3).Effective()["web_search"]!.ToString());
+        Assert.Equal("live", testConfig.Resolve(0).Effective()["web_search"]!.ToString());
         await Click("[data-val=dashboard]");
         await Wait("document.querySelector('.item[data-act=task]')");
         await Click(".item[data-act=task]");

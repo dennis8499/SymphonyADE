@@ -1,0 +1,35 @@
+# 貼到「進階設定 → Codex TOML」的工作區或專案層。
+# 此範例只允許工作目錄寫入，開放命令連網與即時搜尋。
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+approvals_reviewer = "user"
+web_search = "live"
+
+[sandbox_workspace_write]
+network_access = true
+writable_roots = []
+exclude_tmpdir_env_var = true
+exclude_slash_tmp = true
+
+[features]
+request_permissions_tool = true
+multi_agent = true
+apps = false
+plugins = false
+hooks = false
+
+# 這個區段由 SymphonyADE 讀取。
+[symphony]
+mcp = false
+tools_approval = "writes"
+
+# 使用自訂 MCP 時先核對執行檔及參數，再將上方 mcp 改為 true。
+# [mcp_servers.team]
+# command = 'C:\Tools\team-mcp.exe'
+# args = ["--stdio"]
+# env_vars = ["TEAM_SERVICE_KEY"]
+
+# 依本機的技能名稱調整。陣列會取代上一層清單。
+# [[skills.config]]
+# name = "example-skill"
+# enabled = false

@@ -5,12 +5,15 @@ namespace SymphonyADE;
 public record Account(long Id, string Username, string Name, string Email);
 public record Group(long Id, string Path);
 public record Project(long Id, long GroupId, string Path, string DefaultBranch, string Remote);
-public record ProjectSetting(long Id, bool Auto = false, string Target = "");
+public record Overrides(string Toml = "", string Workflow = "");
+public record ProjectSetting(long Id, bool Auto = false, string Target = "", Overrides? Custom = null);
 public record Connection(string Url, string CaFile = "");
 public record Settings(string Root, Connection Server, Account User, Group Group, ProjectSetting[] Projects,
     int PollSeconds = 30, bool Sync = true, int RetentionDays = 7, bool AutoClean = true,
-    int MaxAgents = 3, int PerProject = 1, string CodexPath = "", bool Dark = true)
+    int MaxAgents = 3, int PerProject = 1, string CodexPath = "", bool Dark = true, Overrides? Custom = null)
 {
+    public RunSettings Resolve(long project) =>
+        new(CodexPath, Custom, Projects.SingleOrDefault(p => p.Id == project)?.Custom);
     [JsonIgnore] public string Identity => $"{Server.Url.TrimEnd('/')}|{User.Id}|{Group.Id}";
     public void Validate()
     {

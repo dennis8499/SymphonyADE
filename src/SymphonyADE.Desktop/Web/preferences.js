@@ -1,0 +1,462 @@
+import './preferences.css'
+
+const tabs = [
+  ['general', '一般設定', 'Settings2'],
+  ['runtime', 'Codex 執行環境', 'Terminal'],
+  ['tools', '工具與擴充', 'Layers'],
+  ['workflow', '工作流程', 'Workflow'],
+  ['advanced', '進階設定', 'CodeXml'],
+  ['diagnosis', '環境檢查', 'Activity'],
+]
+const names = { restricted: '受限', development: '完整開發', custom: '自訂' }
+const runtime = [
+  ['model', '模型', '留空時沿用 Codex 的模型設定。'],
+  [
+    'model_reasoning_effort',
+    '推理強度',
+    '可用強度取決於模型。',
+    ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
+  ],
+  [
+    'sandbox_mode',
+    '沙箱模式',
+    '完整存取可修改其他專案及電腦上的檔案。',
+    { 'workspace-write': '工作目錄寫入', 'read-only': '唯讀', 'danger-full-access': '完整存取' },
+  ],
+  [
+    'approval_policy',
+    '操作核准',
+    '決定命令或檔案操作何時需要核准。',
+    { 'on-request': '依需要申請', never: '不提出申請' },
+  ],
+  ['approvals_reviewer', '核准者', '交由本人或審查 Agent 判斷。', { user: '本人', auto_review: '審查 Agent' }],
+  ['sandbox_workspace_write.network_access', '命令連網', '在工作目錄寫入模式中允許下載套件及呼叫網路服務。', true],
+  [
+    'web_search',
+    '網頁搜尋',
+    '獨立於終端命令的網路權限。',
+    { disabled: '停用', cached: '快取', indexed: '索引', live: '即時搜尋' },
+  ],
+  ['features.request_permissions_tool', '額外權限申請', '讓 Agent 申請本回合需要的權限。', true],
+]
+const tools = [
+  ['symphony.mcp', 'MCP Servers', '取用已設定的 MCP 服務。自訂服務請至進階設定。', true],
+  ['features.plugins', 'Plugins', '允許本機已啟用的外掛。', true],
+  ['features.apps', 'Apps', '使用帳號已授權的連接器。', true],
+  [
+    'symphony.tools_approval',
+    '外部工具核准',
+    'MCP 和 Apps 可能具有獨立的網路與寫入權限。',
+    { inherit: '跟隨本機', writes: '非唯讀需核准', prompt: '每次核准', auto: '自動判斷', approve: '自動同意' },
+  ],
+  ['features.hooks', 'Codex Hooks', '依 Codex 信任狀態執行，與工作流程腳本分開。', true],
+  ['features.multi_agent', '子 Agent', '依明確指示分工，使用額外模型用量。', true],
+  ['features.multi_agent_v2', 'Multi-Agent v2', '啟用本機 CLI 的新版子 Agent 功能。', true],
+]
+const hookNames = { after_create: '建立工作目錄後', before_run: '執行前', after_run: '執行後', before_remove: '清理前' }
+const get = (o, path) => path.split('.').reduce((a, p) => a?.[p], o)
+const present = (v) =>
+  v === undefined || v === null ? '跟隨本機' : typeof v === 'object' ? JSON.stringify(v) : String(v)
+const blank = { toml: '', workflow: '' }
+
+export function settingsTabs(ico) {
+  return `<nav id="prefTabs">${tabs.map(([id, label, icon]) => `<button type="button" data-tab="${id}" class="${id === 'general' ? 'selected' : 'plain'}">${ico(icon)}${label}</button>`).join('')}</nav>
+    <div id="preferences" hidden></div>`
+}
+
+export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
+  const nav = $('prefTabs'),
+    panel = $('preferences'),
+    form = $('saveSettings')
+  let scope = 0,
+    page = 'general',
+    data,
+    inspector,
+    busy = false,
+    dirty = false,
+    generalDirty = false,
+    buffer,
+    section = 'toml'
+  const scopeName = (id) => state.projects.find((p) => p.id === id)?.path || '專案 ' + id
+  const selected = (a, b) => (a === b ? ' selected' : '')
+  const option = (v, label, current) => `<option value="${esc(v)}"${selected(v, current)}>${esc(label)}</option>`
+  const action = (op, text, icon, cls = '') =>
+    `<button type="button" class="${cls}" data-pref="${op}">${icon ? ico(icon) : ''}${text}</button>`
+  const request = (action, extra = {}) =>
+    rpc(action, { project: scope, draft: data?.draft, original: data?.original, ...extra })
+  function mark(value) {
+    dirty = value
+    if ($('unsaved')) $('unsaved').textContent = dirty ? '尚未儲存' : ''
+    if ($('applyPrefs')) $('applyPrefs').disabled = !dirty
+    if (nav.isConnected) rpc('configurationDirty', { dirty: dirty || generalDirty }).catch(fail)
+  }
+  form.addEventListener('input', () => {
+    generalDirty = true
+    mark(dirty)
+  })
+  function dispose() {
+    buffer?.dispose()
+    buffer = null
+  }
+  function leave() {
+    if (busy || ((dirty || generalDirty) && !confirm('放棄尚未儲存的設定？'))) return false
+    generalDirty = false
+    mark(false)
+    dispose()
+    return true
+  }
+  async function load(extra = {}) {
+    const draft = await request('configurationDraft', extra)
+    if (!draft) throw new Error('無法讀取設定。')
+    data = draft
+    mark(JSON.stringify(draft.draft) !== JSON.stringify(draft.original))
+  }
+  function toolbar() {
+    return `<div class="prefBar">
+      <label>設定範圍<select id="cfgScope">${option(0, '整個工作區', scope)}${state.cfg.projects.map((p) => option(p.id, scopeName(p.id), scope)).join('')}</select></label>
+      <span class="pill ${data.mode === 'restricted' ? 'muted' : 'accent'}">${names[data.mode]}模式</span>
+      <div class="grow"></div><small id="unsaved" class="warn">${dirty ? '尚未儲存' : ''}</small>
+      ${action('diff', '預覽差異', 'FileDiff', 'small')}${action('check', '檢查設定', 'CircleCheck', 'small')}
+      <button type="button" class="primary small" id="applyPrefs" data-pref="save" ${dirty ? '' : 'disabled'}>${ico('Save')} 儲存設定</button>
+    </div><div id="prefError" role="alert" hidden></div>`
+  }
+  function entry([key, title, hint, choices]) {
+    const local = get(data.local, key),
+      effective = get(data.effective, key)
+    const origin =
+      local !== undefined
+        ? scope
+          ? '專案'
+          : '工作區'
+        : get(data.workspace, key) !== undefined
+          ? '工作區'
+          : effective !== undefined
+            ? '受限預設'
+            : '本機'
+    const value = effective ?? get(inspector?.local, key)
+    const attrs = `data-option="${key}" aria-label="${title}"`
+    const values =
+      choices === true
+        ? { true: '開啟', false: '關閉' }
+        : Array.isArray(choices)
+          ? Object.fromEntries(choices.map((c) => [c, c]))
+          : choices
+    const label = values?.[value] ?? present(value)
+    const network =
+      key === 'sandbox_workspace_write.network_access' && data.effective.sandbox_mode !== 'workspace-write'
+    if (network)
+      hint =
+        data.effective.sandbox_mode === 'danger-full-access'
+          ? '完整存取時直接連網，此設定只適用工作目錄寫入模式。'
+          : '這個開關只適用工作目錄寫入模式。'
+    const options = values
+      ? Object.entries(values)
+          .map(([v, l]) => option(v, l, String(local)))
+          .join('')
+      : ''
+    return `<div class="prefEntry">
+     <div><b>${title}</b> <small class="origin">${origin}</small><small>${hint}</small></div>
+     <div class="row">${
+       values
+         ? `<select ${attrs} ${network ? 'disabled' : ''} data-bool="${choices === true}"><option value="" ${local === undefined || typeof local === 'object' ? 'selected' : ''}>${local === undefined ? (value === undefined ? '跟隨本機' : '繼承 · ' + esc(label)) : typeof local === 'object' ? esc(label) : '恢復繼承'}</option>${options}</select>`
+         : `<input ${attrs} list="modelHints" placeholder="${esc(label)}" value="${esc(local ?? '')}"><datalist id="modelHints">${(inspector?.models || []).map((m) => option(m, m)).join('')}</datalist>`
+     }
+       <button type="button" class="plain small" data-reset="${key}" title="恢復繼承" aria-label="重設${title}" ${local === undefined ? 'disabled' : ''}>${ico('RotateCcw', 15)}</button>
+     </div></div>`
+  }
+  function execution() {
+    return `<div class="prefIntro"><div><h2>執行模式</h2><small>套用範本會替換此層的 TOML，工作流程保持不變。</small></div>
+      <div class="row">${action('restricted', '受限', 'HardDrive', data.mode === 'restricted' ? 'selected' : '')}
+      ${action('development', '完整開發', 'Globe', data.mode === 'development' ? 'selected' : '')}
+      ${action('advanced', '自訂', 'CodeXml', data.mode === 'custom' ? 'selected' : '')}</div></div>
+      <div class="prefGroup">${runtime.map(entry).join('')}</div>`
+  }
+  function extensions() {
+    return `<div class="prefIntro"><div><h2>工具與擴充功能</h2><small>實際可用項目依本機 CLI、登入和組織政策而定。</small></div>
+      ${action('inspect', '檢查本機工具', 'Activity')}</div>
+      <div class="prefGroup">${tools.map(entry).join('')}</div>
+      <div class="prefIntro"><div><h3>Skills</h3><small>依本機和專案設定載入，可在 TOML 的 [[skills.config]] 指定個別技能。</small></div>${action('advanced', '編輯 TOML', 'CodeXml')}</div>`
+  }
+  function workflow() {
+    const f = data.form
+    return `<div class="prefIntro"><div><h2>任務工作流程</h2><small>預覽基準 · ${esc(data.source)}　使用模擬 Issue，不執行腳本。</small></div>
+      ${action('source', 'Markdown / YAML', 'CodeXml')}</div>
+      <section class="box pad stack">
+      <div class="prefFields"><label>提示詞<select id="promptMode">${[
+        ['inherit', '繼承'],
+        ['append', '附加'],
+        ['replace', '取代'],
+      ]
+        .map(([k, v]) => option(k, v, f.mode))
+        .join('')}</select></label>
+      <label>最大回合數<input id="turns" type="number" min="1" placeholder="繼承 · ${data.turns ?? 20}" value="${f.turns ?? ''}"></label>
+      <label>腳本逾時（毫秒）<input type="number" id="hookTimeout" min="1" placeholder="繼承 · ${data.timeoutMs ?? 60000}" value="${f.timeoutMs ?? ''}"></label></div>
+      <label id="promptField" ${f.mode === 'inherit' ? 'hidden' : ''}>Liquid 提示詞<textarea rows="5" id="template" placeholder="請處理 {{ issue.identifier }}。">${esc(f.body)}</textarea></label>
+      <details><summary>可用變數</summary><div class="mono">${['identifier', 'id', 'iid', 'project_id', 'title', 'description', 'labels', 'state', 'assignees', 'url', 'created_at', 'blocked_by'].map((x) => '{{ issue.' + x + ' }}').join('　')}　{{ attempt }}</div></details>
+      <div><h3>PowerShell Hooks</h3><small>固定使用離線沙箱，寫入限於該任務的工作目錄。</small></div>
+      ${Object.entries(hookNames)
+        .map(([k, label]) => {
+          const v = f.hooks[k],
+            mode = v === undefined ? 'inherit' : v ? 'replace' : 'off'
+          return `<div class="hook"><div class="between"><label for="${k}">${label}　<small>${k}</small></label>
+          <select id="${k}" data-hook="${k}">${[
+            ['inherit', '繼承'],
+            ['off', '停用'],
+            ['replace', '覆寫'],
+          ]
+            .map(([k, v]) => option(k, v, mode))
+            .join('')}</select></div>
+        <textarea class="mono" rows="3" id="script-${k}" ${mode === 'replace' ? '' : 'hidden'}>${esc(v)}</textarea></div>`
+        })
+        .join('')}</section>
+      <div class="between"><h3>生效內容</h3>${action('preview', '更新預覽', 'RefreshCw')}</div>
+      <pre class="box pad mono">${esc(data.problem || data.preview)}\n\n${esc(
+        Object.entries(data.hooks || {})
+          .map(([k, v]) => k + '　' + v)
+          .join('\n'),
+      )}</pre>`
+  }
+  function workflowInput() {
+    const hooks = {}
+    for (const k of Object.keys(hookNames)) {
+      const v = $(k).value
+      if (v === 'replace' && !$('script-' + k).value.trim()) throw new Error('請輸入腳本或選擇停用。')
+      if (v !== 'inherit') hooks[k] = v === 'off' ? '' : $('script-' + k).value
+    }
+    for (const id of ['turns', 'hookTimeout']) if (!$(id).checkValidity()) throw new Error('請輸入正整數。')
+    return {
+      mode: $('promptMode').value,
+      body: $('template').value,
+      turns: $('turns').valueAsNumber || null,
+      timeoutMs: $('hookTimeout').valueAsNumber || null,
+      hooks,
+    }
+  }
+  function advanced() {
+    return `<div class="prefIntro"><div><h2>進階設定</h2><small>只編輯此層覆寫。請用環境變數名稱引用憑證，避免貼上權杖。</small></div>
+      <div class="row">${action('toml', 'Codex TOML', '', section === 'toml' ? 'selected' : '')}${action('source', '工作流程', '', section === 'workflow' ? 'selected' : '')}</div></div>
+      <div id="prefEditor" class="box"></div>
+      <small>${section === 'toml' ? '支援本機 CLI 工作階段選項。 [symphony] 下的 mcp 與 tools_approval 控制外部工具。' : '使用 YAML 標頭設定 prompt_mode、agent.max_turns 及 hooks，正文支援 Liquid。'}</small>`
+  }
+  function diff() {
+    return `<div class="prefIntro"><div><h2>設定差異</h2><small>左側為已儲存版本，右側為本次草稿。生效值包含上層設定。</small></div></div>
+      <div id="prefEditor" class="box"></div>
+      <details><summary>合併後的執行參數</summary><pre class="mono">${esc(JSON.stringify(data.effective, null, 2))}</pre></details>`
+  }
+  function diagnosis() {
+    const r = inspector
+    return `<div class="prefIntro"><div><h2>環境檢查</h2><small>讀取本機設定與已安裝工具，啟動任務後再確認服務連線。</small></div>
+      ${action('inspect', '讀取本機環境', 'RefreshCw')}</div>
+      ${
+        r
+          ? `<div class="prefGroup">${[
+              ['Codex CLI', r.version],
+              ['Windows 沙箱', r.sandbox],
+              ['設定來源', r.layers?.map((l) => l.type + (l.active ? '' : '（停用）')).join(' → ')],
+              ['MCP 設定', r.mcp?.join('、')],
+              ['Apps', r.apps?.join('、')],
+              ['Codex Hooks', r.hooks?.join('、')],
+              [
+                '管理限制',
+                Object.entries(r.requirements)
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => k + ' · ' + v.join(' / '))
+                  .join('　'),
+              ],
+            ]
+              .map(([k, v]) => `<div class="prefEntry"><b>${k}</b><div>${esc(v || '—')}</div></div>`)
+              .join('')}</div>
+       ${['models', 'skills', 'plugins'].map((k) => `<details class="box pad"><summary>${{ models: '模型', skills: 'Skills', plugins: 'Plugins' }[k]} · ${r[k].length}</summary><pre class="mono">${esc(r[k].join('\n'))}</pre></details>`).join('')}
+       <small class="warn">${esc(r.warnings.join(' · '))}</small>`
+          : ''
+      }
+      <div class="prefGroup sourceGrid">
+      <b>設定</b><b>本機</b><b>工作區</b><b>專案</b><b>預計生效</b>
+      ${[...runtime, ...tools].map(([k, n]) => `<b>${n}</b>${[get(r?.local, k), get(scope ? data.workspace : data.local, k), scope ? get(data.local, k) : null, get(data.effective, k) ?? get(r?.local, k)].map((v) => `<span>${v == null ? '—' : esc(present(v))}</span>`).join('')}`).join('')}
+      </div>`
+  }
+
+  let changed = false
+  async function render() {
+    dispose()
+    changed = false
+    nav
+      .querySelectorAll('[data-tab]')
+      .forEach((b) => (b.className = b.dataset.tab === (page === 'diff' ? 'advanced' : page) ? 'selected' : 'plain'))
+    panel.hidden = page === 'general'
+    form.hidden = !panel.hidden
+    if (panel.hidden) {
+      panel.innerHTML = ''
+      return
+    }
+    const content = { runtime: execution, tools: extensions, workflow, advanced, diff, diagnosis }[page]()
+    panel.innerHTML =
+      toolbar() +
+      content +
+      `<div class="between prefFoot"><small>儲存在本機，下次執行套用。原始設定檔保持不變。</small>
+      ${action('reset', scope ? '清除此專案覆寫' : '還原工作區預設', 'RotateCcw', 'plain small')}</div>`
+    if ($('prefEditor')) {
+      const { settingsEditor } = await import('./editor.js')
+      if (!panel.isConnected) return
+      const text = ({ toml, workflow }) => '# Codex TOML\n' + toml + '\n\n# WORKFLOW.md\n' + workflow
+      buffer = settingsEditor(
+        $('prefEditor'),
+        page === 'diff' ? text(data.draft) : data.draft[section],
+        page === 'diff' ? text(data.original) : null,
+        section,
+        () => {
+          if (!changed) mark(true)
+          changed = true
+        },
+      )
+    }
+  }
+  async function flush() {
+    if (!changed) return
+    if (page === 'runtime')
+      await load({ edit: { name: 'model', value: panel.querySelector('[data-option=model]').value.trim() || null } })
+    if (page === 'advanced') await load({ draft: { ...data.draft, [section]: buffer.value() } })
+    if (page === 'workflow') await load({ form: workflowInput() })
+    changed = false
+  }
+  async function perform(fn) {
+    if (busy) return
+    busy = true
+    panel.inert = true
+    nav.inert = true
+    const note = $('prefError')
+    if (note) note.hidden = true
+    try {
+      await fn()
+    } catch (err) {
+      if ($('prefError') && !panel.hidden) {
+        $('prefError').textContent = err.message
+        $('prefError').hidden = false
+        $('prefError').scrollIntoView({ block: 'nearest' })
+      } else fail(err)
+    } finally {
+      busy = false
+      panel.inert = false
+      nav.inert = false
+    }
+  }
+  async function open(next) {
+    if (next === 'general' && dirty) {
+      if (!confirm('放棄尚未儲存的自訂設定？')) return
+      data = null
+      mark(false)
+    } else if (next !== 'general') {
+      if (generalDirty) throw new Error('請先儲存一般設定。')
+      if (!data) await load()
+      else await flush()
+    }
+    page = next
+    await render()
+    $('view').scrollTop = 0
+  }
+  nav.onclick = (e) => {
+    const next = e.target.closest('[data-tab]')?.dataset.tab
+    if (next) perform(() => open(next))
+  }
+  panel.oninput = (e) => {
+    if (e.target.dataset.option === 'model' && !changed) {
+      changed = true
+      mark(true)
+    }
+    if (page === 'workflow' && e.target.id !== 'cfgScope') {
+      changed = true
+      mark(true)
+      if (e.target.id === 'promptMode') $('promptField').hidden = e.target.value === 'inherit'
+      if (e.target.dataset.hook) $('script-' + e.target.id).hidden = e.target.value !== 'replace'
+    }
+  }
+  async function edit(name, value) {
+    if (name !== 'model') await flush()
+    try {
+      await load({ edit: { name, value } })
+    } catch (err) {
+      await render()
+      throw err
+    }
+    await render()
+  }
+  panel.onchange = (e) => {
+    const input = e.target
+    if (input.id === 'cfgScope') {
+      const next = Number(input.value)
+      input.value = String(scope)
+      if (dirty && !confirm('放棄尚未儲存的設定，切換範圍？')) return
+      perform(async () => {
+        const response = await rpc('configurationDraft', { project: next })
+        scope = next
+        inspector = null
+        data = response
+        mark(false)
+        await render()
+      })
+    } else if (input.dataset.option && input.dataset.option !== 'model')
+      perform(() =>
+        edit(
+          input.dataset.option,
+          input.value === '' ? null : input.dataset.bool === 'true' ? input.value === 'true' : input.value.trim(),
+        ),
+      )
+  }
+  panel.onclick = (e) => {
+    const b = e.target.closest('button[data-pref],button[data-reset]')
+    if (!b) return
+    perform(async () => {
+      if (b.dataset.reset) return edit(b.dataset.reset, null)
+      const op = b.dataset.pref
+      if (op === 'reset') {
+        if (!confirm('清除此層所有 Codex 和工作流程覆寫？儲存後生效。')) return
+        await load({ draft: blank })
+        return render()
+      }
+      await flush()
+      if (op === 'advanced' || op === 'toml' || op === 'source') {
+        section = op === 'source' ? 'workflow' : 'toml'
+        return open('advanced')
+      }
+      if (op === 'diff') return open('diff')
+      if (op === 'development' || op === 'restricted') {
+        if (data.draft.toml && !confirm('替換目前這一層的 TOML 設定？')) return
+        await load({ preset: op })
+      } else if (op === 'inspect') {
+        b.textContent = '檢查中…'
+        try {
+          inspector = await request('configurationInspect')
+        } finally {
+          b.textContent = '讀取本機環境'
+        }
+        return open('diagnosis')
+      } else if (op === 'check' || op === 'save') {
+        if (data.problem) throw new Error(data.problem)
+        if (op === 'check') {
+          await request('configurationCheck')
+          toast('CLI 設定與工作流程檢查通過')
+        } else {
+          if (!(await request('configurationSave'))) return
+          data = null
+          await load()
+          toast('設定已儲存，下次執行套用')
+        }
+      }
+      await render()
+    })
+  }
+  panel.onkeydown = (e) => {
+    if (e.ctrlKey && e.key.toLowerCase() === 's') {
+      e.preventDefault()
+      $('applyPrefs').click()
+    }
+  }
+  return {
+    leave,
+    dispose,
+    generalSaved: () => {
+      generalDirty = false
+      mark(dirty)
+    },
+  }
+}

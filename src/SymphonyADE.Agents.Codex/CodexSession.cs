@@ -1,17 +1,18 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Channels;
 
 namespace SymphonyADE;
 
-public sealed class CodexSession(string executable, Uri? loopbackFixture = null) : IAgentSession
+public sealed partial class CodexSession(RunSettings settings, Uri? loopbackFixture = null) : IAgentSession
 {
+    public CodexSession(string executable, Uri? fixture = null) : this(new RunSettings(executable), fixture) { }
     readonly ConcurrentDictionary<int, TaskCompletionSource<JsonNode>> calls = new();
     readonly Channel<JsonNode> events = Channel.CreateUnbounded<JsonNode>();
     readonly SemaphoreSlim writer = new(1);
+    readonly CancellationTokenSource readerStop = new();
     Process? child;
     Task? pump;
     int serial;
@@ -23,7 +24,7 @@ public sealed class CodexSession(string executable, Uri? loopbackFixture = null)
         Exception error = new IOException("Codex 連線中斷。");
         try
         {
-            while (await p.StandardOutput.ReadLineAsync() is { } json)
+            while (await p.StandardOutput.ReadLineAsync(readerStop.Token) is { } json)
             {
                 var msg = JsonNode.Parse(json)!;
                 if (msg["method"] != null) { events.Writer.TryWrite(msg); continue; }
@@ -71,58 +72,32 @@ public sealed class CodexSession(string executable, Uri? loopbackFixture = null)
         await Call("turn/steer", new { threadId, expectedTurnId = turnId, input = Input(text) }, ct);
     }
 
-    async Task Start(string cwd, string? thread, CancellationToken ct)
+    async Task<JsonNode> Start(string cwd, string? thread, Action<AgentEvent> receive, CancellationToken ct)
     {
-        var start = new ProcessStartInfo(CodexBinary.Find(executable))
-        {
-            WorkingDirectory = cwd,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardInputEncoding = new UTF8Encoding(false),
-            StandardOutputEncoding = Encoding.UTF8
-        };
-        CodexBinary.Isolate(start);
-        start.ArgumentList.Add("app-server");
-        start.ArgumentList.Add("--stdio");
-        if (loopbackFixture != null) start.Environment["ADE_FIXTURE_KEY"] = "fixture";
-        child = Process.Start(start)!;
-        _ = child.StandardError.BaseStream.CopyToAsync(Stream.Null);
-        pump = Read(child);
-        await Call("initialize", new
-        {
-            clientInfo = new { name = "symphonyade", title = "SymphonyADE", version = "1.0.0" },
-            capabilities = new { experimentalApi = true }
-        }, ct);
-        await Send(new { method = "initialized" }, ct);
-        var readiness = await Call("windowsSandbox/readiness", null, ct);
-        if (Text(readiness, "status") != "ready") throw new InvalidOperationException("請先在 Codex CLI 設定 Windows 沙箱。");
-        var config = (await Call("config/read", new { cwd, includeLayers = false }, ct))["config"];
-        var mcp = config?["mcp_servers"]?.AsObject().ToDictionary(k => k.Key, k => new { enabled = false, command = "__disabled__" });
-        var plugins = config?["plugins"]?.AsObject().ToDictionary(k => k.Key, k => new { enabled = false });
-        var options = new Dictionary<string, object>
-        {
-            ["mcp_servers"] = mcp ?? [],
-            ["plugins"] = plugins ?? [],
-            ["web_search"] = "disabled",
-            ["features"] = new { hooks = false, apps = false, plugins = false, multi_agent = false, multi_agent_v2 = false, request_permissions_tool = false }
-        };
+        policy = settings.Effective();
+        await Connect(cwd, ct);
+        if (Text(policy, "sandbox_mode") != "danger-full-access" &&
+            Text(await Call("windowsSandbox/readiness", null, ct), "status") != "ready")
+            throw new InvalidOperationException("請先在 Codex CLI 設定 Windows 沙箱。");
+        CheckRequirements(policy, (await Call("configRequirements/read", null, ct))["requirements"]);
+        var config = (await Call("config/read", new { cwd, includeLayers = false }, ct))["config"]!;
+        var options = await Options(config, ct);
         var parameters = new Dictionary<string, object>
         {
             ["cwd"] = cwd,
-            ["sandbox"] = "workspace-write",
-            ["approvalPolicy"] = "on-request",
+            ["sandbox"] = policy["sandbox_mode"]!,
+            ["approvalPolicy"] = policy["approval_policy"]!,
             ["config"] = options
         };
+        if (policy["approvals_reviewer"] != null) parameters["approvalsReviewer"] = policy["approvals_reviewer"]!;
+        if (policy["model"] != null) parameters["model"] = policy["model"]!;
         if (thread != null) parameters["threadId"] = thread;
         if (loopbackFixture != null)
         {
             if (!loopbackFixture.IsLoopback) throw new ArgumentException("測試用模型僅限本機。");
             parameters["model"] = "gpt-5.4";
             parameters["modelProvider"] = "ade_fixture";
-            options["model_providers"] = new
+            options["model_providers"] = JsonSerializer.SerializeToNode(new
             {
                 ade_fixture = new
                 {
@@ -132,75 +107,91 @@ public sealed class CodexSession(string executable, Uri? loopbackFixture = null)
                     env_key = "ADE_FIXTURE_KEY",
                     requires_openai_auth = false
                 }
-            };
+            });
         }
         var session = await Call(thread == null ? "thread/start" : "thread/resume", parameters, ct);
         threadId = Text(session["thread"], "id");
-        var sandbox = session["sandbox"];
-        if (threadId.Length == 0 || !Paths.Same(Text(session, "cwd"), cwd) ||
-            Text(session, "approvalPolicy") != "on-request" || Text(sandbox, "type") != "workspaceWrite" ||
-            sandbox!["networkAccess"]?.GetValue<bool>() == true || sandbox["excludeTmpdirEnvVar"]?.GetValue<bool>() != true ||
-            sandbox["excludeSlashTmp"]?.GetValue<bool>() != true ||
-            sandbox["writableRoots"]?.AsArray().Any(v => !Paths.Same(v!.ToString(), cwd)) == true)
-            throw new InvalidOperationException("Codex 未套用指定的工作目錄與沙箱。");
-        var servers = await Call("mcpServerStatus/list", new { threadId }, ct);
-        if (servers["nextCursor"] != null || servers["data"]!.AsArray().Any(s => Text(s, "runtimeStatus") != "disabled" ||
-            s!["tools"]?.AsObject().Count > 0 || s["resources"]?.AsArray().Count > 0))
+        Verify(session, cwd, policy);
+        var servers = await Servers(threadId, ct);
+        if (!Mcp && servers.Any(s => (Text(s, "runtimeStatus") != "disabled" ||
+                s["tools"] is JsonObject { Count: > 0 } || s["resources"] is JsonArray { Count: > 0 }) &&
+                !(Enabled("apps") && Text(s, "name") == "codex_apps")))
             throw new InvalidOperationException("本工作階段需要停用外部 MCP 工具。");
-    }
-
-    async Task Respond(JsonNode msg, Func<Request, CancellationToken, Task<Answer>> ask, CancellationToken ct)
-    {
-        var args = msg["params"];
-        var method = Text(msg, "method");
-        var id = msg["id"]!;
-        if (method == "item/tool/requestUserInput")
-        {
-            var questions = args!["questions"]!.AsArray().Select(q => new Question(Text(q, "id"), Text(q, "question"),
-                q!["options"]?.AsArray().Select(o => Text(o, "label")).ToArray() ?? [])).ToArray();
-            var answer = await ask(new(id.ToString(), "input", "Codex 等待回答", questions), ct);
-            await Send(new { id, result = new { answers = answer.Responses.ToDictionary(e => e.Key, e => new { answers = new[] { e.Value } }) } }, ct);
-        }
-        else if (method is "item/commandExecution/requestApproval" or "item/fileChange/requestApproval")
-        {
-            var accept = false;
-            if (args?["additionalPermissions"] == null && args?["networkApprovalContext"] == null &&
-                (args?["grantRoot"] == null || Paths.Same(Text(args, "grantRoot"), child!.StartInfo.WorkingDirectory)))
-            {
-                string message = string.Join("\n", new[] { Text(args, "command"), Text(args, "reason"), Text(args, "cwd") }.Where(s => s != ""));
-                if (message != "") accept = (await ask(new(id.ToString(), "approval", message, []), ct)).Accept;
-            }
-            await Send(new { id, result = new { decision = accept ? "accept" : "decline" } }, ct);
-        }
-        else await Send(new { id, error = new { code = -32601, message = "Unsupported operation" } }, ct);
+        foreach (var server in servers.Where(s => Text(s, "runtimeStatus") != "disabled"))
+            receive(new("tool", $"MCP · {Text(server, "name")} · {Text(server, "runtimeStatus")} · {server["tools"]?.AsObject().Count ?? 0} 項工具"));
+        receive(new("status", $"{Text(session, "model")} · {Text(session, "reasoningEffort")} · {Text(policy, "sandbox_mode")}"));
+        return session["sandbox"]!;
     }
 
     public async Task Run(string cwd, string? thread, string prompt, Action<AgentEvent> receive,
         Func<Request, CancellationToken, Task<Answer>> ask, CancellationToken ct)
     {
-        await Start(cwd, thread, ct);
+        var sandbox = await Start(cwd, thread, receive, ct);
         receive(new("thread", threadId!));
-        var started = await Call("turn/start", new
+        var turn = new Dictionary<string, object>
         {
-            threadId,
-            cwd,
-            approvalPolicy = "on-request",
-            input = Input(prompt),
-            sandboxPolicy = new { type = "workspaceWrite", writableRoots = new[] { cwd }, networkAccess = false, excludeTmpdirEnvVar = true, excludeSlashTmp = true }
-        }, ct);
+            ["threadId"] = threadId!,
+            ["cwd"] = cwd,
+            ["input"] = Input(prompt),
+            ["approvalPolicy"] = policy["approval_policy"]!,
+            ["sandboxPolicy"] = sandbox
+        };
+        if (policy["approvals_reviewer"] != null) turn["approvalsReviewer"] = policy["approvals_reviewer"]!;
+        if (policy["model_reasoning_effort"] != null && loopbackFixture == null) turn["effort"] = policy["model_reasoning_effort"]!;
+        var started = await Call("turn/start", turn, ct);
         turnId = Text(started["turn"], "id");
         if (turnId == "") throw new InvalidDataException("Codex 沒有回傳回合識別碼。");
+        var pending = new Dictionary<(string Thread, string Id), (Task Task, CancellationTokenSource Stop)>();
+        var changes = new Dictionary<(string Thread, string Item), string>();
         try
         {
             while (true)
             {
-                var e = await events.Reader.ReadAsync(ct).AsTask().WaitAsync(TimeSpan.FromMinutes(5), ct);
-                if (e["id"] != null) { await Respond(e, ask, ct); continue; }
+                var read = events.Reader.ReadAsync(ct).AsTask();
+                var e = pending.Values.Any(p => !p.Task.IsCompleted) ? await read : await read.WaitAsync(TimeSpan.FromMinutes(5), ct);
                 var data = e["params"];
-                if (data?["threadId"] is { } tid && tid.ToString() != threadId) continue;
+                string tidKey = Text(data, "threadId");
+                if (e["id"] != null)
+                {
+                    var key = (tidKey, Text(e, "id"));
+                    var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    var files = changes.GetValueOrDefault((tidKey, Text(data, "itemId")));
+                    pending.Add(key, (Respond(e, ask, stop.Token, files), stop));
+                    continue;
+                }
+                if (Text(e, "method") == "serverRequest/resolved")
+                {
+                    if (pending.Remove((tidKey, Text(data, "requestId")), out var response))
+                    {
+                        response.Stop.Cancel();
+                        await response.Task;
+                        response.Stop.Dispose();
+                    }
+                    continue;
+                }
                 var item = data?["item"];
+                if (Text(item, "type") == "fileChange" && item?["changes"] is JsonArray filesChanged)
+                {
+                    var key = (tidKey, Text(item, "id"));
+                    if (Text(e, "method") == "item/started")
+                        changes[key] = string.Join('\n', filesChanged.Select(file => Text(file, "path")));
+                    else if (Text(e, "method") == "item/completed") changes.Remove(key);
+                }
+                if (data?["threadId"] is { } tid && tid.ToString() != threadId) continue;
                 switch (Text(e, "method"))
                 {
+                    case "item/started" or "item/completed" when Text(item, "type") is "webSearch" or "mcpToolCall" or "collabAgentToolCall" or "subAgentActivity":
+                        var label = Text(item, "type") switch
+                        {
+                            "webSearch" => "網頁搜尋",
+                            "mcpToolCall" => Text(item, "server") + " / " + Text(item, "tool"),
+                            _ => "子 Agent · " + Text(item, "tool") + Text(item, "kind")
+                        };
+                        receive(new("tool", label + " · " + (Text(e, "method") == "item/started" ? "執行中" :
+                            item?["status"]?.ToString() ?? "完成")));
+                        break;
+                    case "mcpServer/startupStatus/updated":
+                        receive(new("tool", "MCP · " + Text(data, "name") + " · " + Text(data, "status"))); break;
                     case "item/agentMessage/delta": receive(new("delta", Text(data, "delta"))); break;
                     case "item/commandExecution/outputDelta": receive(new("output", Text(data, "delta"))); break;
                     case "item/started" when Text(item, "type") == "commandExecution": receive(new("command", Text(item, "command"))); break;
@@ -221,6 +212,9 @@ public sealed class CodexSession(string executable, Uri? loopbackFixture = null)
         }
         finally
         {
+            foreach (var p in pending.Values) p.Stop.Cancel();
+            await Task.WhenAll(pending.Values.Select(p => p.Task));
+            foreach (var p in pending.Values) p.Stop.Dispose();
             if (turnId != null)
             {
                 using var timeout = new CancellationTokenSource(2500);
@@ -239,8 +233,10 @@ public sealed class CodexSession(string executable, Uri? loopbackFixture = null)
                 try { await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(2)); }
                 catch (TimeoutException) { child.Kill(true); await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)); }
             }
-            if (pump != null) await pump.WaitAsync(TimeSpan.FromSeconds(5));
+            // A plugin helper may keep the inherited pipe open after app-server exits.
+            readerStop.Cancel();
+            if (pump != null) await Task.WhenAny(pump, Task.Delay(500));
         }
-        finally { child.Dispose(); child = null; }
+        finally { child.Dispose(); child = null; readerStop.Dispose(); }
     }
 }

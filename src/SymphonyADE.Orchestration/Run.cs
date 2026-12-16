@@ -12,6 +12,7 @@ public sealed partial class Engine
     async Task Execute(Job job, Run run)
     {
         var ct = run.Cancel.Token;
+        var settings = Config.Resolve(job.Project.Id);
         try
         {
             job.StartedAt = time.GetUtcNow();
@@ -24,7 +25,7 @@ public sealed partial class Engine
             var create = job.Work == null;
             var work = job.Work = await git.Prepare(job, ct);
             store.Save(job);
-            var flow = loader.Load(work.Path, job);
+            var flow = loader.Load(work.Path, job, settings);
             if (create) await loader.Hook("after_create", work, flow, ct);
             await loader.Hook("before_run", work, flow, ct);
             try
@@ -34,13 +35,13 @@ public sealed partial class Engine
                 {
                     ct.ThrowIfCancellationRequested();
                     await git.Check(work, ct);
-                    flow = loader.Load(work.Path, job);
+                    flow = loader.Load(work.Path, job, settings);
                     if (turn > 0) await tracker.Verify(Config, job.Project, job.Issue.Iid, ct);
                     Set(job, Phase.Running, "Codex 執行中");
                     string last = "";
                     string prompt = flow.Prompt + "\n" + continuation +
                         "\n若需要使用者回答，請使用提問工具，或讓最後訊息以 [QUESTION] 開頭。需要下一回合繼續工作請以 [CONTINUE] 開頭。完成後直接總結並列出驗證結果。";
-                    await using (var agent = sessions())
+                    await using (var agent = sessions(settings))
                     {
                         run.Agent = agent;
                         await agent.Run(work.Path, job.Thread, prompt, e =>
@@ -62,7 +63,7 @@ public sealed partial class Engine
                         continuation = answer.Responses["answer"];
                     }
                     else if (last.TrimStart().StartsWith("[CONTINUE]", StringComparison.Ordinal)) continuation = "請接續上次進度。";
-                    else { job.TestSummary = last; break; }
+                    else { job.TestSummary = RunSettings.Redact(last); break; }
                     if (turn + 1 >= flow.Turns) throw new InvalidOperationException("已達回合限制，請確認進度後繼續。");
                 }
             }
@@ -99,23 +100,32 @@ public sealed partial class Engine
     async Task<Answer> Ask(Job job, Request q, CancellationToken ct)
     {
         var pending = new TaskCompletionSource<Answer>(TaskCreationOptions.RunContinuationsAsynchronously);
-        requests[job.Key] = (q, pending);
-        try
+        if (!requests.TryGetValue(job.Key, out var queue)) requests[job.Key] = queue = [];
+        queue.Add((q, pending));
+        // Do not persist tool arguments, authorization URLs or form values in the event store.
+        Set(job, Phase.Waiting, q.Kind == "input" ? "Codex 等待回答" : "等待核准操作");
+        try { return await pending.Task.WaitAsync(ct); }
+        finally
         {
-            Set(job, Phase.Waiting, q.Text);
-            var value = await pending.Task.WaitAsync(ct);
-            Set(job, Phase.Running, "已回覆，繼續執行。");
-            return value;
+            queue.Remove((q, pending));
+            if (queue.Count == 0)
+            {
+                requests.Remove(job.Key);
+                if (job.Phase == Phase.Waiting && running.TryGetValue(job.Key, out var run) && !run.Cancel.IsCancellationRequested)
+                    Set(job, Phase.Running, "繼續執行。");
+            }
+            else Changed?.Invoke();
         }
-        finally { requests.Remove(job.Key); }
     }
     public void Reply(string key, string id, Answer answer)
     {
-        if (!Eligible(key) || !requests.TryGetValue(key, out var r) || r.Ask.Id != id ||
-            r.Ask.Questions.Any(q => !answer.Responses.TryGetValue(q.Id, out var value) || string.IsNullOrWhiteSpace(value)))
+        var q = Pending(key);
+        if (!Eligible(key) || q == null || q.Id != id ||
+            (q.Kind == "input" || answer.Accept) && q.Questions.Any(x => x.Required &&
+                (!answer.Responses.TryGetValue(x.Id, out var value) || string.IsNullOrWhiteSpace(value))))
             throw new InvalidOperationException("問題已失效或回覆不完整。");
-        if (r.Response.TrySetResult(answer)) Log(Jobs[key], "user", r.Ask.Kind == "approval" ?
-            (answer.Accept ? "同意本次操作" : "拒絕本次操作") : string.Join("\n", answer.Responses.Values));
+        if (requests[key][0].Response.TrySetResult(answer))
+            Log(Jobs[key], "user", q.Kind == "input" ? "已回答問題" : answer.Accept ? "同意本次操作" : "拒絕本次操作");
     }
     public async Task Steer(string key, string text)
     {

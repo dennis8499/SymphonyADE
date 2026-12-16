@@ -1,0 +1,175 @@
+#prefTabs,
+.prefBar,
+.prefIntro,
+.prefFoot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#prefTabs {
+  margin-top: 22px;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+#prefTabs button {
+  background: none;
+  border-radius: 0;
+  padding: 11px 13px;
+  border-bottom: 2px solid transparent;
+}
+#prefTabs .selected {
+  border-bottom-color: var(--brand);
+  color: var(--brand);
+}
+#prefTabs button:hover {
+  color: var(--ink);
+}
+.prefBar {
+  padding: 14px 0;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: -30px;
+  background: var(--bg);
+  z-index: 5;
+}
+.prefBar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+#cfgScope {
+  width: clamp(145px, 17vw, 280px);
+  padding-block: 6px;
+  color: var(--ink);
+  background: var(--panel);
+}
+.prefIntro,
+.prefFoot {
+  justify-content: space-between;
+  margin: 18px 0 12px;
+}
+.prefIntro h2 {
+  font-size: 18px;
+}
+.prefIntro small,
+.prefEntry small:not(.origin) {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.prefGroup {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.prefEntry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 30%, 410px);
+  align-items: center;
+  gap: 22px;
+  padding: 13px 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.prefEntry + .prefEntry {
+  border-top: 1px solid var(--line);
+}
+.prefEntry select,
+.prefEntry input {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.prefEntry .row {
+  gap: 6px;
+}
+.prefEntry .origin {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--hover);
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.prefEntry .plain:disabled {
+  opacity: 0.18;
+}
+.prefFields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+#preferences pre {
+  white-space: pre-wrap;
+  max-height: 360px;
+  overflow: auto;
+}
+#preferences summary {
+  cursor: pointer;
+}
+#preferences .hook {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.hook select {
+  width: 140px;
+}
+.hook textarea {
+  margin-top: 10px;
+}
+#prefError {
+  padding: 10px;
+  background: var(--panel);
+  color: var(--bad);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#prefEditor {
+  height: clamp(300px, 48vh, 670px);
+  padding: 0;
+}
+#preferences .sourceGrid {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(4, 1fr);
+  font-size: 13px;
+}
+.sourceGrid > * {
+  padding: 11px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.sourceGrid > *:nth-child(5n) {
+  color: var(--brand);
+}
+.sourceGrid > *:nth-child(-n + 5) {
+  background: var(--bar);
+}
+.msg.tool {
+  font-size: 12px;
+  color: var(--brand);
+  padding: 4px 8px;
+  background: var(--tint);
+  border-radius: 6px;
+}
+#reply .wrap {
+  white-space: pre-wrap;
+}
+@media (max-width: 1150px) {
+  .prefBar {
+    top: -20px;
+  }
+  #prefTabs button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .prefEntry {
+    padding: 11px 13px;
+    grid-template-columns: 1fr 230px;
+  }
+}

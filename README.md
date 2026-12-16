@@ -30,9 +30,36 @@ SymphonyADE 是一套繁體中文的 Windows 桌面工作區，讓開發者從�
 
 每次同步完成後才開始計算下一次輪詢，同步不重疊。若 GitLab 回覆 429，程式會遵守 `Retry-After`，其他同步失敗會延長重試間隔。停用定時輪詢仍可在開啟工作區、套用相關設定或手動同步時重新讀取 GitLab。自動派工及自動清理各有獨立開關，停用輪詢不會取消已執行的任務。
 
+### 選擇 Codex 執行環境
+
+新工作區及沒有自訂設定的既有工作區都採用「受限」。若要先讓一個專案試用完整開發能力，請依下列步驟操作。
+
+1. 在「工作區設定 → 一般設定」確認 CLI 路徑。開啟「Codex 執行環境」，在「設定範圍」選擇專案。選擇「整個工作區」會影響所有繼承該設定的專案。
+2. 選擇「完整開發」，再到「工具與擴充」調整外部工具和核准方式。套用範本會替換所選層的 TOML，保留工作流程。也可直接逐欄修改。
+3. 在「環境檢查」按「讀取本機環境」，核對 CLI 版本、Windows 沙箱、設定來源、管理限制、模型及已安裝工具。這裡顯示本機資訊與預計生效值。實際連線狀態會在任務啟動後顯示於活動紀錄。
+4. 按「預覽差異」比對已儲存內容和草稿，再按「檢查設定」。程式會用本機 CLI 驗證選項並以模擬 Issue 渲染工作流程，無需開始模型回合。按「儲存設定」前請核對影響範圍及自動派工狀態。
+
+| 模式 | 命令與搜尋 | 核准和擴充 |
+| --- | --- | --- |
+| 受限 | 限工作目錄寫入，命令離線，停用網頁搜尋 | 依需要提出核准，停用 MCP、Apps、Plugins、Codex Hooks、子 Agent 和額外權限申請 |
+| 完整開發 | 限工作目錄寫入，命令可連網，使用即時搜尋 | 由本人核准，開啟已設定的工具與受信任的 Codex Hooks，非唯讀工具需核准，保留更嚴格的逐次核准規則 |
+| 自訂 | 可調整模型、推理強度、唯讀、寫入範圍和網路等 | 可另設核准策略、外部工具、額外權限申請和子 Agent |
+
+「完整開發」會允許申請本回合的額外權限，並指示 Codex 只在使用者、`AGENTS.md` 或適用技能明確要求時才啟動子 Agent。可用的模型、Skills、Apps 和外掛取決於本機 CLI、帳號授權、專案信任及組織政策。桌面宿主專屬的工具不會自動移到 CLI。命令離線仍需連線到所選模型服務。
+
+**手動與自動派工共用相同設定。** 完整存取可影響工作目錄外的檔案。外部服務、外掛及 Codex Hooks 也可能使用自己的權限。請只為受信任的專案和指令啟用這些功能，尤其是自動派工或自動同意工具操作時。
+
+### 設定層與進階編輯
+
+- Codex 讀取本機及受信任的專案設定。SymphonyADE 再依序套用受限預設、工作區、專案覆寫，表格依欄位合併，陣列整組取代。管理政策仍然有效。每次派工固定當次使用的本機覆寫，儲存不會改動執行中的回合。
+- 欄位旁的重設按鈕可恢復繼承。頁尾「清除此專案覆寫」或「還原工作區預設」會同時清除此層的 Codex 與工作流程設定，按儲存後生效。
+- 「進階設定 → Codex TOML」可編輯本機 CLI 支援的工作階段選項，也可定義 MCP 執行檔及參數、個別技能等。參考 [TOML 範例](docs/Codex.example.toml)。`[symphony]` 只供桌面端使用，`mcp` 控制是否啟用服務，`tools_approval` 支援 `inherit`、`writes`、`prompt`、`auto`、`approve`。
+- 覆寫以目前 Windows 帳號的 DPAPI 加密，儲存於本機 `profiles.db`。設定頁不改寫使用者的 `config.toml`、專案設定、`AGENTS.md` 或 `WORKFLOW.md`。啟動參數受 Windows 命令列長度限制，較大型定義請保留於本機 Codex 設定檔。
+- **請勿貼入密碼、權杖或私密金鑰。** CLI 選項會經由命令列傳遞。請使用 Codex 登入或引用環境變數名稱。程式會過濾名稱以 `GIT`、`GL_` 開頭或含 `TOKEN` 的環境變數。
+
 ## 與 Agent 協作並發佈草稿
 
-- 點任務可看訊息、指令輸出、執行時間與 token 數，執行中可補充指示。Codex 提問或要求核准時，程式會通知並等候回覆。請逐次檢閱需核准的操作。
+- 點任務可看訊息、指令輸出、搜尋、工具、子 Agent、執行時間與 token 數，執行中可補充指示。Codex 提問或要求核准時，程式會通知並依序等候回覆。請逐次檢閱需核准的操作。MCP 可能要求填表或開啟外部授權頁，請先核對服務及網址。
 - 點「中斷」等候 Agent 停止，再按「接手」。可以在 Monaco 編輯 UTF-8 文字檔、建立或重新命名檔案，以及開啟互動式 PowerShell。使用 Ctrl+S 儲存。終端機以目前 Windows 使用者執行，請避免手動提交、切換分支或推送，以免與審查流程衝突。
 - 儲存並關閉終端後，可交回 Codex 延續對話，或按「建立審查」。程式使用獨立 Git index 建立本機審查版本。請檢查所有檔案，包括新增檔。點選 Diff 的行，按「行號」補充意見後，可要求修改。
 - 至少開啟一份當前版本的 Diff 才能看到發佈摘要。核對來源、目標、兩個版本 SHA、全部變更檔案、標題與測試結果。摘要中的測試文字來自 Agent 回報，請自行核實。最後確認後才會推送 `symphony/<使用者 ID>/<Issue IID>`，並建立同專案的草稿 MR。合併由人員在 GitLab 進行。
@@ -53,6 +80,10 @@ SymphonyADE 是一套繁體中文的 Windows 桌面工作區，讓開發者從�
 選用的 `WORKFLOW.md` 放在專案目標分支根目錄，可參考 [範例](docs/WORKFLOW.example.md)。缺檔會套用內建繁體中文提示。無效的 YAML、未定義的 Liquid 變數或篩選器會讓任務回報錯誤。支援 UTF-8，最大 128 KiB。
 
 支援 `agent.max_turns` 及 `hooks.timeout_ms`，預設 20 回合及 60,000 毫秒。四個 PowerShell Hook 依序用於建立後、執行前、執行後及清理前，分別為 `after_create`、`before_run`、`after_run`、`before_remove`。Hook 透過 Codex 沙箱執行，清理前的 Hook 失敗會保留目錄。請只在信任的專案上啟用自動派工，並先檢查這些腳本。
+
+可在「工作流程」以表單調整，或按「Markdown / YAML」編輯[本機覆寫範例](docs/WORKFLOW.override.example.md)。工作流程先讀取任務目錄的 `WORKFLOW.md` 或內建提示，再套用工作區和專案覆寫。提示可選 `inherit`、`append` 或 `replace`，省略的回合數、逾時和腳本沿用上一層。將個別腳本設為 `""` 可停用它。預覽使用模擬 Issue，專案層優先取最近的本機工作目錄作為基準，缺檔時使用內建提示。預覽不執行腳本。
+
+工作流程的 PowerShell 腳本固定在離線沙箱內執行，寫入限任務工作目錄，與「工具與擴充」的 Codex Hooks 分開管理。請在啟用前確認腳本內容。
 
 提示可使用 `issue.identifier`、`issue.id`、`issue.iid`、`issue.project_id`、`issue.title`、`issue.description`、`issue.labels`、`issue.state`、`issue.url`、`issue.created_at`、`issue.assignees` 及 `attempt`。首次執行時 `attempt` 為空。工作區的權限、輪詢、並行與清理設定由桌面端管理。
 
@@ -84,11 +115,11 @@ pwsh -File scripts/publish.ps1
 
 ### 整合驗證
 
-一般 `dotnet test` 略過需要本機 Codex 及 Docker GitLab 的兩項測試。若要執行完整套件，先準備好 Codex CLI、Windows 沙箱及本機 Linux 容器環境。
+一般 `dotnet test` 略過需要本機 Codex 及 Docker GitLab 的測試。若要執行完整套件，先準備好 Codex CLI、Windows 沙箱及本機 Linux 容器環境。
 
 ```powershell
 docker pull gitlab/gitlab-ce:16.11.10-ce.0
 pwsh -File scripts/test-gitlab.ps1 -Full
 ```
 
-腳本使用隨機的 loopback 連接埠和拋棄式 GitLab 容器，測試結束會停止容器。GitLab 測試使用可預期的測試 Agent 寫入檔案，實際驗證 Git、權限、派工、草稿 MR、模擬人工合併及清理重建。另一項測試啟動真正的 Codex app-server，使用本機模擬模型端點測試串流與延續對話。桌面測試透過 WebView2 操作測試資料並驗證 PowerShell 互動。
+腳本使用隨機的 loopback 連接埠和拋棄式 GitLab 容器，測試結束會停止容器。GitLab 測試使用可預期的測試 Agent 寫入檔案，實際驗證 Git、權限、派工、草稿 MR、模擬人工合併及清理重建。CLI 測試啟動真正的 Codex app-server，以本機模擬模型及 MCP 服務驗證執行設定、工具載入、串流與延續對話。桌面測試透過 WebView2 操作設定頁面並驗證 PowerShell 互動。

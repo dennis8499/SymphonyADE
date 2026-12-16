@@ -1,4 +1,5 @@
 import './main.css'
+import { preferences, settingsTabs } from './preferences.js'
 import {
   createElement,
   Activity,
@@ -57,6 +58,7 @@ import {
   X,
   ExternalLink,
 } from 'lucide'
+let prefs
 const icons = {
   Activity,
   ArrowLeft,
@@ -413,6 +415,8 @@ function draw(reset = false) {
       refreshTimer = setTimeout(() => filter(v, state.scope, 1, true), 250)
     }
   if ($('saveSettings')) {
+    prefs?.dispose()
+    prefs = preferences({ $, rpc, esc: escape, ico, state, toast, fail })
     $('saveSettings').onsubmit = saveSettings
     const input = $('codexPath')
     input.oninput = () => {
@@ -533,6 +537,7 @@ function settings() {
   const c = state.cfg,
     min = c.pollSeconds % 60 === 0
   return `<div class="between"><div><h1>工作區設定</h1><p>${escape(c.root)}</p></div>${btn('switch', '切換工作區', 'FolderOpen', '')}</div>
+ ${settingsTabs(ico)}
  <form id="saveSettings"><div class="grid2"><section class="box pad stack"><h2>GitLab 同步</h2>
  ${check('sync', '自動同步', c.sync)}<div class="row">${field('seconds', '輪詢間隔', min ? c.pollSeconds / 60 : c.pollSeconds, 'number', 'min="1" required')}
  <label>單位<select id="unit"><option value="1">秒</option><option value="60" ${min ? 'selected' : ''}>分鐘</option></select></label></div>
@@ -555,14 +560,16 @@ function settings() {
  <div class="end"><button class="primary">${ico('Save')}儲存設定</button></div></form>`
 }
 function setCodexMode(mode, message, tone = '') {
-  const input = $('codexPath'), status = $('codexStatus')
+  const input = $('codexPath'),
+    status = $('codexStatus')
   input.dataset.mode = mode
   input.title = input.value
   status.textContent = message
   status.className = tone
 }
 async function detectCodex() {
-  const input = $('codexPath'), button = document.querySelector('[data-act=detectCodex]')
+  const input = $('codexPath'),
+    button = document.querySelector('[data-act=detectCodex]')
   button.disabled = true
   input.value = ''
   setCodexMode('detecting', '正在偵測…')
@@ -599,6 +606,7 @@ async function saveSettings(e) {
     perProject: n('perProject'),
     codexPath: $('codexPath').dataset.mode === 'manual' ? $('codexPath').value.trim() : '',
   })
+  prefs.generalSaved()
   toast('設定已儲存')
   await refresh(true)
 }
@@ -622,24 +630,30 @@ async function syncStudio() {
   }
   $('chathead').innerHTML = `<div class="between"><b>${ico('Bot', 19)}　Codex</b>${pill(job.phase)}</div>`
   const canStart =
-    ['Paused', 'Review', 'Failed', 'NoChanges', 'Editing', 'Ineligible'].includes(job.phase) &&
-    !job.mr &&
-    !job.pushed
+    ['Paused', 'Review', 'Failed', 'NoChanges', 'Editing', 'Ineligible'].includes(job.phase) && !job.mr && !job.pushed
   const working = ['Running', 'Waiting', 'Retry', 'Queued'].includes(job.phase)
   const q = state.request
   if (questionKey !== task + ':' + (q?.id || '')) {
     questionKey = task + ':' + (q?.id || '')
     $('reply').innerHTML = q
-      ? `<div class="stack"><div class="wrap">${escape(q.text)}</div>${
-          q.kind === 'input'
-            ? q.questions
-                .map(
-                  (item, i) =>
-                    `<label>${escape(item.text)}<input id="answer${i}" list="choices${i}"><datalist id="choices${i}">${item.options.map((o) => `<option value="${escape(o)}"></option>`).join('')}</datalist></label>`,
-                )
-                .join('') + btn('answer', '回覆', 'Send', 'primary')
-            : `<div class="end">${btn('reject', '拒絕', '', '')}${btn('approve', '允許一次', 'Check', 'primary')}</div>`
-        }</div>`
+      ? `<div class="stack"><div class="wrap">${escape(q.text)}</div>
+      ${q.url ? btn('approvalLink', '開啟授權頁面', 'ExternalLink') : ''}
+      ${q.questions
+        .map((item, i) => {
+          const opts = item.type === 'boolean' ? ['true', 'false'] : item.options
+          const options = opts.map((o) => `<option value="${escape(o)}">${escape(o)}</option>`).join('')
+          const control =
+            q.kind === 'mcp' && opts.length
+              ? `<select id="answer${i}" ${item.type === 'array' ? 'multiple' : ''}><option disabled selected value="">請選擇</option>${options}</select>`
+              : `<input id="answer${i}" autocomplete="off" type="${item.secret ? 'password' : ['number', 'integer'].includes(item.type) ? 'number' : 'text'}" list="choices${i}"><datalist id="choices${i}">${options}</datalist>`
+          return `<label>${escape(item.text)}${control}</label>`
+        })
+        .join('')}
+      ${
+        q.kind === 'input'
+          ? btn('answer', '回覆', 'Send', 'primary')
+          : `<div class="end">${btn('reject', '拒絕', '', '')}${btn('approve', q.kind === 'permissions' ? '允許本回合' : '允許一次', 'Check', 'primary')}</div>`
+      }</div>`
       : ''
   }
   $('chatbuttons').innerHTML = `<div class="actions">${working ? btn('stop', '中斷', 'Square', 'small') : ''}
@@ -728,6 +742,7 @@ ${escape(j.branch)} → ${escape(j.target)}
  <div class="end">${btn('dismiss', '取消')}${btn('publish', '核准並建立草稿 MR', 'GitPullRequest', 'primary')}</div>`)
 }
 async function act(op, v, b) {
+  if (screen === 'settings' && ['nav', 'switch', 'task', 'project'].includes(op) && !prefs?.leave()) return
   switch (op) {
     case 'theme':
       theme(!dark)
@@ -761,11 +776,12 @@ async function act(op, v, b) {
       const path = await rpc('pick', { kind: v })
       if (path && input.isConnected) {
         input.value = path
-        input.dispatchEvent(new Event('input'))
+        input.dispatchEvent(new Event('input', { bubbles: true }))
       }
       return
     }
     case 'detectCodex':
+      $('saveSettings').dispatchEvent(new Event('input'))
       return detectCodex()
     case 'choose':
       group = loginInfo.groups.find((g) => g.id === Number(v))
@@ -816,12 +832,23 @@ async function act(op, v, b) {
       $('instruction').value = ''
       break
     }
+    case 'approvalLink':
+      return rpc('approvalLink', { request: state.request.id })
     case 'answer':
     case 'approve':
     case 'reject': {
       const q = state.request,
         answers = {}
-      q.questions.forEach((item, i) => (answers[item.id] = $('answer' + i).value))
+      if (op !== 'reject')
+        q.questions.forEach((item, i) => {
+          const field = $('answer' + i)
+          const value = field.multiple
+            ? JSON.stringify([...field.selectedOptions].filter((o) => o.value).map((o) => o.value))
+            : field.value
+          if (item.required && (!value.trim() || (field.multiple && value === '[]')))
+            throw new Error('請完整填寫必填欄位。')
+          answers[item.id] = value
+        })
       await rpc('answer', { request: q.id, answers, accept: op === 'approve' })
       break
     }

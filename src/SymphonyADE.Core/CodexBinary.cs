@@ -37,11 +37,15 @@ public static class CodexBinary
         return null;
     }
 
-    public static void Isolate(System.Diagnostics.ProcessStartInfo info)
+    public static void FilterEnvironment(System.Diagnostics.ProcessStartInfo info)
     {
         foreach (var key in info.Environment.Keys.Where(k => k.StartsWith("GIT", StringComparison.OrdinalIgnoreCase) ||
             k.Contains("TOKEN", StringComparison.OrdinalIgnoreCase) || k.StartsWith("GL_", StringComparison.OrdinalIgnoreCase)).ToArray())
             info.Environment.Remove(key);
+    }
+    public static void Isolate(System.Diagnostics.ProcessStartInfo info)
+    {
+        FilterEnvironment(info);
         foreach (string setting in new[] { "sandbox_mode=\"workspace-write\"", "sandbox_workspace_write.network_access=false",
             "sandbox_workspace_write.writable_roots=[]","sandbox_workspace_write.exclude_tmpdir_env_var=true",
             "sandbox_workspace_write.exclude_slash_tmp=true","web_search=\"disabled\"","features.hooks=false",

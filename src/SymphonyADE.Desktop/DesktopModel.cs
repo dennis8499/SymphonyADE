@@ -33,10 +33,12 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
     public string Safe(string text)
     {
         foreach (var value in new[] { token, pendingToken }) if (value != "") text = text.Replace(value, "[已遮蔽]");
-        return text;
+        return RunSettings.Redact(text);
     }
     public bool CanLeave()
     {
+        if (savingConfiguration) return false;
+        if (configurationDirty && !Confirm("設定尚未儲存", "放棄尚未儲存的設定？")) return false;
         if (engine?.Critical == true || changing || connecting || dirty.Count > 0)
         { MessageBox.Show(owner, "請先儲存尚未寫入的檔案，並等候發佈或清理完成。"); return false; }
         return engine?.Busy != true && terminals.Count == 0 || Confirm("結束目前作業", "停止執行中的任務和終端？工作目錄將保留。");
@@ -52,7 +54,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         if (engine == null || changing) return;
         await engine.Tick();
     }
-    object Profiles() => Store.Recent().Select(p => new { p.Root, p.Server, p.Group, p.User, p.Projects, p.Dark, remember = Store.Token(p) != "" }).ToArray();
+    object Profiles() => Store.Recent().Select(p => new { p.Root, p.Server, p.Group, p.User, projects = PublicProjects(p), p.Dark, remember = Store.Token(p) != "" }).ToArray();
     async Task<object> Login(JsonNode a)
     {
         if (connecting) throw new InvalidOperationException("正在連線。");
@@ -92,7 +94,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
                 User = account!,
                 Group = selected,
                 Server = server!,
-                Projects = projects,
+                Projects = projects.Select(p => old?.Projects.FirstOrDefault(previous => previous.Id == p.Id) ?? new ProjectSetting(p.Id)).ToArray(),
                 Dark = B(a, "dark")
             };
             cfg.Validate();
@@ -105,7 +107,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             remember = B(a, "remember");
             git = new Worktrees(cfg, token);
             var flow = new WorkflowLoader(() => Current.Config.CodexPath);
-            engine = new Engine(cfg, api, git, git, store, flow, () => new CodexSession(Current.Config.CodexPath), InUse);
+            engine = new Engine(cfg, api, git, git, store, flow, settings => new CodexSession(settings), InUse);
             engine.Event = (key, e) =>
             {
                 if (e.Kind == "cleanup") notify(key + " " + Safe(e.Text));
@@ -171,7 +173,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         var job = e.Jobs.GetValueOrDefault(key);
         return new
         {
-            cfg = e.Config,
+            cfg = e.Config with { Custom = null, Projects = PublicProjects(e.Config) },
             e.Fresh,
             e.Poll.Last,
             e.Poll.Next,
@@ -207,10 +209,14 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             RetentionDays = N(a, "days"),
             CodexPath = S(a, "codexPath"),
             Dark = B(a, "dark"),
-            Projects = projects
+            Projects = projects.Select(p => p with { Custom = Layer(e.Config, p.Id) }).ToArray()
         };
         settings.Validate();
         if (settings.CodexPath != "") CodexBinary.Find(settings.CodexPath);
+        var automatic = settings.Projects.Where(p => p.Auto && (p.Custom != null || settings.Custom != null) &&
+            !e.Config.Projects.Any(old => old.Id == p.Id && old.Auto)).ToArray();
+        if (automatic.Length > 0 && !ConfirmExecution(settings, automatic))
+            throw new OperationCanceledException("已取消，設定尚未儲存。");
         Store.Remember(settings, remember ? token : null);
         e.Configure(settings);
         if (settings.Sync || settings.AutoClean) await e.Refresh();
@@ -219,6 +225,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
     {
         if (engine != null) await engine.DisposeAsync();
         foreach (string key in terminals.Keys.ToArray()) await CloseTerminal(key);
+        configurationDirty = false;
         engine = null; api = null; git = null; inspections.Clear(); dirty.Clear(); seenWait.Clear(); token = "";
     }
     public async ValueTask DisposeAsync() { login?.Dispose(); await CloseWorkspace(); }
@@ -229,6 +236,9 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         switch (action)
         {
             case "init": return Profiles();
+            case "configurationDraft" or "configurationCheck" or "configurationSave" or "configurationInspect" or "configurationDirty":
+                return await Configuration(action, a);
+            case "approvalLink": OpenApprovalLink(key, S(a, "request")); return null;
             case "login": return await Login(a);
             case "group":
                 var group = groups.Single(g => g.Id == a["group"]!.GetValue<long>());

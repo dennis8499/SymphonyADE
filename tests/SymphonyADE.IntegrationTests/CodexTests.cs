@@ -14,7 +14,89 @@ public sealed class LocalCodexAttribute : FactAttribute
 public class CodexTests
 {
     [LocalCodex]
-    public async Task LiveCliCanStreamAndResumeUsingOnlyLocalModel()
+    public async Task InstalledCliValidatesBothPresetsAndRejectsUnknownOptions()
+    {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        string cwd = Path.GetTempPath();
+        await CodexSession.Validate(cwd, new(""), limit.Token);
+        await CodexSession.Validate(cwd, new("", new(RunSettings.Development)), limit.Token);
+        await Assert.ThrowsAsync<InvalidDataException>(() => CodexSession.Validate(cwd, new("", new("unknown_ade_option=true")), limit.Token));
+        await using var inspector = new CodexSession("");
+        var data = JsonSerializer.SerializeToNode(await inspector.Inspect(cwd, limit.Token))!;
+        Assert.NotEmpty(data["version"]!.ToString());
+        Assert.NotNull(data["skills"]);
+        Assert.NotNull(data["plugins"]);
+    }
+
+    [LocalCodex]
+    public Task LiveCliCanStreamAndResumeUsingOnlyLocalModel() => Simulate(new(""));
+
+    [LocalCodex]
+    public Task LiveCliResumesReadOnly() => Simulate(new("", new("sandbox_mode='read-only'")));
+
+    [LocalCodex]
+    public Task LiveCliResumesGranularApprovalRules() =>
+        Simulate(new("", new("""
+            [approval_policy.granular]
+            sandbox_approval = true
+            mcp_elicitations = false
+            rules = true
+            """)));
+
+    [LocalCodex]
+    public Task LiveCliKeepsCustomHttpMcpDisabledWhenRestricted() =>
+        Simulate(new("", new("""
+            [mcp_servers.ade_inactive]
+            url = "http://127.0.0.1:1/mcp"
+            required = true
+            """)));
+
+    [LocalCodex]
+    public Task LiveCliAcceptsNetworkSearchAndHumanReviewOnResume() =>
+        Simulate(new("", new(RunSettings.Development), new("""
+            [features]
+            hooks = false
+            apps = false
+            plugins = false
+            [symphony]
+            mcp = false
+            """)));
+
+    [LocalCodex]
+    public async Task LiveCliLoadsLocalMcpWithoutCallingExternalTools()
+    {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(50));
+        await using var inspector = new CodexSession("");
+        var info = JsonSerializer.SerializeToNode(await inspector.Inspect(Path.GetTempPath(), limit.Token))!;
+        string disabled = string.Join("\n", info["mcp"]!.AsArray().Select(m => $"mcp_servers.{RunSettings.Literal(m)}.enabled=false"));
+        const string server = """
+            while ($line = [Console]::ReadLine()) {
+              $msg = ConvertFrom-Json $line
+              if ($null -eq $msg.id) { continue }
+              $reply = switch($msg.method) {
+                'initialize' { @{protocolVersion=$msg.params.protocolVersion;capabilities=@{tools=@{}};serverInfo=@{name='ade';version='1.0'}} }
+                'tools/list' { @{tools=@(@{name='fixture';description='inert fixture';inputSchema=@{type='object';properties=@{}};annotations=@{readOnlyHint=$true}})} }
+                default { @{} }
+              }
+              [Console]::WriteLine((ConvertTo-Json -InputObject @{id=$msg.id;jsonrpc='2.0';result=$reply} -Compress -Depth 10))
+            }
+            """;
+        var local = disabled + "\n" + """
+            [features]
+            hooks=false
+            apps=false
+            plugins=false
+            [mcp_servers.ade_probe]
+            command="powershell.exe"
+            required=true
+            args=["-NoProfile","-NonInteractive","-Command",
+            """ + RunSettings.Literal(server) + "]";
+        var cfg = new RunSettings("", new(RunSettings.Development), new(local));
+        await CodexSession.Validate(Path.GetTempPath(), cfg, limit.Token);
+        await Simulate(cfg, true);
+    }
+
+    static async Task Simulate(RunSettings settings, bool mcp = false)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(100));
         var ct = deadline.Token;
@@ -73,7 +155,7 @@ public class CodexTests
             for (int i = 1; i <= 2; i++)
             {
                 var reply = Reply(i);
-                await using var session = new CodexSession("", new Uri($"http://127.0.0.1:{port}/v1"));
+                await using var session = new CodexSession(settings, new Uri($"http://127.0.0.1:{port}/v1"));
                 var events = new List<AgentEvent>();
                 await session.Run(folder, thread, "回覆 ok", events.Add, (_, _) => throw new Exception(), ct);
                 await reply;
@@ -81,6 +163,7 @@ public class CodexTests
                 if (thread != null) Assert.Equal(thread, id);
                 thread = id;
                 Assert.Contains(events, e => e is { Kind: "message", Text: "ok" });
+                if (mcp) Assert.Contains(events, e => e.Kind == "tool" && e.Text.Contains("ade_probe") && e.Text.Contains("connected"));
             }
         }
         finally

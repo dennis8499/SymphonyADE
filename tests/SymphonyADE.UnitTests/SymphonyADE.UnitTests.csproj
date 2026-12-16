@@ -5,9 +5,11 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="../../docs/Codex.example.toml;../../docs/WORKFLOW.override.example.md" Link="docs/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SymphonyADE.Core/SymphonyADE.Core.csproj" />
+    <ProjectReference Include="../../src/SymphonyADE.Agents.Codex/SymphonyADE.Agents.Codex.csproj" />
     <ProjectReference Include="../../src/SymphonyADE.Infrastructure/SymphonyADE.Infrastructure.csproj" />
     <ProjectReference Include="../../src/SymphonyADE.GitLab/SymphonyADE.GitLab.csproj" />
     <ProjectReference Include="../../src/SymphonyADE.Orchestration/SymphonyADE.Orchestration.csproj" />

@@ -2,6 +2,50 @@ import * as monaco from 'monaco-editor/editor/editor.main.js'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 self.MonacoEnvironment = { getWorker: () => new Worker('worker.js') }
+export function settingsEditor(target, text, original, section, changed) {
+  monaco.editor.setTheme(document.documentElement.classList.contains('light') ? 'vs' : 'vs-dark')
+  if (!monaco.languages.getLanguages().some((l) => l.id === 'toml')) {
+    monaco.languages.register({ id: 'toml' })
+    monaco.languages.setMonarchTokensProvider('toml', {
+      tokenizer: {
+        root: [
+          [/#.*$/, 'comment'],
+          [/^\s*\[.*?\]/, 'type'],
+          [/[\w.-]+(?=\s*=)/, 'key'],
+          [/"(?:[^"\\]|\\.)*"|'[^']*'/, 'string'],
+          [/\b(true|false)\b/, 'keyword'],
+          [/\b\d+\b/, 'number'],
+        ],
+      },
+    })
+  }
+  const opts = {
+    automaticLayout: true,
+    minimap: { enabled: false },
+    scrollBeyondLastLine: false,
+    fontSize: 13,
+    wordWrap: 'on',
+    padding: { top: 12 },
+    lineNumbersMinChars: 3,
+    contextmenu: false,
+  }
+  const language = section === 'workflow' ? 'markdown' : 'toml'
+  const model = monaco.editor.createModel(text, language)
+  const before = original == null ? null : monaco.editor.createModel(original, language)
+  const editor = before
+    ? monaco.editor.createDiffEditor(target, { ...opts, readOnly: true })
+    : monaco.editor.create(target, { ...opts, model })
+  if (before) editor.setModel({ original: before, modified: model })
+  else model.onDidChangeContent(changed)
+  return {
+    value: () => model.getValue(),
+    dispose() {
+      editor.dispose()
+      model.dispose()
+      before?.dispose()
+    },
+  }
+}
 export function create({ $, rpc, escape, btn, ico, toast, fail }) {
   let id,
     editing = false,
@@ -81,9 +125,8 @@ export function create({ $, rpc, escape, btn, ico, toast, fail }) {
     const data = await rpc(isDiff ? 'diff' : 'read', { file: path })
     if (task !== id || files.has(name)) return
     const language =
-      monaco.languages
-        .getLanguages()
-        .find((l) => l.extensions?.includes('.' + path.split('.').pop().toLowerCase()))?.id || 'plaintext'
+      monaco.languages.getLanguages().find((l) => l.extensions?.includes('.' + path.split('.').pop().toLowerCase()))
+        ?.id || 'plaintext'
     const entry = {
       path,
       diff: isDiff,

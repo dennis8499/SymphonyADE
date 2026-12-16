@@ -33,7 +33,7 @@ public sealed class Cleanup(Func<Settings> configuration, IIssueTracker tracker,
         try
         {
             store.Save(job);
-            await loader.Hook("before_remove", work, loader.Load(work.Path, job), ct);
+            await loader.Hook("before_remove", work, loader.Load(work.Path, job, settings.Resolve(job.Project.Id)), ct);
             if (inUse(job) || configuration() != settings) throw new IOException("工作目錄已使用或設定變更。");
             await worktrees.Remove(job, allowed, ct);
             job.CleanedAt = clock.GetUtcNow();

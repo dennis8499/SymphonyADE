@@ -15,8 +15,14 @@ public sealed class EngineTests
         public string[] Ignored = [];
         public Merge? Remote;
         public int Current, Max;
+        public bool MultipleRequests;
         public readonly Project[] Available = [RulesTests.Job().Project, new(12, 4, "group/other", "main", "https://localhost/group/other.git")];
-        public Engine Create() => new(Config, this, this, this, this, this, () => new Agent(this), _ => false, Time);
+        public List<RunSettings> Sessions { get; } = [];
+        public Engine Create() => new(Config, this, this, this, this, this, settings =>
+        {
+            Sessions.Add(settings);
+            return new Agent(this);
+        }, _ => false, Time);
         public Task<Account> Authenticate(CancellationToken ct) => Offline ? throw new HttpRequestException() : Task.FromResult(Config.User);
         public Task<Group[]> Groups(CancellationToken ct) => Task.FromResult(new[] { Config.Group });
         public Task<Project[]> Projects(long group, CancellationToken ct) => Task.FromResult(Available);
@@ -52,7 +58,7 @@ public sealed class EngineTests
         public Task CheckTarget(Job j, string head, CancellationToken ct) => Task.CompletedTask;
         public Task Push(Job j, CancellationToken ct) { Pushes++; if (RevokeDuringPush) Revoked = j.Key; return Task.CompletedTask; }
         public Task Align(Job j, CancellationToken ct) => Task.CompletedTask;
-        public Workflow Load(string path, Job j) => new("test", []);
+        public Workflow Load(string path, Job j, RunSettings settings) => new("test", []);
         public Task Hook(string name, Checkout w, Workflow flow, CancellationToken ct) => Task.CompletedTask;
         public void Save(Job j) { }
         public Job[] Jobs() => [.. Seed];
@@ -67,7 +73,13 @@ public sealed class EngineTests
             f.Max = Math.Max(++f.Current, f.Max);
             try
             {
-                await ask(new("id", "input", "question", [new("q", "choice", [])]), ct);
+                var answer = ask(new("id", "input", "question", [new("q", "choice", [])]), ct);
+                if (f.MultipleRequests)
+                {
+                    var approval = ask(new("other", "mcp", "private", []), ct);
+                    await Task.WhenAll(answer, approval);
+                }
+                else await answer;
                 receive(new("message", "done"));
             }
             finally { f.Current--; }
@@ -80,6 +92,55 @@ public sealed class EngineTests
     {
         using var end = new CancellationTokenSource(4000);
         while (!condition()) await Task.Delay(10, end.Token);
+    }
+
+    [Fact]
+    public async Task ManualAndAutomaticDispatchUseTheSavedProjectSettings()
+    {
+        var f = new Fake();
+        await using var e = f.Create();
+        var local = new Overrides("web_search='cached'");
+        e.Configure(f.Config with
+        {
+            Custom = new(RunSettings.Development),
+            Projects = [new(11, true, Custom: local), new(12, Custom: local)]
+        });
+        await e.Refresh();
+        Assert.True(e.Jobs["11:13"].Automatic);
+        Assert.Single(f.Sessions);
+        var manual = e.Enqueue("12:13", "", "");
+        Assert.False(manual.Automatic);
+        Assert.Equal(2, f.Sessions.Count);
+        Assert.Equal(f.Sessions[0], f.Sessions[1]);
+        var settings = f.Sessions[0].Effective();
+        Assert.Equal("cached", settings["web_search"]!.ToString());
+        Assert.True(settings["sandbox_workspace_write"]!["network_access"]!.GetValue<bool>());
+        e.Configure(f.Config);
+        Answer(e, "11:13");
+        await Until(() => e.Jobs["11:13"].Phase == Phase.Review);
+        await e.Tick();
+        Assert.Equal("disabled", f.Sessions[2].Effective()["web_search"]!.ToString());
+    }
+
+    [Fact]
+    public async Task ConcurrentApprovalsKeepTheirOrderAndDiscardStaleReplies()
+    {
+        var f = new Fake { MultipleRequests = true };
+        await using var e = f.Create();
+        await e.Refresh();
+        const string key = "11:13";
+        Assert.Equal("id", e.Pending(key)!.Id);
+        Assert.Throws<InvalidOperationException>(() => e.Reply(key, "other", new(new(), true)));
+        Answer(e, key);
+        await Until(() => e.Pending(key)?.Id == "other");
+        Assert.Equal(Phase.Waiting, e.Jobs[key].Phase);
+        Assert.Throws<InvalidOperationException>(() => Answer(e, key));
+        e.Reply(key, "other", new(new(), false));
+        await Until(() => e.Jobs[key].Phase == Phase.Review);
+        Assert.Null(e.Pending(key));
+        await e.Stop("12:13");
+        Assert.Null(e.Pending("12:13"));
+        Assert.Equal(Phase.Paused, e.Jobs["12:13"].Phase);
     }
 
     [Fact]
