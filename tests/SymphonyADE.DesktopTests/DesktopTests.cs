@@ -136,20 +136,25 @@ public sealed class DesktopTests
             search = "",
             scope = "",
             page = 1,
-            jobs = new[] { new { item.key, item.iid, item.title, eligible = true, path = projects[0].path, phase = "Editing", work = "repo", tokens = 100, branch = "symphony/1/42" } },
+            jobs = new[] { new { item.key, item.iid, item.title, eligible = true, path = projects[0].path,
+                phase = "Running", note = "Codex 執行中", work = "repo", tokens = 12580, branch = "symphony/1/42", target = "main" } },
             detail = new { description = "新增可折疊的明細區塊。" },
             selected = item
         };
         var workspaceState = JsonSerializer.SerializeToNode(state)!;
         var reviewState = workspaceState.DeepClone();
         reviewState["jobs"]![0]!["phase"] = "Review";
-        reviewState["jobs"]![0]!["target"] = "main";
+        reviewState["jobs"]![0]!["note"] = "已建立本機審查版本。";
+        reviewState["detail"]!["testSummary"] = "訂單明細測試已通過。";
         reviewState["detail"]!["review"] = JsonSerializer.SerializeToNode(new
         {
             sha = new string('a', 40),
             files = new[] { new { type = "M", path = "Program.cs" } }
         });
         bool reviewing = false;
+        int workingReads = 0, reviewReads = 0, statusReads = 0;
+        string? saved = null, reviewedSha = null;
+        var job = workspaceState["jobs"]![0]!;
         string? detectedPath = @"C:\Tools\codex.exe";
         const string pickedPath = @"D:\My Tools\codex.exe";
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
@@ -163,6 +168,18 @@ public sealed class DesktopTests
             if (message["error"] != null) { errors.Add(message["error"]!.ToString()); return; }
             var op = message["action"]!.ToString();
             var parameters = message["args"]!;
+            if (op == "workingDiff") workingReads++;
+            if (op == "gitStatus") statusReads++;
+            if (op == "diff") { reviewReads++; reviewedSha = parameters["sha"]?.GetValue<string>(); }
+            if (op == "save") saved = parameters["text"]!.GetValue<string>();
+            if (op == "stop") { job["phase"] = "Paused"; job["note"] = "已中斷"; }
+            if (op == "edit") { job["phase"] = "Editing"; job["note"] = "人工接手中"; }
+            if (op == "terminal") job["terminal"] = true;
+            if (op == "closeTerm")
+            {
+                job["terminal"] = false;
+                web.PostWebMessageAsJson(JsonSerializer.Serialize(new { type = "termClosed", item.key }));
+            }
             if (op == "configurationSave")
             {
                 var value = parameters["draft"]!.Deserialize<Overrides>(options);
@@ -177,7 +194,16 @@ public sealed class DesktopTests
             }
             object? data = op switch
             {
-                "init" or "history" => Array.Empty<object>(),
+                "init" => Array.Empty<object>(),
+                "history" => new[]
+                {
+                    new { kind = "user", text = "將訂單明細改為可展開的區塊，預設只顯示訂單編號與總金額。" },
+                    new { kind = "message", text = "我會先確認訂單資料的組成，再調整明細的展開方式，讓總金額在收合時也能看見。" },
+                    new { kind = "command", text = "git status --short" },
+                    new { kind = "output", text = " M Program.cs\n?? OrderDetails.cs" },
+                    new { kind = "message", text = "明細區塊已經更新。接下來會測試空白訂單和多筆品項，確認展開後的金額正確。" },
+                    new { kind = "command", text = "dotnet test --filter OrderDetails" }
+                },
                 "login" => new { account = user, groups },
                 "group" => projects,
                 "state" or "open" or "filter" => reviewing ? reviewState : workspaceState,
@@ -201,10 +227,16 @@ public sealed class DesktopTests
                 "configurationSave" or "configurationCheck" => true,
                 "pick" => pickedPath,
                 "capture" => (reviewing = true),
+                "gitStatus" => new[] { new Change("Program.cs", "M"), new Change("OrderDetails.cs", "?") },
+                "workingDiff" => new { before = "class Program { }", after = workingReads == 1 ? "class Program { int Subtotal; }" : "class Program { int Updated; }" },
                 "diff" => new { before = "class Program { }", after = "class Program { int Total; }" },
                 "preview" => new { approval = "once", head = new string('b', 40) },
-                "files" => new[] { new { file = "Program.cs", dir = false, name = "Program.cs" } },
-                "read" => new { text = "class Program { }", version = "0" },
+                "files" => new[] { "Program.cs", "OrderDetails.cs", "Backend.csproj", "README.md" }
+                    .Select(name => new { file = name, dir = false, name }),
+                "read" => job["phase"]!.GetValue<string>() == "Editing"
+                    ? new { text = "class Program { int Updated; }", version = "1" }
+                    : new { text = "class Program { }", version = "0" },
+                "save" => "2",
                 "settings" or "dirty" => null,
                 _ => null
             };
@@ -241,14 +273,22 @@ public sealed class DesktopTests
             await Wait("!window.previousForm.isConnected && document.getElementById('saveSettings')");
             Assert.Equal(expectedPath, workspaceState["cfg"]!["codexPath"]?.GetValue<string>());
         }
-        await Wait("document.getElementById('url')");
-        await Shot("login");
-        await web.ExecuteScriptAsync("document.getElementById('url').value='https://gitlab.example.com';document.getElementById('token').value='fixture';document.getElementById('next').click()");
-        await Wait("document.querySelector('[data-act=choose]')");
-        await Click("[data-act=choose]");
-        await Wait("document.querySelector('.pickProject')");
-        await web.ExecuteScriptAsync("document.getElementById('root').value='workspace';document.querySelector('.pickProject').click();document.getElementById('next').click()");
-        await Wait("document.querySelector('.item[data-act=task]')");
+        async Task OpenWorkspace(bool initial)
+        {
+            await Wait("document.getElementById('url')");
+            if (initial)
+            {
+                await web.ExecuteScriptAsync("for (const k of Object.keys(localStorage)) if (k.startsWith('studio:')) localStorage.removeItem(k)");
+                await Shot("login");
+            }
+            await web.ExecuteScriptAsync("document.getElementById('url').value='https://gitlab.example.com';document.getElementById('token').value='fixture';document.getElementById('next').click()");
+            await Wait("document.querySelector('[data-act=choose]')");
+            await Click("[data-act=choose]");
+            await Wait("document.querySelector('.pickProject')");
+            await web.ExecuteScriptAsync("document.getElementById('root').value='workspace';document.querySelector('.pickProject').click();document.getElementById('next').click()");
+            await Wait("document.querySelector('.item[data-act=task]')");
+        }
+        await OpenWorkspace(true);
         await Shot("overview");
         await Click("[data-val=settings]");
         await Wait("document.querySelector('#seconds').value==='30'");
@@ -338,20 +378,98 @@ public sealed class DesktopTests
         await Click("[data-val=dashboard]");
         await Wait("document.querySelector('.item[data-act=task]')");
         await Click(".item[data-act=task]");
-        await Wait("document.querySelector('.file')");
-        await Click(".file");
-        await Wait("document.querySelector('.monaco-editor .view-line')");
+        await Wait("document.querySelector('.file') && document.querySelector('#codexTab[aria-selected=true]') && document.querySelector('#messages .command')");
+        await Wait("document.querySelector('#app.compact') && document.querySelector('#inspector').offsetWidth > 0 && document.querySelector('#chat').offsetWidth > document.querySelector('#inspector').offsetWidth");
+        await Wait("document.querySelector('#sideTabs').getBoundingClientRect().bottom === document.querySelector('#inspector').getBoundingClientRect().bottom");
+        await web.ExecuteScriptAsync("document.getElementById('toast').hidden=true");
         await Shot("studio");
-        await Click("[data-act=capture]");
-        await Wait("document.querySelector('[data-act=changes]')");
-        await Click("[data-act=changes]");
+        await Click("#top [data-act=left]");
+        await Wait("document.querySelector('#nav').offsetWidth > 150");
+        await Click("#top [data-act=right]");
+        await Wait("document.querySelector('#inspector').offsetWidth === 0 && document.querySelector('#center').offsetWidth === document.querySelector('#studio').offsetWidth");
+        await Click("#top [data-act=left]");
+        await Click("#top [data-act=right]");
+        await web.ExecuteScriptAsync("document.getElementById('instruction').value='保留這段草稿'");
+        await Click(".file");
+        await Wait("document.querySelector('#editor .monaco-editor .view-line')");
+        job["phase"] = "Waiting";
+        workspaceState["request"] = JsonSerializer.SerializeToNode(new { id = "q", kind = "approval", text = "請核准測試", questions = Array.Empty<object>() });
+        web.PostWebMessageAsJson(JsonSerializer.Serialize(new { type = "event", item.key, kind = "message", text = "測試需要你核准。" }));
+        web.PostWebMessageAsJson("""{"type":"updated"}""");
+        await Wait("document.querySelector('#waiting').innerText === '等待核准' && document.querySelector('#top .pill').innerText === '等待核准' && document.querySelector('#chat').hidden && document.querySelector('#editor').offsetWidth > 0");
+        await Shot("waiting");
+        await Click("#codexTab");
+        await Wait("document.querySelector('#messages').innerText.includes('需要你核准') && document.querySelector('#instruction').value==='保留這段草稿' && document.querySelector('#reply [data-act=approve]')");
+        workspaceState["request"] = null;
+        job["phase"] = "Running";
+        web.PostWebMessageAsJson("""{"type":"updated"}""");
+        await Wait("document.querySelector('#waiting').hidden");
+        Assert.Equal(0, statusReads);
+        await Click("#gitTab");
+        await Wait("document.querySelector('#gitChanges [data-act=working]')");
+        await Click("#gitChanges [data-act=working]");
+        await Wait("document.querySelector('#editor .monaco-diff-editor') && document.querySelector('#editor').innerText.includes('Subtotal')");
+        Assert.True(workingReads > 0);
+        Assert.Equal(0, reviewReads);
+        await Shot("working-diff");
+        await Click("#top [data-act=right]");
+        var readsBeforeHiding = statusReads;
+        await Wait("document.querySelector('#editor').innerText.includes('Updated')");
+        Assert.Equal(readsBeforeHiding, statusReads);
+        await Click("#top [data-act=right]");
+        await Click("#codexTab");
+        await Click("#chatbuttons [data-act=stop]");
+        await Wait("document.querySelector('#chatbuttons [data-act=edit]')");
+        await Click("#chatbuttons [data-act=edit]");
+        await Wait("document.querySelector('#chatbuttons [data-act=terminal]')");
+        await Click("#chatbuttons [data-act=terminal]");
+        await Wait("document.querySelector('#terminal .xterm')");
+        await Click("#chatbuttons [data-act=closeTerm]");
+        await Wait("document.querySelector('#terminal').hidden");
+        await Click("#fileTabs [data-act=tab]");
+        await Wait("document.querySelector('#tools [data-act=save]') && document.querySelector('#editor').innerText.includes('Updated')");
+        await web.ExecuteScriptAsync("document.querySelector('#editor .native-edit-context, #editor textarea.inputarea').focus()");
+        await web.CallDevToolsProtocolMethodAsync("Input.insertText", """{"text":"/* retained */"}""");
+        await Wait("document.querySelector('#fileTabs').textContent.includes('●')");
+        await Click("#codexTab");
+        await Click("#fileTabs [data-act=tab]");
+        await Wait("document.querySelector('#editor').innerText.includes('retained')");
+        await Click("#tools [data-act=save]");
+        await Wait("!document.querySelector('#fileTabs').textContent.includes('●')");
+        Assert.Contains("retained", saved);
+        await web.ExecuteScriptAsync("document.getElementById('toast').hidden=true");
+        await Click("#tools [data-act=capture]");
+        await Wait("document.querySelector('#git [data-act=diff]')");
         await Click("[data-act=diff]");
-        await Wait("document.querySelector('.monaco-diff-editor .view-line')");
+        await Wait("document.querySelector('#editor .monaco-diff-editor .view-line') && document.querySelector('#tools [data-act=feedback]')");
+        Assert.Equal(1, reviewReads);
+        Assert.Equal(new string('a', 40), reviewedSha);
+        await Wait("document.querySelectorAll('#fileTabs [role=tab]').length === 3");
         await Shot("diff");
+        await Click("[data-act=feedback]");
+        await Wait("document.querySelector('#instruction').value === '保留這段草稿\\nProgram.cs L1 ' && !document.querySelector('#chat').hidden");
         await Click("#chatbuttons [data-act=preview]");
         await Wait("document.querySelector('#modal[open] [data-act=publish]') && document.querySelector('#modal').innerText.includes('b'.repeat(40))");
         await Shot("review");
         await Click("[data-act=dismiss]");
+        await Click("#top [data-act=theme]");
+        var window = Window.GetWindow(browser)!;
+        window.Width = 980;
+        window.Height = 660;
+        await Wait("document.querySelector('html.light') && window.innerWidth <= 980 && document.querySelector('#studio').scrollWidth === document.querySelector('#studio').clientWidth");
+        await Shot("studio-small-light");
+        await Click("#fileTabs [data-act=tab]");
+        for (int i = 0; i < 3; ++i)
+            await Click("#fileTabs [aria-selected=true] + [data-act=closeFile]");
+        await Wait("document.querySelector('#codexTab[aria-selected=true]') && !document.querySelector('#chat').hidden");
+        await Click("#top [data-act=left]");
+        await Click("#top [data-act=right]");
+        web.Reload();
+        await OpenWorkspace(false);
+        await Click(".item[data-act=task]");
+        await Wait("!document.querySelector('#studio').hidden && !document.querySelector('#app.compact') && document.querySelector('#inspector').hidden");
+        await Click("#top [data-act=right]");
+        await Wait("document.querySelector('#gitTab[aria-selected=true]') && document.querySelector('#git [data-act=working]')");
         Assert.Empty(errors);
     }
 }

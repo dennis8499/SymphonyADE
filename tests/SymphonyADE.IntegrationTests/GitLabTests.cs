@@ -72,6 +72,9 @@ public class GitLabTests
             Assert.True(job.Phase == Phase.Review, job.Note);
             Assert.NotNull(job.Work);
             Assert.NotNull(job.Review);
+            Assert.Contains(new Change("fixture.txt", "?"), await git.Status(job.Work, deadline.Token));
+            Assert.Equal("reviewed", (await git.WorkingDiff(job.Work, "fixture.txt", deadline.Token)).After);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => engine.Preview(job.Key));
             var diff = await engine.Diff(job.Key, "fixture.txt");
             Assert.Equal("reviewed", diff.After);
             string approval = await engine.Preview(job.Key);

@@ -1,6 +1,7 @@
 import * as monaco from 'monaco-editor/editor/editor.main.js'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
+import { gitPanel } from './gitPanel.js'
 self.MonacoEnvironment = { getWorker: () => new Worker('worker.js') }
 export function settingsEditor(target, text, original, section, changed) {
   monaco.editor.setTheme(document.documentElement.classList.contains('light') ? 'vs' : 'vs-dark')
@@ -46,18 +47,12 @@ export function settingsEditor(target, text, original, section, changed) {
     },
   }
 }
-export function create({ $, rpc, escape, btn, ico, toast, fail }) {
-  let id,
-    editing = false,
-    widget,
-    diff,
-    model,
-    selected,
-    activeTree = '',
-    terminal,
-    fit
-  const files = new Map(),
-    buffers = new Map()
+export function create(helpers) {
+  const { $, rpc, escape, btn, ico, toast, fail, followChat, terminalButton } = helpers
+  let id, job, reviewSha, editing = false, widget, diff, selected, terminal, fit, generation = 0
+  const files = new Map(), buffers = new Map()
+  const active = () => files.get(selected)
+  const git = gitPanel(helpers, active, updateDiff)
   const opts = {
     automaticLayout: true,
     readOnly: true,
@@ -72,164 +67,202 @@ export function create({ $, rpc, escape, btn, ico, toast, fail }) {
   function theme(dark) {
     monaco.editor.setTheme(dark ? 'vs-dark' : 'vs')
   }
+  const isDirty = () => [...files.values()].some((f) => f.dirty)
   function dirty() {
-    rpc('dirty', { key: id, value: [...files.values()].some((f) => f.dirty) }).catch(fail)
+    rpc('dirty', { key: id, value: isDirty() }).catch(fail)
   }
   function tabs() {
-    $('tabs').innerHTML =
-      [...files]
-        .map(
-          ([path, f]) =>
-            `<div class="${selected === path ? 'active' : ''}">${btn('tab', (f.dirty ? '● ' : '') + (f.diff ? 'Δ ' : '') + path.split('/').pop(), '', 'plain', path, path)}${btn('closeFile', '', 'X', 'plain', path, '關閉分頁')}</div>`,
-        )
-        .join('') + btn('treeRefresh', '', 'RefreshCw', 'plain small', '', '更新檔案樹')
+    $('codexTab').setAttribute('aria-selected', String(!selected))
+    $('codexTab').tabIndex = selected ? -1 : 0
+    $('fileTabs').innerHTML = [...files].map(([name, f]) => {
+      const prefix = f.kind === 'review' ? '審查 ' : f.kind === 'working' ? '變更 ' : f.dirty ? '● ' : ''
+      const title = prefix + f.path + (f.sha ? ' · ' + f.sha.slice(0, 8) : '')
+      return `<div class="fileTab">
+        <button role="tab" aria-selected="${name === selected}" tabindex="${name === selected ? 0 : -1}"
+          aria-controls="editor" class="plain" data-act="tab" data-val="${escape(name)}" title="${escape(title)}">
+          ${ico(f.before ? 'FileDiff' : 'File', 14)}<span class="trim">${escape(prefix + f.path.split('/').pop())}</span>
+        </button>${btn('closeFile', '', 'X', 'plain', name, '關閉 ' + title)}</div>`
+    }).join('')
   }
-  function show(path) {
-    selected = path
+  function tools() {
+    const f = active()
+    $('tools').hidden = !f
+    if (!f) return
+    const label = f.kind === 'working' ? 'HEAD → 工作目錄' :
+      f.kind === 'review' ? '審查 · ' + f.sha.slice(0, 8) : editing ? '' : '唯讀'
+    $('tools').innerHTML = `<span class="grow trim" title="${escape(f.path)}">${escape(f.path)}</span>
+      ${f.kind === 'working' ? `<span id="diffState" class="warn trim" title="${escape(f.status)}">${escape(f.status)}</span>
+        ${btn('gitRefresh', '', 'RefreshCw', 'plain small', '', '更新工作中 Diff')}` : ''}
+      <small>${label}</small>
+      ${f.kind === 'review' ? btn('feedback', '行號回饋', 'MessageSquare', 'small') +
+        btn('preview', '發佈', 'GitPullRequest', 'small') : ''}
+      ${editing && !f.before ? btn('save', '儲存', 'Save', 'small') + btn('rename', '重新命名', '', 'plain small') : ''}
+      ${editing ? terminalButton(job) + btn('capture', '建立審查', 'FileDiff', 'small') : ''}`
+  }
+  function show(name) {
+    const f = files.get(name)
+    const previous = active()
+    if (previous && previous !== f) previous.view = widget.saveViewState()
+    selected = f ? name : undefined
     tabs()
-    const f = files.get(path)
-    $('fallback').hidden = !!f
+    tools()
+    $('chat').hidden = !!f
     $('editor').hidden = !f
-    if (!f) return
-    if (diff !== f.diff || !widget) {
-      widget?.dispose()
-      $('editor').replaceChildren()
-      diff = f.diff
-      widget = diff
-        ? monaco.editor.createDiffEditor($('editor'), {
-            ...opts,
-            renderSideBySide: true,
-            useInlineViewWhenSpaceIsLimited: true,
-          })
-        : monaco.editor.create($('editor'), { ...opts, model: null, readOnly: !editing })
+    if (!f) {
+      widget?.setModel(null)
+      followChat()
+    } else {
+      $('editor').setAttribute('aria-label', f.path)
+      if (!widget || diff !== !!f.before) {
+        widget?.dispose()
+        $('editor').replaceChildren()
+        diff = !!f.before
+        widget = diff
+          ? monaco.editor.createDiffEditor($('editor'), {
+              ...opts, renderSideBySide: true, useInlineViewWhenSpaceIsLimited: true,
+            })
+          : monaco.editor.create($('editor'), { ...opts, model: null, readOnly: !editing })
+      }
+      if (previous !== f) {
+        widget.setModel(diff ? { original: f.before, modified: f.after } : f.after)
+        if (f.view) widget.restoreViewState(f.view)
+      }
+      widget.layout()
+      $('fileTabs').querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
-    model = f.after
-    widget.setModel(diff ? { original: f.before, modified: f.after } : model)
-    widget.layout()
+    git.visibility()
   }
-  function close(path) {
-    const f = files.get(path)
-    if (!f) return
-    if (f.dirty && !confirm('放棄尚未儲存的變更？')) return
-    if (selected === path) widget?.setModel(null)
+  function disposeFile(f) {
     f.after.dispose()
     f.before?.dispose()
-    files.delete(path)
-    show(path === selected ? [...files.keys()].pop() : selected)
-    dirty()
   }
-  async function open(path, isDiff = false) {
-    const name = (isDiff ? 'Δ/' : '') + path,
-      task = id
+  function close(name) {
+    const f = files.get(name)
+    if (!f || (f.dirty && !confirm('放棄尚未儲存的變更？'))) return
+    files.delete(name)
+    if (selected === name) show([...files.keys()].pop())
+    else tabs()
+    disposeFile(f)
+    if (f.dirty) dirty()
+  }
+  async function open(path, kind = 'file') {
+    const sha = kind === 'review' ? reviewSha : undefined
+    if (kind === 'review' && !sha) return
+    const name = JSON.stringify([kind, path, sha])
     if (files.has(name)) return show(name)
-    const data = await rpc(isDiff ? 'diff' : 'read', { file: path })
-    if (task !== id || files.has(name)) return
-    const language =
-      monaco.languages.getLanguages().find((l) => l.extensions?.includes('.' + path.split('.').pop().toLowerCase()))
-        ?.id || 'plaintext'
+    const stamp = generation
+    const data = kind === 'working' ? { before: '', after: '' } :
+      await rpc(sha ? 'diff' : 'read', { key: id, file: path, sha })
+    if (stamp !== generation || (sha && sha !== reviewSha) || files.has(name)) return
+    const language = monaco.languages.getLanguages().find((l) =>
+      l.extensions?.includes('.' + path.split('.').pop().toLowerCase()))?.id || 'plaintext'
     const entry = {
-      path,
-      diff: isDiff,
-      dirty: false,
-      version: data.version,
-      after: monaco.editor.createModel(isDiff ? data.after : data.text, language),
+      path, kind, sha, dirty: false, version: data.version,
+      status: kind === 'working' ? '讀取中…' : '',
+      after: monaco.editor.createModel(kind === 'file' ? data.text : data.after, language),
     }
-    if (isDiff) entry.before = monaco.editor.createModel(data.before, language)
-    else
-      entry.after.onDidChangeContent(() => {
-        entry.dirty = true
-        tabs()
-        dirty()
-      })
+    if (kind !== 'file') entry.before = monaco.editor.createModel(data.before, language)
+    else entry.after.onDidChangeContent((event) => {
+      if (entry.dirty || event.isFlush) return
+      entry.dirty = true
+      tabs()
+      dirty()
+    })
     files.set(name, entry)
     show(name)
   }
+  async function reloadForEditing(f) {
+    const data = await rpc('read', { key: id, file: f.path })
+    if (!editing || f.after.isDisposed() || f.dirty || f.version === data.version) return
+    const view = active() === f && widget.saveViewState()
+    f.version = data.version
+    f.after.setValue(data.text)
+    if (view) widget.restoreViewState(view)
+  }
+  function updateDiff(f, data, error = '') {
+    if (active() !== f) return
+    f.status = error
+    $('diffState').textContent = $('diffState').title = error
+    if (!data) return
+    for (const part of ['before', 'after']) {
+      if (f[part].getValue() === data[part]) continue
+      const view = widget.saveViewState()
+      f[part].setValue(data[part])
+      widget.restoreViewState(view)
+    }
+  }
   async function save() {
-    const f = files.get(selected)
-    if (!editing || !f || diff) return
-    const text = model.getValue()
-    f.version = await rpc('save', { text, file: selected, version: f.version })
+    const f = active()
+    if (!editing || !f || f.before || !f.dirty) return
+    const text = f.after.getValue()
+    f.version = await rpc('save', { key: id, text, file: f.path, version: f.version })
+    if (f.after.isDisposed()) return
     f.dirty = f.after.getValue() !== text
     dirty()
     tabs()
+    git.visibility(true)
     toast('已儲存 ' + f.path)
   }
   async function tree(parent, file = '') {
-    const task = id,
-      items = await rpc('files', { file })
-    if (task !== id) return
-    parent.innerHTML = items
-      .map((i) =>
-        i.dir
-          ? `<details><summary data-path="${escape(i.file)}">${ico('Folder', 14)}${escape(i.name)}</summary><div></div></details>`
-          : btn('file', i.name, 'File', 'file', i.file, i.file),
-      )
-      .join('')
+    const items = await rpc('files', { key: id, file })
+    if (!parent.isConnected) return
+    parent.innerHTML = items.map((i) => i.dir
+      ? `<details><summary data-path="${escape(i.file)}" title="${escape(i.file)}">${ico('ChevronRight', 12)}${ico('Folder', 15)}<span class="trim">${escape(i.name)}</span></summary><div></div></details>`
+      : btn('file', i.name, 'File', 'file', i.file, i.file)).join('')
     for (const details of parent.querySelectorAll('details'))
       details.ontoggle = () => {
-        if (details.open) tree(details.lastElementChild, details.firstElementChild.dataset.path)
+        if (details.open) tree(details.lastElementChild, details.firstElementChild.dataset.path).catch(fail)
       }
   }
   function refreshTree() {
     if (!id) return
-    $('files').innerHTML =
-      `<div class="between">檔案總管 ${editing ? btn('create', '', 'FilePlus2', 'plain small', '', '新增檔案') : ''}</div><div id="tree"></div>`
-    tree($('tree')).catch(fail)
+    $('files').innerHTML = `<div class="between paneTitle">檔案總管<div class="row">
+      ${editing ? btn('create', '', 'FilePlus2', 'plain small', '', '新增檔案') : ''}
+      ${btn('folder', '', 'FolderOpen', 'plain small', id, '開啟工作目錄')}
+      ${btn('treeRefresh', '', 'RefreshCw', 'plain small', '', '更新檔案樹')}</div></div><div id="tree"></div>`
+    if (job.eligible) tree($('tree')).catch(fail)
+    else $('tree').textContent = '請重新同步後查看工作目錄。'
   }
-  function clear() {
+  function clear(workspace = false) {
+    generation++
+    git.clear()
     widget?.dispose()
     widget = null
-    model = null
-    selected = null
-    files.forEach((f) => {
-      f.after.dispose()
-      f.before?.dispose()
-    })
+    selected = undefined
+    files.forEach(disposeFile)
     files.clear()
     terminal?.dispose()
     terminal = null
+    if (workspace) buffers.clear()
     $('terminal').replaceChildren()
     $('terminal').hidden = true
     $('editor').replaceChildren()
-    $('tabs').replaceChildren()
     $('files').replaceChildren()
-    id = ''
-    activeTree = ''
+    id = job = reviewSha = undefined
+    editing = false
+    show()
   }
-  function sync(job, detail) {
-    const edit = job.phase === 'Editing'
-    const stamp = job.key + ':' + edit + ':' + (detail.review?.sha || '')
-    if (job.key !== id) {
-      clear()
-      id = job.key
-    }
-    if (activeTree !== stamp) {
-      if (activeTree && !editing) {
-        for (const p of [...files.keys()]) close(p)
+  function sync(next, detail) {
+    const first = !id
+    const edit = next.phase === 'Editing' && next.eligible
+    const takingOver = edit && !editing
+    const sha = next.phase === 'Review' ? detail.review?.sha : undefined
+    const refresh = first || editing !== edit || job.eligible !== next.eligible || reviewSha !== sha
+    id = next.key
+    job = next
+    editing = edit
+    reviewSha = sha
+    if (refresh) {
+      for (const [name, f] of files) {
+        if (f.sha && f.sha !== sha) close(name)
+        // Codex may have changed files opened in read-only mode before handover.
+        if (takingOver && f.kind === 'file' && !f.dirty) reloadForEditing(f).catch(fail)
       }
-      editing = edit
-      activeTree = stamp
-      if (widget && !diff) widget.updateOptions({ readOnly: !edit })
+      if (widget && !diff) widget.updateOptions({ readOnly: !editing })
       refreshTree()
-      tabs()
     }
-    const review = job.phase === 'Review' && detail.review
-    $('tools').innerHTML =
-      `${editing ? btn('save', '儲存', 'Save', 'small') + btn('rename', '重新命名', '', 'plain small') : ''}
-    ${review ? btn('changes', '變更 ' + review.files.length, 'FileDiff', 'small') : ''}
-    ${btn('folder', '', 'FolderOpen', 'plain small', id, '工作目錄')}<div class="grow"></div>
-    ${job.terminal ? btn('closeTerm', '關閉終端', 'X', 'small') : edit ? btn('terminal', '終端', 'Terminal', 'small') : '<small>唯讀</small>'}`
-    $('fallback').innerHTML =
-      `<div class="stack"><div><small>${escape(job.path)} #${job.iid}</small><h2>${escape(job.title)}</h2></div>
-    <p class="wrap">${escape(job.note)}</p>
-    ${
-      review
-        ? `<div class="between"><h3>變更檔案 · ${review.files.length}</h3>${btn('preview', '發佈摘要', 'GitPullRequest', 'primary small')}</div><div class="mono">${review.sha}</div>
-     <div>${review.files.map((f) => `<button class="plain" style="width:100%;justify-content:start" data-act="diff" data-val="${escape(f.path)}"><b class="good">${f.type}</b><span class="trim">${escape(f.path)}</span></button>`).join('')}</div>
-     <div class="wrap">${escape(detail.testSummary)}</div>`
-        : `<div class="wrap">${escape(detail.description || '正在讀取 Issue…')}</div>`
-    }</div>`
-    if (!selected) show(undefined)
+    tools()
+    git.sync(job, detail)
     if (job.terminal && !terminal) mountTerm()
   }
   function mountTerm() {
@@ -267,37 +300,49 @@ export function create({ $, rpc, escape, btn, ico, toast, fail }) {
     }
   }
   async function action(op, v) {
+    const stamp = generation
     if (op === 'file') await open(v)
-    if (op === 'diff') await open(v, true)
+    if (op === 'diff') await open(v, 'review')
+    if (op === 'working') await open(v, 'working')
+    if (op === 'gitRefresh') git.visibility(true)
     if (op === 'save') await save()
     if (op === 'treeRefresh') refreshTree()
-    if (op === 'changes') show(undefined)
+    if (op === 'codex') show()
     if (op === 'tab') show(v)
     if (op === 'closeFile') close(v)
     if (op === 'create') {
       const file = prompt('新檔案的相對路徑')
       if (file) {
-        await rpc('create', { file })
+        await rpc('create', { key: id, file })
+        if (stamp !== generation) return
         refreshTree()
+        git.visibility(true)
         await open(file)
       }
     }
-    if (op === 'rename' && selected && !diff) {
-      const to = prompt('重新命名為', selected)
-      if (to && to !== selected) {
+    if (op === 'rename' && editing && selected && !diff) {
+      const name = selected, file = active().path
+      const to = prompt('重新命名為', file)
+      if (to && to !== file) {
         await save()
-        await rpc('rename', { file: selected, to })
-        close(selected)
+        if (stamp !== generation || name !== selected || active().dirty) return
+        await rpc('rename', { key: id, file, to })
+        if (stamp !== generation) return
+        close(name)
         refreshTree()
+        git.visibility(true)
         await open(to)
       }
     }
   }
   function feedback() {
-    if (!widget || !selected) return
-    const line = (diff ? widget.getModifiedEditor() : widget).getPosition()?.lineNumber
-    $('instruction').value += files.get(selected).path + ' L' + line + ' '
-    $('instruction').focus()
+    if (active()?.kind !== 'review') return
+    const line = widget.getModifiedEditor().getPosition()?.lineNumber ?? 1
+    const input = $('instruction')
+    if (input.value && !input.value.endsWith('\n')) input.value += '\n'
+    input.value += active().path + ' L' + line + ' '
+    show()
+    input.focus()
   }
-  return { sync, clear, theme, termEvent, action, feedback, dirty: () => [...files.values()].some((f) => f.dirty) }
+  return { sync, clear, theme, termEvent, action, feedback, dirty: isDirty, visibility: git.visibility }
 }

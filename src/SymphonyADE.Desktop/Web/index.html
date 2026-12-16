@@ -17,21 +17,43 @@
     <div id="notice" hidden></div>
     <section id="view"></section>
     <section id="studio" hidden>
-      <aside id="files"></aside>
       <div id="center">
-        <div id="tabs"></div>
-        <div id="editor"></div>
-        <div id="fallback"></div>
-        <div id="tools"></div>
+        <div id="tabs" role="tablist" aria-label="任務分頁">
+          <button id="codexTab" class="plain" role="tab" aria-selected="true" aria-controls="chat" data-act="codex">
+            Codex <span id="waiting" hidden aria-live="polite"></span>
+          </button>
+          <div id="fileTabs"></div>
+        </div>
+        <section id="chat" role="tabpanel" aria-labelledby="codexTab">
+          <div id="conversation">
+            <div id="chathead"></div>
+            <div id="messages"></div>
+          </div>
+          <div id="reply"></div>
+          <div id="compose">
+            <textarea id="instruction" rows="2" aria-label="補充需求或回饋" placeholder="補充需求或回饋…"></textarea>
+            <div class="between">
+              <small id="shortcut">Ctrl + Enter 送出</small>
+              <div id="chatbuttons"></div>
+            </div>
+          </div>
+        </section>
+        <div id="editor" role="tabpanel" hidden></div>
+        <div id="tools" hidden></div>
         <div id="terminal" hidden></div>
       </div>
-      <aside id="chat">
-        <div id="chathead"></div>
-        <div id="messages"></div>
-        <div id="reply"></div>
-        <div id="compose">
-          <textarea id="instruction" rows="3" placeholder="補充需求或回饋，Ctrl + Enter 送出"></textarea>
-          <div id="chatbuttons"></div>
+      <aside id="inspector" aria-label="任務工具">
+        <section id="files" role="tabpanel" aria-labelledby="filesTab"></section>
+        <section id="git" role="tabpanel" aria-labelledby="gitTab" hidden>
+          <div id="gitHead"></div>
+          <div id="gitScroll">
+            <div id="gitSummary"></div>
+            <div id="gitChanges"></div>
+          </div>
+        </section>
+        <div id="sideTabs" role="tablist" aria-label="任務工具">
+          <button id="filesTab" role="tab" data-act="side" data-val="files" aria-controls="files">檔案總管</button>
+          <button id="gitTab" role="tab" data-act="side" data-val="git" aria-controls="git">Git 資訊</button>
         </div>
       </aside>
     </section>

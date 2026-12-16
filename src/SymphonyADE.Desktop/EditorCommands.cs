@@ -38,6 +38,21 @@ internal sealed partial class DesktopModel
             return null;
         }
         if (!e.Eligible(key)) throw new AccessLostException("請確認 Issue 資格。");
+        if (action is "gitStatus" or "workingDiff")
+        {
+            var work = job.Work;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            object result;
+            if (action == "gitStatus") result = await git!.Status(work, timeout.Token);
+            else
+            {
+                var (before, after) = await git!.WorkingDiff(work, relative, timeout.Token);
+                result = new { before, after };
+            }
+            if (engine != e || !e.Eligible(key) || job.Work != work || job.Removing || job.CleanedAt != null)
+                throw new IOException("工作目錄已變更，請重新整理。");
+            return result;
+        }
         if (action == "files")
         {
             return await Task.Run(() => new DirectoryInfo(path).EnumerateFileSystemInfos()

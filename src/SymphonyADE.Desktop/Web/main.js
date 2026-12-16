@@ -40,6 +40,7 @@ import {
   Monitor,
   Moon,
   PanelLeft,
+  PanelRight,
   Pause,
   Play,
   Power,
@@ -98,6 +99,7 @@ const icons = {
   Monitor,
   Moon,
   PanelLeft,
+  PanelRight,
   Pause,
   Play,
   Power,
@@ -126,6 +128,9 @@ const escape = (v) =>
     .replaceAll("'", '&#39;')
 const ico = (name, size = 16) =>
   `<span class="ico">${createElement(icons[name], { width: size, height: size, 'stroke-width': 1.7 }).outerHTML}</span>`
+$('codexTab').insertAdjacentHTML('afterbegin', ico('Bot', 18))
+$('filesTab').insertAdjacentHTML('afterbegin', ico('FolderOpen'))
+$('gitTab').insertAdjacentHTML('afterbegin', ico('GitBranch'))
 function btn(action, label = '', icon = '', cls = 'plain', value = '', tip = '') {
   return `<button type="button" class="${cls}" data-act="${action}" data-val="${escape(value)}" title="${escape(tip || label)}" aria-label="${escape(tip || label || action)}">${icon ? ico(icon) : ''}${escape(label)}</button>`
 }
@@ -156,8 +161,11 @@ const tone = {
   Uncertain: 'warn',
   Merged: 'good',
 }
-function pill(phase) {
-  return `<span class="pill ${tone[phase] || 'muted'}"><i class="dot"></i>${phases[phase] || '待派工'}</span>`
+function pill(phase, label = phases[phase] || '待派工') {
+  return `<span class="pill ${tone[phase] || 'muted'}"><i class="dot"></i>${label}</span>`
+}
+function waitingLabel() {
+  return state.request && state.request.kind !== 'input' ? '等待核准' : phases.Waiting
 }
 const date = (x) => (x ? new Date(x).toLocaleString('zh-TW', { hour12: false }) : '—')
 const size = (n) =>
@@ -220,7 +228,10 @@ window.chrome.webview.addEventListener('message', ({ data }) => {
     refreshTimer = setTimeout(refresh, 160)
   }
   if (data.type === 'notice') toast(data.text)
-  if (data.type === 'event' && data.key === studioKey) message(data)
+  if (data.type === 'event' && data.key === studioKey) {
+    if (incoming) incoming.push(data)
+    else message(data)
+  }
   if (data.type === 'terminal' || data.type === 'termClosed') editor?.termEvent(data)
 })
 function theme(value) {
@@ -248,6 +259,7 @@ const wave = waves()
 function setup(step = 0) {
   setupStep = step
   $('app').hidden = true
+  editor?.visibility()
   $('setup').hidden = false
   const steps = ['登入 GitLab', '選擇群組', '工作區設定']
   let content = ''
@@ -299,7 +311,7 @@ function setup(step = 0) {
             : { id, auto: false, target: '' },
         )
         const result = await rpc('open', { root: setupRoot, projects: mapped, remember, dark })
-        editor?.clear()
+        editor?.clear(true)
         studioKey = ''
         workspace = true
         key = ''
@@ -331,8 +343,32 @@ const navItems = [
   ['merges', 'Merge Requests', 'GitPullRequest'],
   ['settings', '工作區設定', 'Settings2'],
 ]
-function navItem([id, label, icon]) {
-  return btn('nav', label, icon, screen === id ? 'selected' : 'plain', id)
+let layout, layoutKey
+function restoreLayout(cfg) {
+  layoutKey = 'studio:' + JSON.stringify([cfg.server.url, cfg.user.id, cfg.group.id, cfg.root])
+  let saved
+  try {
+    saved = JSON.parse(localStorage.getItem(layoutKey))
+  } catch {
+    // A corrupt preference or disabled storage should not block opening the workspace.
+  }
+  layout = {
+    compact: saved?.compact === true,
+    studioCompact: saved?.studioCompact !== false,
+    rightHidden: saved?.rightHidden === true,
+    side: saved?.side === 'git' ? 'git' : 'files',
+  }
+}
+function changeLayout(patch) {
+  Object.assign(layout, patch)
+  try {
+    localStorage.setItem(layoutKey, JSON.stringify(layout))
+  } catch {
+    toast('無法儲存版面偏好，本次工作階段仍可使用。')
+  }
+  drawNavigation()
+  timing()
+  editor?.visibility()
 }
 function project(id) {
   return state.projects.find((p) => p.id === id)
@@ -341,6 +377,7 @@ function enter(result) {
   $('setup').hidden = true
   $('app').hidden = false
   state = result
+  restoreLayout(state.cfg)
   theme(state.cfg.dark)
   draw(true)
 }
@@ -352,21 +389,27 @@ async function refresh(reset = false) {
   state = result
   draw(reset)
 }
-function draw(reset = false) {
-  current = state.jobs.find((j) => j.key === key)
+function drawNavigation() {
+  const studio = screen === 'studio'
+  const compact = studio ? layout.studioCompact : layout.compact
+  const navItem = ([id, label, icon]) =>
+    btn('nav', compact ? '' : label, icon, screen === id ? 'selected' : 'plain', id, label)
+  $('app').classList.toggle('compact', compact)
+  $('studio').classList.toggle('wide', layout.rightHidden)
+  $('inspector').hidden = layout.rightHidden
+  for (const name of ['files', 'git']) {
+    $(name).hidden = layout.side !== name
+    $(name + 'Tab').setAttribute('aria-selected', String(layout.side === name))
+    $(name + 'Tab').tabIndex = layout.side === name ? 0 : -1
+  }
   const cfg = state.cfg,
     active = state.jobs.filter((j) => ['Running', 'Waiting', 'Review', 'Editing'].includes(j.phase) && j.eligible)
-  if (screen === 'studio' && !current?.eligible && !state.selected && !editor?.dirty()) {
-    screen = 'dashboard'
-    key = ''
-    reset = true
-  }
-  const studio = screen === 'studio'
+  const navScroll = $('nav').querySelector('.project-list')?.scrollTop || 0
   $('nav').innerHTML =
-    `${logo}<button class="workspace" data-act="switch"><span class="avatar">${escape(cfg.group.path[0].toUpperCase())}</span>
+    `${logo}<button class="workspace" data-act="switch" title="切換工作區 · ${escape(cfg.group.path)}" aria-label="切換工作區"><span class="avatar">${escape(cfg.group.path[0].toUpperCase())}</span>
   <span class="grow trim" style="text-align:left">${escape(cfg.group.path)}<br><small>${escape(cfg.user.username)}</small></span>${ico('ChevronDown', 14)}</button>
   ${navItems.slice(0, 4).map(navItem).join('')}<div class="label">專案 · ${state.projects.length}</div><div class="project-list">
-  ${state.projects
+  ${compact ? btn('left', '', 'FolderGit2', studio ? 'selected' : 'plain', '', '展開專案和任務') : state.projects
     .map(
       (
         p,
@@ -380,11 +423,33 @@ function draw(reset = false) {
     .join('')}`,
     )
     .join('')}</div>
-  ${navItem(navItems[4])}<hr>${btn('quit', '結束程式', 'Power')}`
+  ${navItem(navItems[4])}<hr>${btn('quit', compact ? '' : '結束程式', 'Power', 'plain', '', '結束程式')}`
+  $('nav').querySelector('.project-list').scrollTop = navScroll
   const name = navItems.find((n) => n[0] === screen)?.[1] || '開發工作台'
   $('top').innerHTML =
-    `<span class="muted">${ico(studio ? 'CodeXml' : 'FolderGit2', 18)}</span><span class="trim">${escape(cfg.group.path)}</span>${ico('ChevronRight', 14)}<b class="trim">${studio ? escape((current?.path || '') + ' #' + (current?.iid || '')) : name}</b>
-  <div class="grow"></div>${studio ? pill(current?.phase) : ''}<small id="countdown"></small>${btn('sync', state.busy ? '同步中' : '立即同步', 'RefreshCw', 'small')}${btn('theme', '', dark ? 'Sun' : 'Moon', 'plain small', '', '切換主題')}`
+    `${btn('left', '', 'PanelLeft', 'plain', '', compact ? '展開導覽列' : '收合導覽列')}
+    ${studio ? '' : `<span class="trim">${escape(cfg.group.path)}</span>${ico('ChevronRight', 14)}`}
+    <b class="trim">${studio ? escape((current?.path || '') + ' #' + (current?.iid || '')) : name}</b>
+  <div class="grow"></div>${studio ? pill(current.phase, current.phase === 'Waiting' ? waitingLabel() : undefined) : ''}<small id="countdown"></small>${btn('sync', state.busy ? '同步中' : '立即同步', 'RefreshCw', 'small')}${btn('theme', '', dark ? 'Sun' : 'Moon', 'plain small', '', '切換主題')}
+  ${studio ? btn('right', '', 'PanelRight', 'plain', '', layout.rightHidden ? '展開右側欄' : '收合右側欄') : ''}`
+  const left = $('top').querySelector('[data-act=left]')
+  left.setAttribute('aria-controls', 'nav')
+  left.setAttribute('aria-expanded', String(!compact))
+  if (studio) {
+    const right = $('top').querySelector('[data-act=right]')
+    right.setAttribute('aria-controls', 'inspector')
+    right.setAttribute('aria-expanded', String(!layout.rightHidden))
+  }
+}
+function draw(reset = false) {
+  current = state.jobs.find((j) => j.key === key)
+  if (screen === 'studio' && !current?.eligible && !state.selected && !editor?.dirty()) {
+    screen = 'dashboard'
+    key = ''
+    reset = true
+  }
+  const studio = screen === 'studio', cfg = state.cfg
+  drawNavigation()
   $('notice').hidden = !state.notice
   $('notice').textContent = state.notice
   $('status').innerHTML =
@@ -394,9 +459,10 @@ function draw(reset = false) {
   $('studio').hidden = !studio
   timing()
   if (studio) {
-    syncStudio()
+    syncStudio().catch(fail)
     return
   }
+  editor?.visibility()
   if (screen === 'settings' && !reset && $('saveSettings')) return
   if ($('search') === document.activeElement && !reset) return
   let content =
@@ -612,8 +678,26 @@ async function saveSettings(e) {
 }
 
 import '@xterm/xterm/css/xterm.css'
-let loadingEditor,
-  questionKey = ''
+let loadingEditor, incoming, follow = true, questionKey = ''
+$('conversation').onscroll = ({ target }) => {
+  if (target.clientHeight) follow = target.scrollHeight - target.scrollTop - target.clientHeight < 70
+}
+function followChat() {
+  if (follow && !$('chat').hidden) $('conversation').scrollTop = $('conversation').scrollHeight
+}
+async function history(task) {
+  const buffer = incoming = []
+  try {
+    const entries = await rpc('history', { key: task })
+    if (incoming === buffer) for (const e of entries) message(e, false)
+  } finally {
+    if (incoming === buffer) {
+      incoming = null
+      for (const e of buffer) message(e, false)
+      followChat()
+    }
+  }
+}
 async function syncStudio() {
   const job = current,
     task = key,
@@ -621,18 +705,25 @@ async function syncStudio() {
   if (!job) return
   const first = studioKey !== task
   if (first) {
+    editor?.clear()
     studioKey = task
+    questionKey = ''
+    follow = true
     $('messages').replaceChildren()
     $('instruction').value = ''
-    const entries = await rpc('history')
-    if (task !== key) return
-    for (const e of entries) message(e)
+    history(task).catch(fail)
   }
-  $('chathead').innerHTML = `<div class="between"><b>${ico('Bot', 19)}　Codex</b>${pill(job.phase)}</div>`
+  const expanded = !first && $('chathead').querySelector('details')?.open
+  $('chathead').innerHTML = `<details ${expanded ? 'open' : ''}>
+    <summary title="展開或收合 Issue 說明">${ico('CircleDot', 18)}<span class="grow">${escape(job.title)}</span>${ico('ChevronDown')}</summary>
+    <p class="wrap">${escape(detail?.description || '這張 Issue 沒有說明。')}</p></details>
+    ${job.note ? `<small class="wrap">${escape(job.note)}</small>` : ''}`
   const canStart =
     ['Paused', 'Review', 'Failed', 'NoChanges', 'Editing', 'Ineligible'].includes(job.phase) && !job.mr && !job.pushed
   const working = ['Running', 'Waiting', 'Retry', 'Queued'].includes(job.phase)
   const q = state.request
+  $('waiting').hidden = !q && job.phase !== 'Waiting'
+  $('waiting').textContent = $('waiting').hidden ? '' : waitingLabel()
   if (questionKey !== task + ':' + (q?.id || '')) {
     questionKey = task + ':' + (q?.id || '')
     $('reply').innerHTML = q
@@ -658,31 +749,34 @@ async function syncStudio() {
   }
   $('chatbuttons').innerHTML = `<div class="actions">${working ? btn('stop', '中斷', 'Square', 'small') : ''}
   ${canStart && job.work && job.phase !== 'Editing' ? btn('edit', '接手', 'CodeXml', 'small') : ''}
-  ${job.phase === 'Editing' ? btn('capture', '建立審查', 'FileDiff', 'small') : ''}
-  ${job.phase === 'Review' ? btn('feedback', '行號', 'MessageSquare', 'small') + btn('preview', '發佈', 'GitPullRequest', 'small') : ''}
+  ${job.phase === 'Editing' ? terminalButton(job) + btn('capture', '建立審查', 'FileDiff', 'small') : ''}
+  ${job.phase === 'Review' ? btn('changes', '變更 ' + (detail.review?.files.length || 0), 'FileDiff', 'small') + btn('preview', '發佈', 'GitPullRequest', 'small') : ''}
   ${job.phase === 'Uncertain' ? btn('reconcile', '核對 MR', 'RefreshCw', 'small', key) : ''}
   ${job.mr ? btn('link', '開啟 MR', 'ExternalLink', 'small', job.mr.url) : ''}
   ${job.phase === 'Running' ? btn('steer', '送出', 'Send', 'primary small') : canStart ? btn('resume', job.phase === 'Review' ? '要求修改' : '交給 Codex', 'Play', 'primary small') : ''}</div>`
   $('instruction').disabled = !canStart && job.phase !== 'Running'
+  $('shortcut').hidden = $('instruction').disabled
+  followChat()
   if (!job.work || job.cleanedAt) {
     editor?.clear()
-    $('editor').hidden = true
-    $('fallback').hidden = false
-    $('fallback').innerHTML = empty(job.title, job.note, job.phase === 'Failed' ? 'Pause' : 'Workflow')
-    $('tools').innerHTML = ''
+    $('files').innerHTML = $('gitSummary').innerHTML = empty(
+      job.cleanedAt ? '工作目錄已清理' : '尚無工作目錄', job.note, 'FolderGit2')
     return
   }
   if (!editor) {
-    loadingEditor ??= import('./editor.js').then((m) => m.create({ $, rpc, escape, btn, ico, toast, fail }))
+    loadingEditor ??= import('./editor.js').then((m) =>
+      m.create({ $, rpc, escape, btn, ico, toast, fail, followChat, terminalButton }))
     editor = await loadingEditor
     editor.theme(dark)
   }
-  if (task === key) editor.sync(current, state.detail)
+  if (task === key && current?.work && !current.cleanedAt) editor.sync(current, state.detail)
 }
-function message(e) {
+function terminalButton(job) {
+  return job.terminal ? btn('closeTerm', '關閉終端', 'X', 'small') : btn('terminal', '終端', 'Terminal', 'small')
+}
+function message(e, scroll = true) {
   const el = $('messages')
   let node = el.lastElementChild
-  const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 100
   if (e.kind === 'message' && node?.classList.contains('delta')) {
     node.textContent = e.text
     node.className = 'msg message'
@@ -695,7 +789,7 @@ function message(e) {
     el.append(node)
     if (el.childElementCount > 500) el.firstElementChild.remove()
   }
-  if (nearBottom) el.scrollTop = el.scrollHeight
+  if (scroll) followChat()
 }
 function modal(html) {
   $('modal').innerHTML = `<div class="stack">${html}<div class="bad wrap" id="dialogError"></div></div>`
@@ -708,6 +802,7 @@ async function taskOpen(v) {
   if (editor?.dirty() && studioKey !== v) throw new Error('請先儲存目前任務的變更。')
   const j = state.jobs.find((x) => x.key === v)
   if (j) {
+    if (v === studioKey) await editor?.action('codex')
     key = v
     screen = 'studio'
     await refresh(true)
@@ -744,6 +839,20 @@ ${escape(j.branch)} → ${escape(j.target)}
 async function act(op, v, b) {
   if (screen === 'settings' && ['nav', 'switch', 'task', 'project'].includes(op) && !prefs?.leave()) return
   switch (op) {
+    case 'left': {
+      const field = screen === 'studio' ? 'studioCompact' : 'compact'
+      changeLayout({ [field]: !layout[field] })
+      $('top').querySelector('[data-act=left]').focus()
+      return
+    }
+    case 'right':
+      changeLayout({ rightHidden: !layout.rightHidden })
+      $('top').querySelector('[data-act=right]').focus()
+      return
+    case 'side':
+    case 'changes':
+      changeLayout({ side: op === 'changes' ? 'git' : v, rightHidden: false })
+      return
     case 'theme':
       theme(!dark)
       if ($('setup').hidden) {
@@ -819,6 +928,7 @@ async function act(op, v, b) {
       await taskOpen(v)
       return
     case 'start':
+      if (editor?.dirty() && studioKey !== v) throw new Error('請先儲存目前任務的變更。')
       await rpc('start', { key: v, prompt: $('prompt').value, target: $('target').value })
       $('modal').close()
       key = v
@@ -826,10 +936,11 @@ async function act(op, v, b) {
       break
     case 'resume':
     case 'steer': {
+      const task = key
       const text = $('instruction').value
       if (!text.trim() && (op === 'steer' || current.phase === 'Review')) throw new Error('請輸入補充指示。')
       await rpc(op === 'resume' ? 'start' : 'steer', { text, prompt: text })
-      $('instruction').value = ''
+      if (task === key && $('instruction').value === text) $('instruction').value = ''
       break
     }
     case 'approvalLink':
@@ -881,12 +992,17 @@ async function act(op, v, b) {
     }
     case 'sync':
     case 'stop':
-    case 'capture':
     case 'edit':
     case 'terminal':
     case 'closeTerm':
       await rpc(op)
       break
+    case 'capture': {
+      const task = key
+      await rpc(op)
+      if (screen === 'studio' && task === key) changeLayout({ side: 'git', rightHidden: false })
+      break
+    }
     case 'feedback':
       editor?.feedback()
       return
@@ -910,10 +1026,21 @@ document.addEventListener('click', async (e) => {
   }
 })
 document.addEventListener('keydown', (e) => {
-  if (screen !== 'studio' || !e.ctrlKey || !$('setup').hidden || $('modal').open) return
+  if (screen !== 'studio' || !$('setup').hidden || $('modal').open) return
+  if (e.target.matches('[role=tab]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+    e.preventDefault()
+    const list = e.target.closest('[role=tablist]')
+    const tabs = [...list.querySelectorAll('[role=tab]')]
+    const offset = e.key === 'ArrowLeft' ? -1 : 1
+    const index = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 :
+      (tabs.indexOf(e.target) + offset + tabs.length) % tabs.length
+    tabs[index].click()
+    list.querySelector('[aria-selected=true]')?.focus()
+  }
+  if (!e.ctrlKey) return
   if (e.key.toLowerCase() === 's') {
     e.preventDefault()
-    editor?.action('save')
+    editor?.action('save').catch(fail)
   }
   if (e.key === 'Enter' && e.target === $('instruction')) document.querySelector('#chatbuttons .primary')?.click()
 })

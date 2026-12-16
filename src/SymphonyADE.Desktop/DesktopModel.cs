@@ -275,6 +275,8 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             case "answer": Current.Reply(key, S(a, "request"), new(a["answers"]!.Deserialize<Dictionary<string, string>>()!, B(a, "accept"))); return null;
             case "history": return Current.History(key);
             case "diff":
+                if (Current.Jobs[key].Review?.Sha != S(a, "sha"))
+                    throw new InvalidOperationException("版本已變更，請重新開啟審查差異。");
                 var pair = await Current.Diff(key, S(a, "file")); return new { before = pair.Before, after = pair.After };
             case "preview":
                 var approval = await Current.Preview(key);

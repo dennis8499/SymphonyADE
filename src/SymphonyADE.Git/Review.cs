@@ -47,14 +47,7 @@ public sealed partial class Worktrees
     {
         Review r = job.Review!;
         var item = r.Files.Single(x => x.Path == file);
-        async Task<string> Content(string sha)
-        {
-            string obj = sha + ":" + file;
-            var size = long.Parse(await Read(job.Work!.Repository, ct, "cat-file", "-s", obj));
-            if (size > 4 * 1024 * 1024) return $"[檔案過大，{size} bytes]";
-            var content = await git.Run(job.Work.Repository, ct, ["cat-file", "blob", obj]);
-            return content.Contains('\0') ? $"[二進位檔案，{size} bytes]" : content;
-        }
+        Task<string> Content(string sha) => ReadBlob(job.Work!.Repository, sha + ":" + file, ct);
         return (item.Type == "A" ? "" : await Content(r.Parent), item.Type == "D" ? "" : await Content(r.Sha));
     }
     public async Task Validate(Job job, CancellationToken ct)

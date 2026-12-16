@@ -35,8 +35,7 @@ public sealed class WorktreeTests : IDisposable
         Assert.True(p.ExitCode == 0, await p.StandardError.ReadToEndAsync());
         return output.Trim();
     }
-    [Fact]
-    public async Task IsolatedIndexAndGuardedRemovalLeaveRestorableBranch()
+    async Task<(Worktrees Service, Job Job)> Prepare()
     {
         var p = new Project(17, 3, "group/repo", "main", "http://localhost/group/repo.git");
         var cfg = new Settings(root, new("http://localhost"), new(4, "user", "Tester", "test@example.invalid"), new(3, "group"), [new(17)]);
@@ -56,8 +55,55 @@ public sealed class WorktreeTests : IDisposable
         var sha = await Git(seed, "rev-parse", "HEAD");
         await Git(repo, "branch", "symphony/4/5", sha);
         j.Work = new(repo, dir, "symphony/4/5", "main", sha, "fixture");
+        await svc.Restore(j.Work, CancellationToken.None);
+        return (svc, j);
+    }
+    [Fact]
+    public async Task WorkingDiffReadsHeadAndDiskWithoutChangingIndexOrCreatingReview()
+    {
+        var (svc, job) = await Prepare();
+        var work = job.Work!;
         var ct = CancellationToken.None;
-        await svc.Restore(j.Work, ct);
+        Assert.Empty(await svc.Status(work, ct));
+        var original = Path.Combine(work.Path, ".gitignore");
+        await File.WriteAllTextAsync(original, "staged\n");
+        await Git(work.Path, "add", ".gitignore");
+        await File.WriteAllTextAsync(original, "on disk\n");
+        const string added = "目錄/new [1].txt";
+        Directory.CreateDirectory(Path.Combine(work.Path, "目錄"));
+        await File.WriteAllTextAsync(Path.Combine(work.Path, added), "new file");
+        var changes = await svc.Status(work, ct);
+        Assert.Contains(new Change(".gitignore", "M"), changes);
+        Assert.Contains(new Change(added, "?"), changes);
+        Assert.Equal(("bin/\n.env\n", "on disk\n"), await svc.WorkingDiff(work, ".gitignore", ct));
+        Assert.Equal(("", "new file"), await svc.WorkingDiff(work, added, ct));
+        File.Delete(original);
+        Assert.Contains(new Change(".gitignore", "D"), await svc.Status(work, ct));
+        Assert.Equal(("bin/\n.env\n", ""), await svc.WorkingDiff(work, ".gitignore", ct));
+        Assert.Equal("staged", await Git(work.Path, "show", ":.gitignore"));
+        Assert.Null(job.Review);
+        Assert.Equal(work.Base, await Git(work.Path, "rev-parse", "HEAD"));
+    }
+    [Fact]
+    public async Task WorkingDiffRestrictsPathsAndSummarizesUnsupportedFiles()
+    {
+        var (svc, job) = await Prepare();
+        var work = job.Work!;
+        var ct = CancellationToken.None;
+        foreach (var path in new[] { "../other", ".git", work.Path, "" })
+            await Assert.ThrowsAsync<IOException>(() => svc.WorkingDiff(work, path, ct));
+        await File.WriteAllBytesAsync(Path.Combine(work.Path, "binary"), [0, 1, 2]);
+        Assert.Contains("二進位", (await svc.WorkingDiff(work, "binary", ct)).After);
+        await File.WriteAllBytesAsync(Path.Combine(work.Path, "large"), new byte[4 * 1024 * 1024 + 1]);
+        Assert.Contains("檔案過大", (await svc.WorkingDiff(work, "large", ct)).After);
+        await Assert.ThrowsAsync<IOException>(() => svc.Status(work with { Id = "other" }, ct));
+    }
+    [Fact]
+    public async Task IsolatedIndexAndGuardedRemovalLeaveRestorableBranch()
+    {
+        var (svc, j) = await Prepare();
+        var dir = j.Work!.Path;
+        var ct = CancellationToken.None;
         Assert.Null(await svc.Snapshot(j, ct));
         string file = Path.Combine(dir, "新檔案.txt");
         await File.WriteAllTextAsync(file, "staged");
@@ -80,7 +126,7 @@ public sealed class WorktreeTests : IDisposable
         Assert.Equal([".env"], (await svc.Inspect(j, ct)).Extra!);
         await svc.Remove(j, [".env"], ct);
         Assert.False(Directory.Exists(dir));
-        Assert.Equal(j.Review.Sha, await Git(repo, "rev-parse", j.Work.Branch));
+        Assert.Equal(j.Review.Sha, await Git(j.Work.Repository, "rev-parse", j.Work.Branch));
         await svc.Restore(j.Work, ct);
         Assert.Equal("actual", await File.ReadAllTextAsync(file));
         await Assert.ThrowsAsync<IOException>(() => svc.Check(j.Work with { Id = "wrong" }, ct));

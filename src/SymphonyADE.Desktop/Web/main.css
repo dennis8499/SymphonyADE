@@ -510,10 +510,10 @@ hr {
   overflow: hidden;
 }
 #top {
-  height: 61px;
+  height: 52px;
   background: var(--bar);
   border-bottom: 1px solid var(--line);
-  padding: 0 24px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -536,6 +536,8 @@ hr {
 }
 #status {
   height: 28px;
+  white-space: nowrap;
+  overflow: hidden;
   background: var(--bar);
   padding: 0 18px;
   font-size: 11px;
@@ -655,136 +657,348 @@ hr {
 .grid2 > * {
   min-width: 0;
 }
+#app.compact {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+#app.compact #nav {
+  padding: 12px 6px 8px;
+  align-items: center;
+  gap: 6px;
+}
+.compact #nav .brand {
+  margin: 0 0 8px;
+}
+.compact #nav .brand span,
+.compact #nav .workspace > :not(.avatar),
+.compact #nav .label {
+  display: none;
+}
+.compact #nav .workspace {
+  margin-bottom: 4px;
+  border: none;
+}
+.compact #nav button {
+  height: 38px;
+  justify-content: center;
+  padding: 0;
+}
+.compact #nav button .ico svg {
+  width: 18px;
+  height: 18px;
+}
+.compact #nav .project-list {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+#top > button, #top > .pill, #status {
+  flex: none;
+}
+#top > b {
+  font-size: 14px;
+}
+#top button.plain {
+  padding: 7px;
+}
+#top button[aria-expanded=true] {
+  color: var(--brand);
+}
 #studio {
   display: grid;
-  grid-template-columns: clamp(145px, 16%, 230px) minmax(0, 1fr) clamp(280px, 31%, 540px);
+  grid-template-columns: minmax(0, 1fr) clamp(262px, 25%, 370px);
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
-#studio > * {
+#studio.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+#studio > *, #files, #git, #chat {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   min-width: 0;
 }
-#files,
-#chat {
+#inspector {
   background: var(--bar);
-  border-right: 1px solid var(--line);
-  overflow: auto;
-}
-#chat {
-  border-right: 0;
   border-left: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
 }
-#files .between,
-#chathead {
-  padding: 9px 12px;
+#files, #git, #chat {
+  flex: 1;
+}
+.paneTitle {
+  height: 43px;
+  padding: 0 11px 0 16px;
   border-bottom: 1px solid var(--line);
-  font-size: 12px;
-  min-height: 43px;
+  font-size: 13px;
+  font-weight: 600;
+  flex: none;
 }
-#files button.file,
-#files summary {
+.paneTitle .row {
+  gap: 0;
+}
+.paneTitle button.plain {
+  padding: 5px;
+}
+#tree, #gitScroll {
+  overflow: auto;
+  padding: 8px;
+}
+#files button.file, #files summary, #git .gitFile {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   justify-content: start;
-  font:
-    12px/1.6 'Segoe UI',
-    'Microsoft JhengHei';
-  padding: 5px 9px;
+  padding: 5px 8px;
   border: 0;
   text-align: left;
+  font-size: 13px;
+  font-weight: 400;
   width: 100%;
   white-space: nowrap;
-  border-radius: 0;
+  border-radius: 5px;
   overflow: hidden;
   background: transparent;
   color: var(--ink);
 }
+#files button.file {
+  padding-left: 27px;
+}
+#files .ico {
+  color: var(--muted);
+}
 #files summary {
   margin: 0;
+  cursor: pointer;
+}
+#files summary .ico:nth-child(2) {
+  color: var(--brand);
+}
+#files details[open] > summary .ico:first-child {
+  transform: rotate(90deg);
 }
 #files details > div {
-  padding-left: 10px;
+  margin-left: 14px;
+  border-left: 1px solid var(--line);
 }
-#files button.file:hover,
-#files summary:hover {
+#files button.file:hover, #files summary:hover, #git .gitFile:hover {
   background: var(--hover);
 }
-#center {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  position: relative;
+#gitScroll {
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
-#tabs,
-#tools {
+#git .branches {
+  padding: 4px 6px 10px;
+}
+#git .branches div, #git h3 {
   display: flex;
-  gap: 3px;
+  gap: 8px;
   align-items: center;
-  padding: 4px 7px;
+  padding: 3px;
+}
+#git .branches div:first-child {
+  color: var(--brand);
+  font-weight: 600;
+}
+#git .branches div + div, #git details {
+  color: var(--muted);
+}
+#git h3 {
+  padding: 13px 7px 7px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+#git h3 span {
+  color: var(--brand);
+}
+#git h3 code {
+  margin-left: auto;
+  color: var(--muted);
+}
+#git .gitFile b {
+  font-weight: 700;
+  width: 15px;
+}
+#git p, #git details {
+  padding: 8px;
+}
+#git .reviewFiles > button.small, #gitSummary > button {
+  margin: 7px 7px 16px;
+}
+#git details p {
+  max-height: 200px;
+  overflow: auto;
+}
+#sideTabs {
+  display: flex;
+  border-top: 1px solid var(--line);
+  flex: none;
+}
+#sideTabs button {
+  flex: 1;
+  gap: 8px;
+  height: 44px;
+  color: var(--muted);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#sideTabs button:hover {
+  background: var(--hover);
+}
+#sideTabs button[aria-selected=true] {
+  color: var(--brand);
+  box-shadow: inset 0 2px var(--brand);
+  background: var(--tint);
+}
+#tabs, #tools, #fileTabs, .fileTab {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+#tabs, #tools {
   background: var(--bar);
-  overflow-x: auto;
-  min-height: 42px;
+  flex: none;
+  height: 43px;
   border-bottom: 1px solid var(--line);
 }
-#tabs > div {
-  display: flex;
-  align-items: center;
-  background: var(--panel);
-  border-radius: 6px;
+#fileTabs {
+  flex: 1;
+  overflow-x: auto;
 }
-#tabs > div.active {
-  box-shadow: inset 0 -2px var(--brand);
+#fileTabs::-webkit-scrollbar {
+  height: 3px;
 }
 #tabs button {
-  font-size: 12px;
-  padding: 5px 7px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  gap: 7px;
+}
+#tabs button:focus-visible, #sideTabs button:focus-visible {
+  outline-offset: -3px;
+}
+#tabs #codexTab, .fileTab {
+  flex: none;
+  border-right: 1px solid var(--line);
+}
+#tabs #codexTab {
+  padding-inline: 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#tabs .fileTab button[role=tab] {
+  max-width: 200px;
+  padding-right: 4px;
+}
+#tabs button[data-act=closeFile] {
+  padding: 4px;
+  margin: auto 7px auto 0;
+  border-radius: 5px;
+}
+#tabs button[data-act=closeFile] svg {
+  width: 13px;
+  height: 13px;
+}
+#tabs [aria-selected=true] {
+  color: var(--brand);
+}
+#codexTab[aria-selected=true], .fileTab:has([aria-selected=true]) {
+  background: var(--bg);
+  box-shadow: inset 0 -2px var(--brand);
+}
+#waiting {
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
 }
 #tools {
   border-top: 1px solid var(--line);
-  border-bottom: 0;
-  flex: none;
+  border-bottom: none;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-x: auto;
 }
-#editor,
-#fallback {
+#tools small, #tools button {
+  flex: none;
+  white-space: nowrap;
+}
+#diffState {
+  max-width: 40%;
+}
+#editor, #conversation {
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
-#fallback {
-  overflow: auto;
-  padding: 22px;
-}
 #terminal {
-  height: 35%;
+  height: 34%;
   padding: 8px;
   background: #12151d;
   min-height: 100px;
+  border-top: 1px solid var(--line);
+}
+#chat {
+  --gutter: clamp(16px, 3vw, 44px);
+}
+#conversation {
+  overflow: auto;
+}
+#chathead, #messages, #reply, #compose {
+  width: min(920px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+#chathead {
+  margin-block: 22px 12px;
+  overflow-wrap: anywhere;
+}
+#chathead summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 620;
+  cursor: pointer;
+  color: var(--ink);
+}
+#chathead summary .ico:first-child {
+  color: var(--brand);
+}
+#chathead summary .ico:last-child {
+  color: var(--muted);
+}
+#chathead details[open] summary .ico:last-child {
+  transform: rotate(180deg);
+}
+#chathead details p, #chathead small {
+  display: block;
+  margin: 8px 0 0 27px;
 }
 #messages {
-  flex: 1;
-  overflow: auto;
-  padding: 15px;
+  padding-block: 12px 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
 }
 .msg {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   flex: none;
 }
 .msg.user {
+  align-self: flex-end;
+  max-width: 85%;
   background: var(--tint);
-  padding: 10px 13px;
-  border-radius: 10px;
-  margin-left: 20px;
+  padding: 10px 15px;
+  border-radius: 13px 13px 4px 13px;
 }
 .msg.status {
   font-size: 12px;
@@ -792,35 +1006,73 @@ hr {
   padding-left: 10px;
   border-left: 2px solid var(--line);
 }
-.msg.command,
-.msg.output,
-.msg.file,
-.msg.exit {
-  background: var(--bg);
-  padding: 8px;
-  border-radius: 6px;
+.msg.command, .msg.output, .msg.file, .msg.exit {
+  background: var(--panel);
+  padding: 10px 13px;
+  border-radius: 7px;
   color: var(--muted);
-  font:
-    12px/1.6 Consolas,
-    monospace;
-  max-height: 190px;
+  font: 12px/1.65 'Cascadia Mono', Consolas, monospace;
+  max-height: 210px;
   overflow: auto;
+}
+.msg.command {
+  color: var(--ink);
 }
 .msg.exit {
   color: var(--green);
 }
 #compose {
-  padding: 12px;
+  margin-block: 10px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 13px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px var(--shade);
+  flex: none;
+}
+#compose:focus-within {
+  border-color: var(--brand);
 }
 #compose textarea {
-  font-size: 13px;
+  display: block;
+  padding: 0 3px;
+  margin-bottom: 10px;
+  background: transparent;
+  font-size: 14px;
+  border: none;
+  resize: none;
+  outline: none;
+}
+#compose .between {
+  justify-content: end;
+}
+#shortcut {
+  margin-right: auto;
+  padding-left: 4px;
+}
+#chatbuttons .actions {
+  justify-content: end;
 }
 #reply:not(:empty) {
-  margin: 8px;
-  padding: 12px;
+  padding: 14px;
   background: var(--tint);
+  border-radius: 9px;
   overflow: auto;
-  max-height: 48%;
+  max-height: 46%;
+}
+@media (max-width: 1050px) {
+  #countdown, #shortcut {
+    display: none;
+  }
+}
+@media (max-height: 720px) {
+  #compose {
+    margin-block: 6px 10px;
+    padding: 8px;
+  }
+  #chathead {
+    margin-top: 12px;
+  }
 }
 dialog {
   padding: 24px;
