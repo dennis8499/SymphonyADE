@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title">
+  <title id="title">SymphonyADE</title>
+  <rect x="36" y="36" width="928" height="928" rx="260" fill="#7060e7"/>
+  <rect x="170" y="388" width="72" height="224" rx="36" fill="#fff"/>
+  <rect x="317" y="303" width="72" height="394" rx="36" fill="#fff"/>
+  <rect x="464" y="238" width="72" height="524" rx="36" fill="#fff"/>
+  <rect x="611" y="303" width="72" height="394" rx="36" fill="#fff"/>
+  <rect x="758" y="388" width="72" height="224" rx="36" fill="#fff"/>
+</svg>

@@ -5,11 +5,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>SymphonyADE</AssemblyName>
+    <ApplicationIcon>Assets\SymphonyADE.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <InternalsVisibleTo Include="SymphonyADE.DesktopTests" />
+    <Resource Include="Assets\SymphonyADE.ico" />
   </ItemGroup>
   <Target Name="RestoreFrontend" Inputs="Web/package.json;Web/package-lock.json" Outputs="Web/node_modules/.package-lock.json">
     <Exec WorkingDirectory="Web" Command="npm ci --ignore-scripts --no-audit --no-fund" />
