@@ -412,7 +412,16 @@ function draw(reset = false) {
       clearTimeout(refreshTimer)
       refreshTimer = setTimeout(() => filter(v, state.scope, 1, true), 250)
     }
-  if ($('saveSettings')) $('saveSettings').onsubmit = saveSettings
+  if ($('saveSettings')) {
+    $('saveSettings').onsubmit = saveSettings
+    const input = $('codexPath')
+    input.oninput = () => {
+      if (input.value.trim()) setCodexMode('manual', '手動指定')
+      else setCodexMode('auto', '儲存後將自動偵測')
+    }
+    if (input.value.trim()) input.oninput()
+    else detectCodex()
+  }
 }
 async function filter(search = '', scope = '', page = 1, focus = false) {
   const n = ++version
@@ -533,7 +542,9 @@ function settings() {
  <small>0 天表示確認合併後即可清理。含額外檔案的工作目錄將保留並提醒。</small></section></div>
  <section class="box pad stack"><h2>Agent 執行</h2><div class="grid2">
  ${field('max', '全域並行數', c.maxAgents, 'number', 'min="1" max="32" required')}${field('perProject', '每個專案並行數', c.perProject, 'number', 'min="1" max="32" required')}</div>
- <label>Codex 執行檔<div class="row"><input id="codexPath" placeholder="自動尋找 codex.exe" value="${escape(c.codexPath)}">${btn('pick', '瀏覽', 'FolderOpen', '', 'codexPath')}</div></label></section>
+ <div><div class="row"><label for="codexPath">Codex 執行檔</label><small id="codexStatus" role="status"></small></div>
+ <div class="row"><input id="codexPath" aria-describedby="codexStatus" placeholder="自動尋找 codex.exe" spellcheck="false" value="${escape(c.codexPath)}">
+ ${btn('pick', '瀏覽', 'FolderOpen', '', 'codexPath')}${btn('detectCodex', '重新偵測', 'RefreshCw', '')}</div></div></section>
  <section class="box pad stack"><h2>專案派工</h2><small>啟用後，指派給本人且具有 symphony:ready 的 Issue 將自動啟動。</small>
  ${c.projects
    .map(
@@ -542,6 +553,32 @@ function settings() {
    )
    .join('')}</section>
  <div class="end"><button class="primary">${ico('Save')}儲存設定</button></div></form>`
+}
+function setCodexMode(mode, message, tone = '') {
+  const input = $('codexPath'), status = $('codexStatus')
+  input.dataset.mode = mode
+  input.title = input.value
+  status.textContent = message
+  status.className = tone
+}
+async function detectCodex() {
+  const input = $('codexPath'), button = document.querySelector('[data-act=detectCodex]')
+  button.disabled = true
+  input.value = ''
+  setCodexMode('detecting', '正在偵測…')
+  try {
+    const path = await rpc('detectCodex')
+    if (!input.isConnected || input.dataset.mode !== 'detecting') return
+    input.value = path || ''
+    if (path) setCodexMode('auto', '已自動偵測', 'good')
+    else setCodexMode('auto', '找不到 Codex CLI，請手動指定', 'warn')
+  } catch (error) {
+    if (!input.isConnected || input.dataset.mode !== 'detecting') return
+    setCodexMode('auto', '偵測失敗，請重試或手動指定', 'warn')
+    fail(error)
+  } finally {
+    button.disabled = false
+  }
 }
 async function saveSettings(e) {
   e.preventDefault()
@@ -560,7 +597,7 @@ async function saveSettings(e) {
     autoClean: $('autoClean').checked,
     max: n('max'),
     perProject: n('perProject'),
-    codexPath: $('codexPath').value.trim(),
+    codexPath: $('codexPath').dataset.mode === 'manual' ? $('codexPath').value.trim() : '',
   })
   toast('設定已儲存')
   await refresh(true)
@@ -720,10 +757,16 @@ async function act(op, v, b) {
       b.innerHTML = ico($('token').type === 'password' ? 'Eye' : 'EyeOff')
       return
     case 'pick': {
+      const input = $(v)
       const path = await rpc('pick', { kind: v })
-      if (path) $(v).value = path
+      if (path && input.isConnected) {
+        input.value = path
+        input.dispatchEvent(new Event('input'))
+      }
       return
     }
+    case 'detectCodex':
+      return detectCodex()
     case 'choose':
       group = loginInfo.groups.find((g) => g.id === Number(v))
       projects = await rpc('group', { group: group.id })

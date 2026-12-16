@@ -124,7 +124,8 @@ public sealed class DesktopTests
                 autoClean = true,
                 retentionDays = 7,
                 maxAgents = 3,
-                perProject = 1
+                perProject = 1,
+                codexPath = ""
             },
             fresh = true,
             busy = false,
@@ -139,7 +140,8 @@ public sealed class DesktopTests
             detail = new { description = "新增可折疊的明細區塊。" },
             selected = item
         };
-        var reviewState = JsonSerializer.SerializeToNode(state)!;
+        var workspaceState = JsonSerializer.SerializeToNode(state)!;
+        var reviewState = workspaceState.DeepClone();
         reviewState["jobs"]![0]!["phase"] = "Review";
         reviewState["jobs"]![0]!["target"] = "main";
         reviewState["detail"]!["review"] = JsonSerializer.SerializeToNode(new
@@ -148,17 +150,27 @@ public sealed class DesktopTests
             files = new[] { new { type = "M", path = "Program.cs" } }
         });
         bool reviewing = false;
+        string? detectedPath = @"C:\Tools\codex.exe";
+        const string pickedPath = @"D:\My Tools\codex.exe";
         web.WebMessageReceived += (_, e) =>
         {
             var message = JsonNode.Parse(e.WebMessageAsJson)!;
             if (message["error"] != null) { errors.Add(message["error"]!.ToString()); return; }
             var op = message["action"]!.ToString();
+            if (op == "settings")
+            {
+                var args = message["args"]!;
+                workspaceState["cfg"]!["codexPath"] = args["codexPath"]?.GetValue<string>();
+                workspaceState["cfg"]!["pollSeconds"] = args["seconds"]?.GetValue<int>();
+            }
             object? data = op switch
             {
                 "init" or "history" => Array.Empty<object>(),
                 "login" => new { account = user, groups },
                 "group" => projects,
-                "state" or "open" or "filter" => reviewing ? reviewState : state,
+                "state" or "open" or "filter" => reviewing ? reviewState : workspaceState,
+                "detectCodex" => detectedPath,
+                "pick" => pickedPath,
                 "capture" => (reviewing = true),
                 "diff" => new { before = "class Program { }", after = "class Program { int Total; }" },
                 "preview" => new { approval = "once", head = new string('b', 40) },
@@ -190,6 +202,16 @@ public sealed class DesktopTests
             await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, file);
         }
         Task<string> Click(string query) => web.ExecuteScriptAsync($"document.querySelector({JsonSerializer.Serialize(query)}).click()");
+        Task CheckCodex(string path, string status) => Wait(
+            $"document.getElementById('codexPath')?.value === {JsonSerializer.Serialize(path)} && " +
+            $"document.getElementById('codexStatus').textContent === {JsonSerializer.Serialize(status)}");
+        async Task SaveSettings(string expectedPath)
+        {
+            await web.ExecuteScriptAsync("window.previousForm = document.getElementById('saveSettings')");
+            await Click("#saveSettings .primary");
+            await Wait("!window.previousForm.isConnected && document.getElementById('saveSettings')");
+            Assert.Equal(expectedPath, workspaceState["cfg"]!["codexPath"]?.GetValue<string>());
+        }
         await Wait("document.getElementById('url')");
         await Shot("login");
         await web.ExecuteScriptAsync("document.getElementById('url').value='https://gitlab.example.com';document.getElementById('token').value='fixture';document.getElementById('next').click()");
@@ -201,7 +223,36 @@ public sealed class DesktopTests
         await Shot("overview");
         await Click("[data-val=settings]");
         await Wait("document.querySelector('#seconds').value==='30'");
+        await CheckCodex(detectedPath, "已自動偵測");
         await Shot("settings");
+        detectedPath = @"D:\New CLI\codex.exe";
+        await SaveSettings("");
+        await CheckCodex(detectedPath, "已自動偵測");
+        await Click("[data-act=pick][data-val=codexPath]");
+        await CheckCodex(pickedPath, "手動指定");
+        await SaveSettings(pickedPath);
+        await CheckCodex(pickedPath, "手動指定");
+        await Click("[data-act=detectCodex]");
+        await CheckCodex(detectedPath, "已自動偵測");
+        await SaveSettings("");
+        await CheckCodex(detectedPath, "已自動偵測");
+        // A late response must not replace a path typed while detection was in progress.
+        await web.ExecuteScriptAsync("""
+            document.querySelector('[data-act=detectCodex]').click()
+            const input = document.getElementById('codexPath')
+            input.value = 'C:\\Manual\\codex.exe'
+            input.dispatchEvent(new Event('input'))
+            """);
+        await Wait("!document.querySelector('[data-act=detectCodex]').disabled");
+        await CheckCodex(@"C:\Manual\codex.exe", "手動指定");
+        await SaveSettings(@"C:\Manual\codex.exe");
+        detectedPath = null;
+        await Click("[data-act=detectCodex]");
+        await CheckCodex("", "找不到 Codex CLI，請手動指定");
+        await web.ExecuteScriptAsync("document.getElementById('seconds').value='45'");
+        await SaveSettings("");
+        await CheckCodex("", "找不到 Codex CLI，請手動指定");
+        await Wait("document.getElementById('seconds').value === '45'");
         await Click("[data-val=dashboard]");
         await Wait("document.querySelector('.item[data-act=task]')");
         await Click(".item[data-act=task]");

@@ -235,6 +235,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
                 var list = await login!.Projects(group.Id, default);
                 selected = group; candidates = list;
                 return list;
+            case "detectCodex": return await Task.Run(CodexBinary.Detect);
             case "pick":
                 if (S(a, "kind") == "root")
                 {

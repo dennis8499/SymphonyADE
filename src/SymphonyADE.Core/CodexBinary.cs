@@ -2,26 +2,41 @@ namespace SymphonyADE;
 
 public static class CodexBinary
 {
+    const string Vendor = @"codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe";
+    static readonly string[] Candidates =
+    [
+        "codex.exe",
+        @"node_modules\@openai\" + Vendor,
+        @"node_modules\@openai\codex\node_modules\@openai\" + Vendor
+    ];
+
     public static string Find(string path)
     {
-        if (!string.IsNullOrWhiteSpace(path))
+        if (string.IsNullOrWhiteSpace(path))
+            return Detect() ?? throw new FileNotFoundException("找不到 Codex，請安裝 Codex CLI 或在設定中指定路徑。");
+        if (Path.IsPathFullyQualified(path) && Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+            return Path.GetFullPath(path);
+        throw new FileNotFoundException("請指定原生 codex.exe 完整路徑。");
+    }
+
+    public static string? Detect() => Detect(Environment.GetEnvironmentVariable("PATH"),
+        Environment.GetEnvironmentVariable("APPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+
+    internal static string? Detect(string? searchPath, string? appData)
+    {
+        var dirs = (searchPath ?? "").Split(';', StringSplitOptions.TrimEntries).Select(dir => dir.Trim('"'));
+        if (!string.IsNullOrWhiteSpace(appData)) dirs = dirs.Append(Path.Combine(appData, "npm"));
+        foreach (var dir in dirs.Where(Path.IsPathFullyQualified).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            if (Path.IsPathFullyQualified(path) && Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(path))
-                return Path.GetFullPath(path);
-            throw new FileNotFoundException("請指定原生 codex.exe 完整路徑。");
-        }
-        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Where(Path.IsPathFullyQualified))
-        {
-            const string vendor = @"codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe";
-            foreach (var relative in new[]{ "codex.exe", @"node_modules\@openai\"+vendor,
-                @"node_modules\@openai\codex\node_modules\@openai\"+vendor })
+            foreach (var relative in Candidates)
             {
                 string candidate = Path.Combine(dir, relative);
-                if (File.Exists(candidate)) return candidate;
+                if (File.Exists(candidate)) return Path.GetFullPath(candidate);
             }
         }
-        throw new FileNotFoundException("找不到 Codex，請安裝 Codex CLI 或在設定中指定路徑。");
+        return null;
     }
+
     public static void Isolate(System.Diagnostics.ProcessStartInfo info)
     {
         foreach (var key in info.Environment.Keys.Where(k => k.StartsWith("GIT", StringComparison.OrdinalIgnoreCase) ||
