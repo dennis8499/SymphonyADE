@@ -68,6 +68,8 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     page = 'general',
     data,
     inspector,
+    encoding,
+    inspectError,
     catalog,
     busy = false,
     dirty = false,
@@ -320,6 +322,18 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     const r = inspector
     return `<div class="prefIntro"><div><h2>環境檢查</h2><small>讀取本機設定與已安裝工具，啟動任務後再確認服務連線。</small></div>
       ${action('inspect', '讀取本機環境', 'RefreshCw')}</div>
+      <div class="prefIntro"><h3>語系與編碼</h3>${action('encoding', '只檢查語系與編碼', '', 'small')}</div>
+      ${encoding ? `<div class="prefGroup" id="encodingReport">${[
+        ['Windows 地區 / 介面語系', encoding.culture + ' / ' + encoding.uiCulture],
+        ['ANSI 字碼頁', String(encoding.ansi ?? '未知') + (encoding.ansi === 950 ? '（Big5）' : '')],
+        ['終端機與工作流程腳本', 'PowerShell ' + encoding.shell],
+        ['PowerShell 中文輸入輸出', encoding.terminal],
+        ['Git 中文路徑', encoding.git ? '正常' : '檢查失敗'],
+        ['Big5（CP950）支援', encoding.big5 ? '可用' : '檢查失敗'],
+        ['無 BOM 文字編碼', scope ? (encoding.big5First ? 'Big5 優先' : 'UTF-8 優先') : '依各專案設定，預設 UTF-8 優先'],
+      ].map(([name, value]) => `<div class="prefEntry"><b>${name}</b><div>${esc(value)}</div></div>`).join('')}</div>
+      <small class="warn">${esc(encoding.warnings.join(' · '))}</small>` : ''}
+      ${inspectError ? `<small class="warn">${esc(inspectError)}</small>` : ''}
       ${
         r
           ? `<div class="prefGroup">${[
@@ -469,6 +483,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
         const response = await rpc('configurationDraft', { project: next })
         scope = next
         inspector = null
+        encoding = inspectError = null
         catalog = null
         data = response
         mark(false)
@@ -511,12 +526,13 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       if (op === 'development' || op === 'restricted') {
         if (data.draft.toml && !confirm('替換目前這一層的 TOML 設定？')) return
         await load({ preset: op })
-      } else if (op === 'inspect') {
+      } else if (op === 'inspect' || op === 'encoding') {
         b.textContent = '檢查中…'
-        try {
-          inspector = await request('configurationInspect')
-        } finally {
-          b.textContent = '讀取本機環境'
+        encoding = await rpc('encodingInspect', { project: scope })
+        if (op === 'inspect') {
+          inspector = inspectError = null
+          try { inspector = await request('configurationInspect') }
+          catch (error) { inspectError = 'Codex 檢查失敗。' + error.message }
         }
         return open('diagnosis')
       } else if (op === 'check' || op === 'save') {
@@ -544,6 +560,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     leave,
     dispose,
     generalSaved: () => {
+      encoding = null
       generalDirty = false
       mark(dirty)
     },

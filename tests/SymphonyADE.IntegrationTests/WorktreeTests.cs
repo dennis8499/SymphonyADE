@@ -49,6 +49,7 @@ public sealed class WorktreeTests : IDisposable
         var seed = Directory.CreateDirectory(Path.Combine(root, "seed")).FullName;
         await Git(seed, "init", "-b", "main");
         await File.WriteAllTextAsync(Path.Combine(seed, ".gitignore"), "bin/\n.env\n");
+        await File.WriteAllBytesAsync(Path.Combine(seed, "訂單.sql"), [0xa4, 0xa4, 0x0d, 0x0a]);
         await Git(seed, "add", ".");
         await Git(seed, "-c", "user.name=Fixture", "-c", "user.email=t@example.invalid", "commit", "-m", "seed");
         await Git(seed, "push", repo, "main");
@@ -75,14 +76,46 @@ public sealed class WorktreeTests : IDisposable
         var changes = await svc.Status(work, ct);
         Assert.Contains(new Change(".gitignore", "M"), changes);
         Assert.Contains(new Change(added, "?"), changes);
-        Assert.Equal(("bin/\n.env\n", "on disk\n"), await svc.WorkingDiff(work, ".gitignore", ct));
-        Assert.Equal(("", "new file"), await svc.WorkingDiff(work, added, ct));
+        var edited = await svc.WorkingDiff(work, ".gitignore", ct);
+        Assert.Equal(("bin/\n.env\n", "on disk\n"), (edited.Before, edited.After));
+        var untracked = await svc.WorkingDiff(work, added, ct);
+        Assert.Equal(("", "new file"), (untracked.Before, untracked.After));
         File.Delete(original);
         Assert.Contains(new Change(".gitignore", "D"), await svc.Status(work, ct));
-        Assert.Equal(("bin/\n.env\n", ""), await svc.WorkingDiff(work, ".gitignore", ct));
+        var deleted = await svc.WorkingDiff(work, ".gitignore", ct);
+        Assert.Equal(("bin/\n.env\n", ""), (deleted.Before, deleted.After));
         Assert.Equal("staged", await Git(work.Path, "show", ":.gitignore"));
         Assert.Null(job.Review);
         Assert.Equal(work.Base, await Git(work.Path, "rev-parse", "HEAD"));
+    }
+    [Fact]
+    public async Task GitPreservesOriginalBytesAndScansAllChangesWithoutOpeningEveryDiff()
+    {
+        var (svc, job) = await Prepare();
+        var work = job.Work!;
+        var ct = CancellationToken.None;
+        await File.WriteAllTextAsync(Path.Combine(work.Path, "訂單.sql"), "中文字\n", System.Text.Encoding.UTF8);
+        await File.WriteAllTextAsync(Path.Combine(work.Path, "新檔案.cs"), "日本語😀", System.Text.Encoding.BigEndianUnicode);
+        await File.WriteAllBytesAsync(Path.Combine(work.Path, "asset.bin"), [0, 1, 2]);
+        await File.WriteAllTextAsync(Path.Combine(work.Path, "損壞.txt"), "文字�");
+        await File.WriteAllBytesAsync(Path.Combine(work.Path, "過大.dat"), new byte[TextFileCodec.Limit + 1]);
+        var disk = await svc.WorkingDiff(work, "訂單.sql", ct);
+        Assert.Equal("中\r\n", disk.Before);
+        Assert.Equal("Big5", disk.BeforeFormat!.Name);
+        Assert.Equal("中文字\n", disk.After);
+        Assert.True(disk.AfterFormat!.Bom);
+        job.Review = await svc.Snapshot(job, ct);
+        Assert.NotNull(job.Review);
+        var notices = await svc.CheckEncodings(job, false, ct);
+        Assert.Contains(notices, n => n.Path == "訂單.sql" && n.Message.Contains("Big5 → UTF-8 BOM") && n.Message.Contains("CRLF → LF"));
+        Assert.Contains(notices, n => n.Path == "asset.bin" && n.Unchecked);
+        Assert.Contains(notices, n => n.Path == "過大.dat" && n.Unchecked);
+        Assert.Contains(notices, n => n.Path == "損壞.txt" && n.Message.Contains("替代字元"));
+        Assert.Equal(disk, await svc.Diff(job, "訂單.sql", ct));
+        var added = await svc.Diff(job, "新檔案.cs", ct);
+        Assert.Equal("UTF-16 BE BOM", added.AfterFormat!.Label);
+        Assert.Equal("日本語😀", added.After);
+        Assert.Null(added.BeforeFormat);
     }
     [Fact]
     public async Task WorkingDiffRestrictsPathsAndSummarizesUnsupportedFiles()

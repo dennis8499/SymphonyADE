@@ -6,15 +6,18 @@ public record Account(long Id, string Username, string Name, string Email);
 public record Group(long Id, string Path);
 public record Project(long Id, long GroupId, string Path, string DefaultBranch, string Remote);
 public record Overrides(string Toml = "", string Workflow = "");
-public record ProjectSetting(long Id, bool Auto = false, string Target = "", Overrides? Custom = null);
+public record ProjectSetting(long Id, bool Auto = false, string Target = "", Overrides? Custom = null, bool Big5First = false);
 public record Connection(string Url, string CaFile = "");
 public record Settings(string Root, Connection Server, Account User, Group Group, ProjectSetting[] Projects,
     int PollSeconds = 30, bool Sync = true, int RetentionDays = 7, bool AutoClean = true,
     int MaxAgents = 3, int PerProject = 1, string CodexPath = "", bool Dark = true, Overrides? Custom = null)
 {
-    public RunSettings Resolve(long project) =>
-        new(CodexPath, Custom, Projects.SingleOrDefault(p => p.Id == project)?.Custom);
-    [JsonIgnore] public string Identity => $"{Server.Url.TrimEnd('/')}|{User.Id}|{Group.Id}";
+    public RunSettings Resolve(long project)
+    {
+        var item = Projects.SingleOrDefault(p => p.Id == project);
+        return new(CodexPath, Custom, item?.Custom, item?.Big5First == true);
+    }
+    [JsonIgnore] public string Identity => FormattableString.Invariant($"{Server.Url.TrimEnd('/')}|{User.Id}|{Group.Id}");
     public void Validate()
     {
         if (!Path.IsPathFullyQualified(Root) || User.Id <= 0 || Group.Id <= 0 ||
@@ -29,7 +32,7 @@ public record Settings(string Root, Connection Server, Account User, Group Group
 public record Issue(long ProjectId, long Iid, string Title, string Description, string State,
     long[] Assignees, string[] Labels, string Url, DateTimeOffset Created)
 {
-    public string Key => $"{ProjectId}:{Iid}";
+    public string Key => FormattableString.Invariant($"{ProjectId}:{Iid}");
 }
 
 public static class Eligibility
@@ -39,7 +42,7 @@ public static class Eligibility
         issue.ProjectId == projectId && projectId > 0 && issue.Iid > 0 && userId > 0 &&
         issue.State == "opened" && issue.Assignees.Contains(userId) &&
         issue.Labels.Contains(Label, StringComparer.Ordinal);
-    public static string Branch(long userId, long iid) => $"symphony/{userId}/{iid}";
+    public static string Branch(long userId, long iid) => FormattableString.Invariant($"symphony/{userId}/{iid}");
 }
 
 public record Checkout(string Repository, string Path, string Branch, string Target, string Base, string Id);

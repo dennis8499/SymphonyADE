@@ -11,20 +11,25 @@ namespace SymphonyADE.Tests;
 
 public sealed class DesktopTests
 {
-    [Fact]
-    public async Task InteractsWithPowerShellThroughWindowsPseudoconsole()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task InteractsWithPowerShellThroughWindowsPseudoconsole(bool legacy)
     {
         var read = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         StringBuilder output = new();
-        await using var pty = new PowerShellTerminal(Path.GetTempPath(), text =>
+        var shell = legacy ? new PowerShellHost(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
+            new Version(5, 1), true) : await PowerShellHost.Current;
+        await using var pty = new PowerShellTerminal(Path.GetTempPath(), shell, text =>
         {
-            if (output.Append(text).ToString().Contains("413579")) read.TrySetResult();
+            if (output.Append(text).ToString().Contains("中文測試413579")) read.TrySetResult();
         });
         pty.Resize(90, 18);
         await Task.Delay(1200);
-        await pty.Write("Write-Output (413578+1)\r");
+        await pty.Write("Write-Output ('中文測試'+(413578+1))\r");
         try { await read.Task.WaitAsync(TimeSpan.FromSeconds(6)); }
         catch (TimeoutException) { throw new Exception(JsonSerializer.Serialize(output.ToString()) + " exited=" + pty.Exited + " code=" + pty.ExitCode); }
+        if (legacy) Assert.Contains(PowerShellHost.Compatibility, output.ToString());
     }
 
     [Fact]
@@ -222,6 +227,8 @@ public sealed class DesktopTests
                 "detectCodex" => detectedPath,
                 "configurationDraft" => DesktopModel.Draft(testConfig, parameters, sample),
                 "configurationModels" => parameters["project"]!.GetValue<long>() == 0 ? workspaceModels : projectModels,
+                "encodingInspect" => new { culture = "zh-TW", uiCulture = "zh-TW", ansi = 950, shell = "7.7.1",
+                    terminal = "UTF-8（中文往返成功）", git = true, big5First = false, big5 = true, warnings = Array.Empty<string>() },
                 "configurationInspect" => new
                 {
                     version = "symphonyade/0.177.4",
@@ -241,15 +248,17 @@ public sealed class DesktopTests
                 "pick" => pickedPath,
                 "capture" => (reviewing = true),
                 "gitStatus" => new[] { new Change("Program.cs", "M"), new Change("OrderDetails.cs", "?") },
-                "workingDiff" => new { before = "class Program { }", after = workingReads == 1 ? "class Program { int Subtotal; }" : "class Program { int Updated; }" },
-                "diff" => new { before = "class Program { }", after = "class Program { int Total; }" },
-                "preview" => new { approval = "once", head = new string('b', 40) },
+                "workingDiff" => new FileDiff("class Program { }", workingReads == 1 ? "class Program { int Subtotal; }" : "class Program { int Updated; }",
+                    new("UTF-8"), new("Big5")),
+                "diff" => new FileDiff("class Program { }", "class Program { int Total; }", new("Big5"), new("UTF-8", true)),
+                "preview" => new PublishPreview("once", new string('b', 40), new string('a', 40),
+                    [new("Program.cs", "Big5 → UTF-8 BOM"), new("image.png", "二進位檔案", true)]),
                 "files" => new[] { "Program.cs", "OrderDetails.cs", "Backend.csproj", "README.md" }
                     .Select(name => new { file = name, dir = false, name }),
                 "read" => job["phase"]!.GetValue<string>() == "Editing"
-                    ? new { text = "class Program { int Updated; }", version = "1" }
-                    : new { text = "class Program { }", version = "0" },
-                "save" => "2",
+                    ? new { text = "class Program { int Updated; }", version = "1", format = new TextFormat("Big5", NeedsConfirmation: true) }
+                    : new { text = "class Program { }", version = "0", format = new TextFormat("UTF-8") },
+                "save" => new { version = "2", format = new TextFormat("Big5") },
                 "settings" or "dirty" => null,
                 _ => null
             };
@@ -380,6 +389,7 @@ public sealed class DesktopTests
         await Click("[data-pref=inspect]");
         await Wait("document.querySelector('.sourceGrid') && document.querySelector('#preferences').innerText.includes('team-docs')");
         await Wait("document.querySelector('.sourceGrid').innerText.includes('live')");
+        await Wait("document.querySelector('#encodingReport')?.innerText.includes('950（Big5）')");
         await Shot("diagnosis");
         await Click("[data-tab=workflow]");
         await Wait("document.getElementById('promptMode')");
@@ -525,6 +535,8 @@ public sealed class DesktopTests
         await Click("#chatbuttons [data-act=closeTerm]");
         await Wait("document.querySelector('#terminal').hidden");
         await Click("#fileTabs [data-act=tab]");
+        await Wait("document.querySelector('#tools [data-act=confirmBig5]') && !document.querySelector('#tools [data-act=save]')");
+        await Click("#tools [data-act=confirmBig5]");
         await Wait("document.querySelector('#tools [data-act=save]') && document.querySelector('#editor').innerText.includes('Updated')");
         await web.ExecuteScriptAsync("document.querySelector('#editor .native-edit-context, #editor textarea.inputarea').focus()");
         await web.CallDevToolsProtocolMethodAsync("Input.insertText", """{"text":"/* retained */"}""");
@@ -541,6 +553,7 @@ public sealed class DesktopTests
         await Click("[data-act=diff]");
         await Wait("document.querySelector('#editor .monaco-diff-editor .view-line') && document.querySelector('#tools [data-act=feedback]')");
         Assert.Equal(1, reviewReads);
+        await Wait("document.querySelector('#tools').textContent.includes('UTF-8 BOM')");
         Assert.Equal(new string('a', 40), reviewedSha);
         await Wait("document.querySelectorAll('#fileTabs [role=tab]').length === 3");
         await Shot("diff");
@@ -548,6 +561,9 @@ public sealed class DesktopTests
         await Wait("document.querySelector('#instruction').value === '保留這段草稿\\nProgram.cs L1 ' && !document.querySelector('#chat').hidden");
         await Click("#chatbuttons [data-act=preview]");
         await Wait("document.querySelector('#modal[open] [data-act=publish]') && document.querySelector('#modal').innerText.includes('b'.repeat(40))");
+        await Wait("document.querySelector('[data-act=publish]').disabled && document.querySelector('#modal').innerText.includes('Big5 → UTF-8 BOM')");
+        await Click("#encodingConfirmed");
+        await Wait("!document.querySelector('[data-act=publish]').disabled");
         await Shot("review");
         await Click("[data-act=dismiss]");
         await Click("#top [data-act=theme]");

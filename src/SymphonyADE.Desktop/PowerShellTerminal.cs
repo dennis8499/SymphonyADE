@@ -55,12 +55,13 @@ internal sealed partial class PowerShellTerminal : IAsyncDisposable
     static int Size(int cols, int rows) => Math.Clamp(cols, 10, 500) | (Math.Clamp(rows, 2, 300) << 16);
     public void Resize(int cols, int rows) => Marshal.ThrowExceptionForHR(ResizePseudoConsole(console, Size(cols, rows)));
 
-    public PowerShellTerminal(string path, Action<string> onData)
+    public PowerShellTerminal(string path, PowerShellHost shell, Action<string> onData)
     {
         try
         {
             Marshal.ThrowExceptionForHR(CreatePseudoConsole(Size(100, 24), input.ClientSafePipeHandle, output.ClientSafePipeHandle, 0, out console));
-            process = Launch(path);
+            process = Launch(path, shell.Executable);
+            if (shell.Legacy) onData(PowerShellHost.Compatibility + "\r\n");
             input.DisposeLocalCopyOfClientHandle(); output.DisposeLocalCopyOfClientHandle();
             read = Task.Run(async () =>
             {
@@ -78,12 +79,9 @@ internal sealed partial class PowerShellTerminal : IAsyncDisposable
         catch { console?.Dispose(); input.Dispose(); output.Dispose(); throw; }
     }
 
-    unsafe Process Launch(string cwd)
+    unsafe Process Launch(string cwd, string app)
     {
-        string app = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Where(Path.IsPathFullyQualified)
-            .Select(d => Path.Combine(d, "pwsh.exe")).FirstOrDefault(File.Exists)
-            ?? Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
-        var command = ("\"" + app + "\" -NoLogo -NoProfile -NoExit\0").ToCharArray();
+        var command = $"\"{app}\" -NoLogo -NoProfile -NoExit -Command \"{PowerShellHost.Initialize}\"\0".ToCharArray();
         nuint bytes = 0;
         InitializeProcThreadAttributeList(0, 1, 0, ref bytes);
         // STARTF_USESTDHANDLES with null handles avoids forwarding a launcher's redirected stdio.

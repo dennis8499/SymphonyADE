@@ -14,6 +14,33 @@ public sealed class LocalCodexAttribute : FactAttribute
 public class CodexTests
 {
     [LocalCodex]
+    public async Task OfflineWorkflowHookReadsAndWritesChineseInTheSandbox()
+    {
+        var dir = Directory.CreateTempSubdirectory("ade-hook-");
+        var input = Path.Combine(dir.FullName, "輸入.txt");
+        var output = Path.Combine(dir.FullName, "輸出.txt");
+        try
+        {
+            await File.WriteAllTextAsync(input, "繁體中文與日本語");
+            var flow = new Workflow("test", new() { ["before_run"] = """
+                $value = Get-Content -LiteralPath '輸入.txt' -Raw
+                Set-Content -LiteralPath '輸出.txt' -Value ($value + '已讀取') -NoNewline
+                """ });
+            var loader = new WorkflowLoader(() => "");
+            await loader.Hook("before_run", new("", dir.FullName, "", "", "", ""), flow, default);
+            var saved = TextFileCodec.Decode(await File.ReadAllBytesAsync(output));
+            Assert.Equal("UTF-8", saved.Format.Name);
+            Assert.Equal("繁體中文與日本語已讀取", saved.Text);
+        }
+        finally
+        {
+            File.Delete(input);
+            File.Delete(output);
+            if (!dir.EnumerateFileSystemInfos().Any()) dir.Delete();
+        }
+    }
+
+    [LocalCodex]
     public async Task InstalledCliListsModelsWithoutApplyingDraftOverrides()
     {
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(35));

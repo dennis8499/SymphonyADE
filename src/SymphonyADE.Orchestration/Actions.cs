@@ -1,9 +1,14 @@
 namespace SymphonyADE;
 
+public sealed record PublishPreview(string Approval, string Head, string Sha, EncodingNotice[] Notices)
+{
+    public bool RequiresConfirmation => Notices.Any(n => !n.Unchecked);
+}
+
 public sealed partial class Engine
 {
     readonly Dictionary<string, string> opened = [];
-    readonly Dictionary<string, string> previews = [];
+    readonly Dictionary<string, PublishPreview> previews = [];
     readonly HashSet<string> critical = [];
     public bool Critical => critical.Count > 0;
     public void Invalidate(string key) { opened.Remove(key); previews.Remove(key); }
@@ -34,35 +39,47 @@ public sealed partial class Engine
         Invalidate(key);
         await Capture(j, ct);
     });
-    public async Task<(string Before, string After)> Diff(string key, string file)
+    public async Task<FileDiff> Diff(string key, string file, string? originalEncoding = null, string? modifiedEncoding = null)
     {
         var j = Jobs[key];
         var review = j.Review;
         if (review == null || !Eligible(key) || j.Phase != Phase.Review || j.PublishAfter > time.GetUtcNow()) throw new InvalidOperationException("目前無法審查。");
-        var content = await reviews.Diff(j, file, lifetime.Token);
-        if (j.Review != review || j.Phase != Phase.Review) throw new InvalidOperationException("版本已變更。");
+        var preference = Config.Resolve(j.Project.Id).Big5First;
+        var content = await reviews.Diff(j, file, lifetime.Token, preference, originalEncoding, modifiedEncoding);
+        if (j.Review != review || j.Phase != Phase.Review || !Eligible(key) || Config.Resolve(j.Project.Id).Big5First != preference)
+            throw new InvalidOperationException("版本或編碼設定已變更。");
         opened[key] = review.Sha;
         return content;
     }
-    public async Task<string> Preview(string key)
+    public async Task<PublishPreview> Preview(string key)
     {
-        string nonce = Guid.NewGuid().ToString("N");
+        PublishPreview? result = null;
         await Exclusive(key, async (j, ct) =>
         {
             if (!Eligible(key) || j.Phase != Phase.Review || j.Review == null || opened.GetValueOrDefault(key) != j.Review.Sha)
                 throw new InvalidOperationException("請先開啟本版本至少一份差異。");
+            previews.Remove(key);
+            var review = j.Review;
+            var preference = Config.Resolve(j.Project.Id).Big5First;
             await reviews.Validate(j, ct);
+            var notices = await reviews.CheckEncodings(j, preference, ct);
             var head = await tracker.Head(j.Project.Id, j.Target, ct) ?? throw new IOException("找不到目標分支。");
             await reviews.CheckTarget(j, head, ct);
+            if (!Eligible(key) || j.Review != review || j.Phase != Phase.Review ||
+                opened.GetValueOrDefault(key) != review.Sha || Config.Resolve(j.Project.Id).Big5First != preference)
+                throw new InvalidOperationException("審查版本或設定已變更，請重新檢視差異。");
             j.ReviewedTarget = head;
-            previews[key] = nonce + ":" + j.Review.Sha;
+            result = previews[key] = new(Guid.NewGuid().ToString("N"), head, review.Sha, notices);
         });
-        return nonce;
+        return result!;
     }
-    public Task Publish(string key, string nonce, string title, string description) => Exclusive(key, async (j, ct) =>
+    public Task Publish(string key, string nonce, string title, string description, bool encodingConfirmed = false) => Exclusive(key, async (j, ct) =>
     {
-        if (!Eligible(key) || inUse(j) || !previews.Remove(key, out var stamp) || stamp != nonce + ":" + j.Review?.Sha)
+        if (!Eligible(key) || inUse(j) || !previews.TryGetValue(key, out var stamp) || stamp.Approval != nonce ||
+            stamp.Sha != j.Review?.Sha || stamp.Head != j.ReviewedTarget)
             throw new InvalidOperationException("核准已失效，請重新審查。");
+        if (stamp.RequiresConfirmation && !encodingConfirmed)
+            throw new InvalidOperationException("請先確認文字編碼異動。");
         Invalidate(key);
         critical.Add(key);
         try { await new Publisher(Config, tracker, reviews, store, time).Publish(j, title, description, ct); }

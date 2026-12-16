@@ -18,7 +18,7 @@ public sealed record WorkflowSettings(string Mode, string Body, int? Turns, int?
             throw new InvalidDataException("請從工作流程移除明文憑證。");
         var map = new YamlMappingNode();
         string body = text;
-        if (text.StartsWith("---\n") || text == "---")
+        if (text.StartsWith("---\n", StringComparison.Ordinal) || text == "---")
         {
             var lines = text.Split('\n');
             int end = Array.IndexOf(lines, "---", 1);
@@ -34,7 +34,7 @@ public sealed record WorkflowSettings(string Mode, string Body, int? Turns, int?
         YamlMappingNode Section(string k) => map.Children.TryGetValue(k, out var n)
             ? n as YamlMappingNode ?? throw new InvalidDataException($"{k} 必須是 YAML 對應表。") : new();
         static int? Number(YamlMappingNode m, string k) => Value(m, k) is not { } v ? null :
-            int.TryParse(v, out var n) && n > 0 ? n : throw new InvalidDataException($"{k} 必須是正整數。");
+            int.TryParse(v, System.Globalization.CultureInfo.InvariantCulture, out var n) && n > 0 ? n : throw new InvalidDataException($"{k} 必須是正整數。");
         var agent = Section("agent");
         var hooks = Section("hooks");
         if (!repository && (map.Children.Keys.Any(k => k.ToString() is not ("agent" or "hooks" or "prompt_mode")) ||

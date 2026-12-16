@@ -52,6 +52,8 @@ export function create(helpers) {
   let id, job, reviewSha, editing = false, widget, diff, selected, terminal, fit, generation = 0
   const files = new Map(), buffers = new Map()
   const active = () => files.get(selected)
+  const editable = (f) => editing && f?.kind === 'file' && !f.loading && f.format?.supported &&
+    (!f.format.needsConfirmation || f.confirmed)
   const git = gitPanel(helpers, active, updateDiff)
   const opts = {
     automaticLayout: true,
@@ -84,20 +86,47 @@ export function create(helpers) {
         </button>${btn('closeFile', '', 'X', 'plain', name, '關閉 ' + title)}</div>`
     }).join('')
   }
+  function encodings(format, side = '') {
+    if (!format) return ''
+    const eol = format.eol === '無' ? '無換行' : format.eol === '混合' ? '混合換行' : format.eol
+    const label = format.label + (format.supported ? ' · ' + eol : '')
+    if (format.bom || format.name === '檔案過大') return `<small>${escape(label)}</small>`
+    return `<select class="encoding" data-side="${side}" aria-label="${side === 'before' ? '原始' : side ? '變更後' : '檔案'}編碼"
+        title="${escape(label)} · 使用其他編碼重新開啟">
+      <option value="" selected disabled>${escape(label)}</option>
+      <optgroup label="使用其他編碼重新開啟">
+        <option value="auto">依專案偏好</option>
+        ${['UTF-8', 'Big5', 'UTF-16 LE', 'UTF-16 BE'].map((s) => `<option>${s}</option>`).join('')}
+      </optgroup></select>`
+  }
   function tools() {
     const f = active()
     $('tools').hidden = !f
     if (!f) return
     const label = f.kind === 'working' ? 'HEAD → 工作目錄' :
-      f.kind === 'review' ? '審查 · ' + f.sha.slice(0, 8) : editing ? '' : '唯讀'
+      f.kind === 'review' ? '審查 · ' + f.sha.slice(0, 8) : editable(f) ? '' : '唯讀'
+    if (!f.before && !diff) widget?.updateOptions({ readOnly: !editable(f) })
     $('tools').innerHTML = `<span class="grow trim" title="${escape(f.path)}">${escape(f.path)}</span>
       ${f.kind === 'working' ? `<span id="diffState" class="warn trim" title="${escape(f.status)}">${escape(f.status)}</span>
         ${btn('gitRefresh', '', 'RefreshCw', 'plain small', '', '更新工作中 Diff')}` : ''}
       <small>${label}</small>
+      ${f.before ? encodings(f.beforeFormat, 'before') +
+        (f.beforeFormat && f.afterFormat ? '<small>→</small>' : '') + encodings(f.afterFormat, 'after') : encodings(f.format)}
+      ${editing && f.format?.needsConfirmation && !f.confirmed ? btn('confirmBig5', '確認 Big5', '', 'small') : ''}
       ${f.kind === 'review' ? btn('feedback', '行號回饋', 'MessageSquare', 'small') +
         btn('preview', '發佈', 'GitPullRequest', 'small') : ''}
-      ${editing && !f.before ? btn('save', '儲存', 'Save', 'small') + btn('rename', '重新命名', '', 'plain small') : ''}
+      ${editable(f) ? btn('save', '儲存', 'Save', 'small') +
+        `<select id="convert" aria-label="轉換編碼並儲存"><option value="" selected disabled>轉檔</option>
+          <option value="UTF-8">轉為 UTF-8 儲存</option><option value="UTF-8 BOM">轉為 UTF-8 BOM 儲存</option></select>` +
+        btn('rename', '重新命名', '', 'plain small') : ''}
       ${editing ? terminalButton(job) + btn('capture', '建立審查', 'FileDiff', 'small') : ''}`
+  }
+  $('tools').onchange = (event) => {
+    const el = event.target, value = el.value
+    el.selectedIndex = 0
+    if (el.id === 'convert') {
+      if (confirm(`將 ${active().path} 轉為 ${value} 並寫入目前內容？`)) save(value).catch(fail)
+    } else if (el.matches('.encoding')) reopen(active(), el.dataset.side, value === 'auto' ? '' : value).catch(fail)
   }
   function show(name) {
     const f = files.get(name)
@@ -121,7 +150,7 @@ export function create(helpers) {
           ? monaco.editor.createDiffEditor($('editor'), {
               ...opts, renderSideBySide: true, useInlineViewWhenSpaceIsLimited: true,
             })
-          : monaco.editor.create($('editor'), { ...opts, model: null, readOnly: !editing })
+          : monaco.editor.create($('editor'), { ...opts, model: null, readOnly: !editable(f) })
       }
       if (previous !== f) {
         widget.setModel(diff ? { original: f.before, modified: f.after } : f.after)
@@ -138,7 +167,7 @@ export function create(helpers) {
   }
   function close(name) {
     const f = files.get(name)
-    if (!f || (f.dirty && !confirm('放棄尚未儲存的變更？'))) return
+    if (!f || f.saving || (f.dirty && !confirm('放棄尚未儲存的變更？'))) return
     files.delete(name)
     if (selected === name) show([...files.keys()].pop())
     else tabs()
@@ -157,33 +186,77 @@ export function create(helpers) {
     const language = monaco.languages.getLanguages().find((l) =>
       l.extensions?.includes('.' + path.split('.').pop().toLowerCase()))?.id || 'plaintext'
     const entry = {
-      path, kind, sha, dirty: false, version: data.version,
+      path, kind, sha, dirty: false, version: data.version, format: data.format,
+      beforeFormat: data.beforeFormat, afterFormat: data.afterFormat,
       status: kind === 'working' ? '讀取中…' : '',
       after: monaco.editor.createModel(kind === 'file' ? data.text : data.after, language),
     }
     if (kind !== 'file') entry.before = monaco.editor.createModel(data.before, language)
-    else entry.after.onDidChangeContent((event) => {
-      if (entry.dirty || event.isFlush) return
-      entry.dirty = true
-      tabs()
-      dirty()
-    })
+    else {
+      entry.originalLines = entry.after.getLineCount()
+      entry.after.onDidChangeContent((event) => {
+        if (entry.dirty || event.isFlush) return
+        entry.dirty = true
+        tabs()
+        dirty()
+      })
+    }
     files.set(name, entry)
     show(name)
   }
-  async function reloadForEditing(f) {
-    const data = await rpc('read', { key: id, file: f.path })
-    if (!editing || f.after.isDisposed() || f.dirty || f.version === data.version) return
-    const view = active() === f && widget.saveViewState()
-    f.version = data.version
-    f.after.setValue(data.text)
-    if (view) widget.restoreViewState(view)
+  async function reopen(f, side, encoding) {
+    if (f.dirty || f.saving) throw new Error('請先儲存變更，或關閉檔案後再重新選擇編碼。')
+    if (f.before) {
+      const field = side === 'before' ? 'originalEncoding' : 'modifiedEncoding'
+      if (f.kind === 'working') {
+        f[field] = encoding
+        return git.visibility(true)
+      }
+      if (f.loading) return
+      f.loading = true
+      try {
+        const data = await rpc('diff', { key: id, file: f.path, sha: f.sha,
+          originalEncoding: f.originalEncoding, modifiedEncoding: f.modifiedEncoding, [field]: encoding })
+        if (f.after.isDisposed()) return
+        f[field] = encoding
+        f.before.setValue(data.before)
+        f.after.setValue(data.after)
+        f.beforeFormat = data.beforeFormat
+        f.afterFormat = data.afterFormat
+        if (active() === f) tools()
+      } finally { f.loading = false }
+      return
+    }
+    const request = f.loading = Symbol()
+    if (active() === f) tools()
+    try {
+      const data = await rpc('read', { key: id, file: f.path, encoding })
+      if (f.loading !== request || f.after.isDisposed() || f.dirty) return
+      const view = active() === f && widget.saveViewState()
+      f.version = data.version
+      f.format = data.format
+      f.encoding = encoding
+      f.confirmed = false
+      f.after.setValue(data.text)
+      f.originalLines = f.after.getLineCount()
+      if (view) widget.restoreViewState(view)
+    } finally {
+      if (f.loading === request) f.loading = null
+      if (active() === f) tools()
+    }
   }
   function updateDiff(f, data, error = '') {
     if (active() !== f) return
     f.status = error
     $('diffState').textContent = $('diffState').title = error
     if (!data) return
+    const formats = JSON.stringify([data.beforeFormat, data.afterFormat])
+    if (formats !== f.formats) {
+      f.formats = formats
+      f.beforeFormat = data.beforeFormat
+      f.afterFormat = data.afterFormat
+      tools()
+    }
     for (const part of ['before', 'after']) {
       if (f[part].getValue() === data[part]) continue
       const view = widget.saveViewState()
@@ -191,15 +264,27 @@ export function create(helpers) {
       widget.restoreViewState(view)
     }
   }
-  async function save() {
+  async function save(convert = '') {
     const f = active()
-    if (!editing || !f || f.before || !f.dirty) return
+    if (!editable(f) || f.saving || (!f.dirty && !convert)) return
+    const lines = f.after.getLineCount()
+    const normalize = f.format.eol === '混合' && f.originalLines !== lines
+    if (normalize && !confirm('此檔案含混合換行，行數已變更。確定統一為 CRLF 並儲存？')) return
     const text = f.after.getValue()
-    f.version = await rpc('save', { key: id, text, file: f.path, version: f.version })
+    f.saving = true
+    try {
+      const data = await rpc('save', { key: id, text, file: f.path, version: f.version,
+        source: f.format.name, encoding: f.encoding, confirmed: f.confirmed, convert, normalize })
+      f.version = data.version
+      f.originalLines = lines
+      f.format = data.format
+      f.encoding = data.format.name
+    } finally { f.saving = false }
     if (f.after.isDisposed()) return
     f.dirty = f.after.getValue() !== text
     dirty()
     tabs()
+    if (active() === f) tools()
     git.visibility(true)
     toast('已儲存 ' + f.path)
   }
@@ -247,18 +332,19 @@ export function create(helpers) {
     const edit = next.phase === 'Editing' && next.eligible
     const takingOver = edit && !editing
     const sha = next.phase === 'Review' ? detail.review?.sha : undefined
-    const refresh = first || editing !== edit || job.eligible !== next.eligible || reviewSha !== sha
+    const preferenceChanged = !first && job.big5First !== next.big5First
+    const refresh = first || editing !== edit || job.eligible !== next.eligible || reviewSha !== sha || preferenceChanged
     id = next.key
     job = next
     editing = edit
     reviewSha = sha
     if (refresh) {
       for (const [name, f] of files) {
-        if (f.sha && f.sha !== sha) close(name)
+        if (f.sha && (f.sha !== sha || preferenceChanged)) close(name)
         // Codex may have changed files opened in read-only mode before handover.
-        if (takingOver && f.kind === 'file' && !f.dirty) reloadForEditing(f).catch(fail)
+        if ((takingOver || preferenceChanged) && f.kind === 'file' && !f.dirty)
+          reopen(f, '', preferenceChanged ? '' : f.encoding).catch(fail)
       }
-      if (widget && !diff) widget.updateOptions({ readOnly: !editing })
       refreshTree()
     }
     tools()
@@ -306,6 +392,10 @@ export function create(helpers) {
     if (op === 'working') await open(v, 'working')
     if (op === 'gitRefresh') git.visibility(true)
     if (op === 'save') await save()
+    if (op === 'confirmBig5' && active()?.format?.needsConfirmation) {
+      active().confirmed = true
+      tools()
+    }
     if (op === 'treeRefresh') refreshTree()
     if (op === 'codex') show()
     if (op === 'tab') show(v)

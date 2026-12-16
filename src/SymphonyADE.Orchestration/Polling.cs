@@ -36,7 +36,7 @@ public sealed class Polling(TimeProvider time, Func<CancellationToken, Task> syn
     public async Task Refresh(CancellationToken ct)
     {
         if (Busy) return;
-        if (blocked > time.GetUtcNow()) throw new InvalidOperationException($"同步暫停至 {blocked.Value.ToLocalTime():T}。");
+        if (blocked > time.GetUtcNow()) throw new InvalidOperationException(FormattableString.Invariant($"同步暫停至 {blocked.Value.ToLocalTime():HH:mm:ss}。"));
         Busy = true;
         try
         {

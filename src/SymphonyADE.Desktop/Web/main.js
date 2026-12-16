@@ -454,7 +454,7 @@ function draw(reset = false) {
   $('notice').textContent = state.notice
   $('status').innerHTML =
     `<span class="dot ${state.fresh ? 'good' : 'warn'}"></span>${escape(cfg.server.url)} <span>·</span> ${escape(cfg.user.username)}
- <span class="grow trim">${studio ? escape(current?.branch) : escape(cfg.root)}</span> ${studio ? `${current.tokens.toLocaleString()} tokens <span id="elapsed"></span>` : ''} 上次同步 ${date(state.last)}`
+ <span class="grow trim">${studio ? escape(current?.branch) : escape(cfg.root)}</span> ${studio ? `${current.tokens.toLocaleString('zh-TW')} tokens <span id="elapsed"></span>` : ''} 上次同步 ${date(state.last)}`
   $('view').hidden = studio
   $('studio').hidden = !studio
   timing()
@@ -619,8 +619,10 @@ function settings() {
  <section class="box pad stack"><h2>專案派工</h2><small>啟用後，指派給本人且具有 symphony:ready 的 Issue 將自動啟動。</small>
  ${c.projects
    .map(
-     (p) => `<div class="grid2">${check('auto' + p.id, project(p.id)?.path || '專案 ' + p.id, p.auto)}
- ${field('branch' + p.id, '目標分支', p.target, 'text', 'placeholder="' + escape(project(p.id)?.defaultBranch || '專案預設分支') + '"')}</div>`,
+     (p) => `<div class="grid2 projectSettings">${check('auto' + p.id, project(p.id)?.path || '專案 ' + p.id, p.auto)}
+ ${field('branch' + p.id, '目標分支', p.target, 'text', 'placeholder="' + escape(project(p.id)?.defaultBranch || '專案預設分支') + '"')}
+ <label>無 BOM 文字編碼<select id="encoding${p.id}"><option value="utf8">UTF-8 優先</option>
+ <option value="big5" ${p.big5First ? 'selected' : ''}>Big5 優先</option></select></label></div>`,
    )
    .join('')}</section>
  <div class="end"><button class="primary">${ico('Save')}儲存設定</button></div></form>`
@@ -660,6 +662,7 @@ async function saveSettings(e) {
     id: p.id,
     auto: $('auto' + p.id).checked,
     target: $('branch' + p.id).value.trim(),
+    big5First: $('encoding' + p.id).value === 'big5',
   }))
   await rpc('settings', {
     projects,
@@ -821,20 +824,36 @@ async function taskOpen(v) {
   if (!select.isConnected) return
   select.replaceChildren(...branches.map((b) => new Option(b, b, false, b === target)))
 }
-let nonce
 async function preview() {
-  const summary = await rpc('preview')
-  nonce = summary.approval
-  const j = current,
-    r = state.detail.review
+  const j = current, r = state.detail.review
+  const summary = await rpc('preview', { key: j.key })
+  if (current?.key !== j.key || !r || r.sha !== summary.sha || state.detail?.review?.sha !== r.sha)
+    throw new Error('審查已變更，請重新開啟發佈摘要。')
+  const notices = (unchecked) => {
+    const items = summary.notices.filter((item) => item.unchecked === unchecked)
+    if (!items.length) return ''
+    return `<details ${unchecked ? '' : 'open'}><summary class="${unchecked ? '' : 'warn'}">
+      ${unchecked ? '未檢查編碼' : '請確認文字編碼與換行'}（${items.length}）</summary>
+      <div class="mono wrap" style="max-height:120px;overflow:auto">${items.map((i) =>
+        `<div>${escape(i.path)}　${escape(i.message)}</div>`).join('')}</div></details>`
+  }
   modal(`${dialogHead('確認發佈草稿 MR')}<div class="wrap"><strong>${escape(j.path)} #${j.iid}</strong>
 ${escape(j.branch)} → ${escape(j.target)}
 核准版本 <code>${escape(r.sha)}</code>
 目標版本 <code>${escape(summary.head)}</code></div>
  <details open><summary>本次將推送全部 ${r.files.length} 個變更檔案</summary><div class="mono wrap" style="max-height:130px;overflow:auto">${escape(r.files.map((f) => f.type + '  ' + f.path).join('\n'))}</div></details>
+ ${notices(false)}${notices(true)}
+ ${summary.requiresConfirmation ? check('encodingConfirmed', '我已檢查上述文字編碼與換行異動', false) : ''}
  ${field('mrTitle', '草稿標題', j.title.slice(0, 248), 'text', 'maxlength="248"')}
  <label>說明與驗證結果<textarea id="mrDesc" rows="5">${escape(state.detail.testSummary || '尚未記錄測試結果，請人工確認。')}</textarea></label>
- <div class="end">${btn('dismiss', '取消')}${btn('publish', '核准並建立草稿 MR', 'GitPullRequest', 'primary')}</div>`)
+ <div class="end">${btn('dismiss', '取消')}${btn('publish', '核准並建立草稿 MR', 'GitPullRequest', 'primary', summary.approval)}</div>`)
+  const confirmed = $('encodingConfirmed')
+  const button = $('modal').querySelector('[data-act=publish]')
+  button.dataset.key = j.key
+  if (confirmed) {
+    button.disabled = true
+    confirmed.onchange = () => { button.disabled = !confirmed.checked }
+  }
 }
 async function act(op, v, b) {
   if (screen === 'settings' && ['nav', 'switch', 'task', 'project'].includes(op) && !prefs?.leave()) return
@@ -967,7 +986,8 @@ async function act(op, v, b) {
       await preview()
       return
     case 'publish':
-      if (await rpc('publish', { nonce, title: $('mrTitle').value, description: $('mrDesc').value }))
+      if (await rpc('publish', { key: b.dataset.key, nonce: v, title: $('mrTitle').value, description: $('mrDesc').value,
+        encodingConfirmed: $('encodingConfirmed')?.checked === true }))
         toast('已建立草稿 MR')
       $('modal').close()
       break

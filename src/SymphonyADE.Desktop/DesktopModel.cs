@@ -143,6 +143,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         job.Target,
         job.Project.Path,
         job.Issue.Iid,
+        big5First = Current.Config.Resolve(job.Project.Id).Big5First,
         job.Issue.Title,
         job.Mr,
         job.CleanedAt,
@@ -166,7 +167,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
     object State(string key)
     {
         var e = Current;
-        var all = e.Issues.Values.Where(i => scope == "" || scope == i.ProjectId.ToString())
+        var all = e.Issues.Values.Where(i => scope == "" || scope == i.ProjectId.ToString(System.Globalization.CultureInfo.InvariantCulture))
             .Where(i => search.Length == 0 || $"{i.Key} #{i.Iid} {i.Title} {e.Projects[i.ProjectId].Path}".Contains(search, StringComparison.OrdinalIgnoreCase))
             .OrderBy(i => i.Created).ThenBy(i => i.ProjectId).ThenBy(i => i.Iid).ToArray();
         page = Math.Clamp(page, 1, Math.Max(1, (all.Length + 49) / 50));
@@ -236,6 +237,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         switch (action)
         {
             case "init": return Profiles();
+            case "encodingInspect": return await PowerShellHost.Inspect(Current.Config.Resolve(a["project"]!.GetValue<long>()).Big5First);
             case "configurationDraft" or "configurationCheck" or "configurationSave" or "configurationInspect" or
                 "configurationModels" or "configurationDirty":
                 return await Configuration(action, a);
@@ -278,15 +280,14 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             case "diff":
                 if (Current.Jobs[key].Review?.Sha != S(a, "sha"))
                     throw new InvalidOperationException("版本已變更，請重新開啟審查差異。");
-                var pair = await Current.Diff(key, S(a, "file")); return new { before = pair.Before, after = pair.After };
+                return await Current.Diff(key, S(a, "file"), S(a, "originalEncoding"), S(a, "modifiedEncoding"));
             case "preview":
-                var approval = await Current.Preview(key);
-                return new { approval, head = Current.Jobs[key].ReviewedTarget };
+                return await Current.Preview(key);
             case "publish":
                 var job = Current.Jobs[key];
                 if (!Confirm("發佈草稿 MR", $"{job.Project.Path}  #{job.Issue.Iid}\n{job.Work!.Branch} → {job.Target}\n" +
                     $"{job.Review!.Sha}\n\n推送全部 {job.Review.Files.Length} 個檔案並建立草稿 MR？")) return false;
-                await Current.Publish(key, S(a, "nonce"), S(a, "title"), S(a, "description")); return true;
+                await Current.Publish(key, S(a, "nonce"), S(a, "title"), S(a, "description"), B(a, "encodingConfirmed")); return true;
             case "reconcile": await Current.Reconcile(key); return null;
             case "scan":
                 foreach (var item in Current.Jobs.Values.Where(j => j.Work != null && j.CleanedAt == null && !j.Busy).ToArray())

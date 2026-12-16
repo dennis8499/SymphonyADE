@@ -8,9 +8,9 @@ public sealed partial class Worktrees(Settings settings, string token) : IWorksp
     readonly GitProcess git = new(settings, token);
     readonly ConcurrentDictionary<long, SemaphoreSlim> locks = new();
     string Root => settings.Root;
-    string Folder(Project p) => $"{p.Id}-" + Regex.Replace(p.Path.Split('/').Last(), @"[^a-zA-Z0-9_-]", "_")[..Math.Min(40, p.Path.Split('/').Last().Length)];
+    string Folder(Project p) => FormattableString.Invariant($"{p.Id}-") + Regex.Replace(p.Path.Split('/').Last(), @"[^a-zA-Z0-9_-]", "_")[..Math.Min(40, p.Path.Split('/').Last().Length)];
     string Repo(Project p) => Paths.Inside(Root, "repositories/" + Folder(p));
-    string Work(Job j) => Paths.Inside(Root, $"worktrees/{Folder(j.Project)}/Issue-{j.Issue.Iid}");
+    string Work(Job j) => Paths.Inside(Root, FormattableString.Invariant($"worktrees/{Folder(j.Project)}/Issue-{j.Issue.Iid}"));
     static string Ref(Checkout w, string sha) => $"refs/symphony/{w.Id}/{sha}";
     static void Require(bool ok, string message = "工作目錄或 Git 參照與紀錄不符。")
     {
@@ -79,8 +79,8 @@ public sealed partial class Worktrees(Settings settings, string token) : IWorksp
         Require(await File.ReadAllTextAsync(await Metadata(w, ct), ct) == w.Id);
         var list = await git.Run(w.Repository, ct, ["worktree", "list", "--porcelain", "-z"]);
         var entry = list.Split("\0\0", StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split('\0'))
-            .SingleOrDefault(row => row[0].StartsWith("worktree ") && Paths.Same(row[0][9..], w.Path));
-        Require(entry != null && entry.Contains("branch refs/heads/" + w.Branch) && !entry.Any(v => v.StartsWith("locked")));
+            .SingleOrDefault(row => row[0].StartsWith("worktree ", StringComparison.Ordinal) && Paths.Same(row[0][9..], w.Path));
+        Require(entry != null && entry.Contains("branch refs/heads/" + w.Branch) && !entry.Any(v => v.StartsWith("locked", StringComparison.Ordinal)));
     }
     public async Task Restore(Checkout work, CancellationToken ct)
     {

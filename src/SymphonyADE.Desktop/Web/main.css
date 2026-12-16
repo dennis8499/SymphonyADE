@@ -657,6 +657,10 @@ hr {
 .grid2 > * {
   min-width: 0;
 }
+.projectSettings {
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 1fr) minmax(128px, .6fr);
+  align-items: center;
+}
 #app.compact {
   grid-template-columns: 52px minmax(0, 1fr);
 }
@@ -929,6 +933,18 @@ hr {
   flex: none;
   white-space: nowrap;
 }
+#tools select {
+  width: auto;
+  field-sizing: content;
+  flex: none;
+  max-width: 170px;
+  font-size: 12px;
+  padding: 3px 5px;
+}
+#tools select.encoding {
+  background-color: var(--bar);
+  color: inherit;
+}
 #diffState {
   max-width: 40%;
 }
@@ -1083,6 +1099,12 @@ dialog {
   width: min(660px, 88vw);
   max-height: 86vh;
   box-shadow: 0 18px 80px #03050e70;
+}
+#modal:has(#mrTitle) .stack {
+  gap: 13px;
+}
+#dialogError:empty {
+  display: none;
 }
 dialog::backdrop {
   background: #070914a8;

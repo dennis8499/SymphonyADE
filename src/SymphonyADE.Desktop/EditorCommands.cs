@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json.Nodes;
 
 namespace SymphonyADE;
@@ -38,17 +37,15 @@ internal sealed partial class DesktopModel
             return null;
         }
         if (!e.Eligible(key)) throw new AccessLostException("請確認 Issue 資格。");
+        var big5First = e.Config.Resolve(job.Project.Id).Big5First;
         if (action is "gitStatus" or "workingDiff")
         {
             var work = job.Work;
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
             object result;
             if (action == "gitStatus") result = await git!.Status(work, timeout.Token);
-            else
-            {
-                var (before, after) = await git!.WorkingDiff(work, relative, timeout.Token);
-                result = new { before, after };
-            }
+            else result = await git!.WorkingDiff(work, relative, timeout.Token, big5First,
+                S(a, "originalEncoding"), S(a, "modifiedEncoding"));
             if (engine != e || !e.Eligible(key) || job.Work != work || job.Removing || job.CleanedAt != null)
                 throw new IOException("工作目錄已變更，請重新整理。");
             return result;
@@ -57,7 +54,7 @@ internal sealed partial class DesktopModel
         {
             return await Task.Run(() => new DirectoryInfo(path).EnumerateFileSystemInfos()
                 .Where(i => !i.Name.Equals(".git", StringComparison.OrdinalIgnoreCase) && !i.Attributes.HasFlag(FileAttributes.ReparsePoint))
-                .OrderByDescending(i => i is DirectoryInfo).ThenBy(i => i.Name).Select(i => new
+                .OrderByDescending(i => i is DirectoryInfo).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase).Select(i => new
                 {
                     name = i.Name,
                     dir = i is DirectoryInfo,
@@ -65,31 +62,36 @@ internal sealed partial class DesktopModel
                 }).ToArray());
         }
         static string Hash(byte[] data) => Convert.ToHexString(SHA256.HashData(data));
-        if (action == "read")
+        if (action is "read" or "save")
         {
-            if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("內建編輯器支援 4 MB 以內的文字檔。");
+            if (new FileInfo(path).Length > TextFileCodec.Limit) throw new IOException("內建編輯器支援 4 MiB 以內的文字檔。");
             var data = await File.ReadAllBytesAsync(path);
-            if (data.Contains((byte)0)) throw new IOException("無法編輯二進位檔案。");
-            string text = new UTF8Encoding(false, true).GetString(data);
-            return new { text = text.TrimStart('\uFEFF'), version = Hash(data) };
+            var version = Hash(data);
+            if (action == "save" && version != S(a, "version"))
+                throw new IOException("檔案已被其他程式修改，請重新開啟後再編輯。");
+            var source = TextFileCodec.Decode(data, big5First, S(a, "encoding"));
+            if (action == "read") return new { source.Text, source.Format, version };
+            if (engine != e || !e.CanEdit(key)) throw new InvalidOperationException("已失去寫入權限。");
+            if (source.Format.Name != S(a, "source"))
+                throw new IOException("解碼設定已變更，請重新確認檔案編碼。");
+            var convert = S(a, "convert");
+            var bytes = TextFileCodec.Encode(source, S(a, "text"), convert, B(a, "confirmed"), B(a, "normalize"));
+            var saved = TextFileCodec.Decode(bytes, requested: convert.Length == 0 ? source.Format.Name : TextFileCodec.Utf8);
+            if (!saved.Format.Supported) throw new IOException("包含二進位資料，未儲存。");
+            Paths.Inside(root, relative);
+            string temp = path + ".ade-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                File.WriteAllBytes(temp, bytes);
+                if (Hash(File.ReadAllBytes(path)) != version) throw new IOException("檔案已被其他程式修改，未儲存。");
+                File.Move(temp, path, true);
+            }
+            finally { if (File.Exists(temp)) File.Delete(temp); }
+            return new { version = Hash(bytes), saved.Format };
         }
         if (!e.CanEdit(key)) throw new InvalidOperationException("請先中斷並接手任務。");
         switch (action)
         {
-            case "save":
-                var data = await File.ReadAllBytesAsync(path);
-                if (Hash(data) != S(a, "version")) throw new IOException("檔案已被其他程式修改，請重新開啟後再編輯。");
-                if (!e.CanEdit(key)) throw new InvalidOperationException("已失去寫入權限。");
-                Paths.Inside(root, relative);
-                var encoding = new UTF8Encoding(data.AsSpan().StartsWith(Encoding.UTF8.Preamble));
-                string temp = path + ".ade-" + Guid.NewGuid().ToString("N");
-                try
-                {
-                    File.WriteAllText(temp, S(a, "text"), encoding);
-                    File.Move(temp, path, true);
-                }
-                finally { if (File.Exists(temp)) File.Delete(temp); }
-                return Hash(File.ReadAllBytes(path));
             case "create":
                 using (File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
                 return null;
@@ -99,8 +101,12 @@ internal sealed partial class DesktopModel
             case "terminal":
                 if (!terminals.TryGetValue(key, out var term) || term.Exited)
                 {
+                    var shell = await PowerShellHost.Current;
+                    if (engine != e || !e.CanEdit(key) || terminals.GetValueOrDefault(key) != term)
+                        throw new InvalidOperationException("終端狀態已變更。");
                     if (term != null) await CloseTerminal(key);
-                    terminals[key] = new PowerShellTerminal(root, text => owner.Dispatcher.BeginInvoke(() => send(new { type = "terminal", key, text })));
+                    terminals[key] = new PowerShellTerminal(root, shell, text => owner.Dispatcher.BeginInvoke(() => send(new { type = "terminal", key, text })));
+                    if (shell.Legacy) e.RecordTerminalCompatibility(key, PowerShellHost.Compatibility);
                 }
                 return null;
             case "resize": terminals[key].Resize(N(a, "cols"), N(a, "rows")); return null;

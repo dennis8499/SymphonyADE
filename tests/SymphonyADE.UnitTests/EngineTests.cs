@@ -53,13 +53,17 @@ public sealed class EngineTests
         public Task<Inspection> Inspect(Job j, CancellationToken ct) => Task.FromResult(new Inspection(20, null, Ignored));
         public Task Remove(Job j, string[] approved, CancellationToken ct) { Removals++; return Task.CompletedTask; }
         public Task<Review?> Snapshot(Job j, CancellationToken ct) => Task.FromResult(RulesTests.Job().Review);
-        public Task<(string Before, string After)> Diff(Job j, string file, CancellationToken ct) => Task.FromResult(("before", "after"));
+        public EncodingNotice[] Notices = [];
+        public Task<FileDiff> Diff(Job j, string file, CancellationToken ct, bool big5First = false,
+            string? originalEncoding = null, string? modifiedEncoding = null) =>
+            Task.FromResult(new FileDiff("before", "after", new("UTF-8"), new("UTF-8")));
+        public Task<EncodingNotice[]> CheckEncodings(Job j, bool big5First, CancellationToken ct) => Task.FromResult(Notices);
         public Task Validate(Job j, CancellationToken ct) => Task.CompletedTask;
         public Task CheckTarget(Job j, string head, CancellationToken ct) => Task.CompletedTask;
         public Task Push(Job j, CancellationToken ct) { Pushes++; if (RevokeDuringPush) Revoked = j.Key; return Task.CompletedTask; }
         public Task Align(Job j, CancellationToken ct) => Task.CompletedTask;
         public Workflow Load(string path, Job j, RunSettings settings) => new("test", []);
-        public Task Hook(string name, Checkout w, Workflow flow, CancellationToken ct) => Task.CompletedTask;
+        public Task Hook(string name, Checkout w, Workflow flow, CancellationToken ct, Action<string>? notice = null) => Task.CompletedTask;
         public void Save(Job j) { }
         public Job[] Jobs() => [.. Seed];
         public void Log(string k, Activity activity) { }
@@ -177,7 +181,7 @@ public sealed class EngineTests
         await Until(() => e.Jobs["11:13"].Phase == Phase.Review);
         await Assert.ThrowsAsync<InvalidOperationException>(() => e.Preview("11:13"));
         await e.Diff("11:13", "test.cs");
-        string token = await e.Preview("11:13");
+        string token = (await e.Preview("11:13")).Approval;
         Assert.Equal(0, f.Pushes);
         Task Publish() => e.Publish("11:13", token, "title", "body");
         if (revoke) await Assert.ThrowsAsync<AccessLostException>(Publish);
@@ -186,6 +190,32 @@ public sealed class EngineTests
         Assert.Equal(1, f.Pushes);
         Assert.Equal(revoke ? 0 : 1, f.Posts);
     }
+    [Fact]
+    public async Task EncodingConfirmationIsRequiredAndBoundToOnePreviewAndPreference()
+    {
+        var f = new Fake { Notices = [new("資料.sql", "Big5 → UTF-8")] };
+        await using var e = f.Create();
+        await e.Refresh();
+        const string key = "11:13";
+        Answer(e, key);
+        await Until(() => e.Jobs[key].Phase == Phase.Review);
+        await e.Diff(key, "test.cs");
+        var first = await e.Preview(key);
+        Assert.True(first.RequiresConfirmation);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Publish(key, first.Approval, "title", ""));
+        var second = await e.Preview(key);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Publish(key, first.Approval, "title", "", true));
+        e.Configure(f.Config with { Projects = [new(11, true, Big5First: true), new(12, true)] });
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Publish(key, second.Approval, "title", "", true));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Preview(key));
+        Assert.Equal(0, f.Pushes);
+        await e.Diff(key, "test.cs");
+        var third = await e.Preview(key);
+        await e.Publish(key, third.Approval, "title", "", true);
+        Assert.Equal(1, f.Pushes);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Publish(key, third.Approval, "title", "", true));
+    }
+
     [Fact]
     public async Task NetworkLossAfterPostRequiresReadOnlyReconciliation()
     {

@@ -26,8 +26,9 @@ public sealed partial class Engine
             var work = job.Work = await git.Prepare(job, ct);
             store.Save(job);
             var flow = loader.Load(work.Path, job, settings);
-            if (create) await loader.Hook("after_create", work, flow, ct);
-            await loader.Hook("before_run", work, flow, ct);
+            void Notice(string text) => Log(job, "status", text);
+            if (create) await loader.Hook("after_create", work, flow, ct, Notice);
+            await loader.Hook("before_run", work, flow, ct, Notice);
             try
             {
                 string continuation = job.Prompt;
@@ -49,7 +50,7 @@ public sealed partial class Engine
                             switch (e.Kind)
                             {
                                 case "thread": job.Thread = e.Text; store.Save(job); break;
-                                case "tokens": if (long.TryParse(e.Text, out var count)) job.Tokens = count; break;
+                                case "tokens": if (long.TryParse(e.Text, System.Globalization.CultureInfo.InvariantCulture, out var count)) job.Tokens = count; break;
                                 case "message": last = e.Text; Log(job, e.Kind, e.Text); break;
                                 default: Log(job, e.Kind, e.Text); break;
                             }
@@ -69,7 +70,7 @@ public sealed partial class Engine
             }
             finally
             {
-                try { await loader.Hook("after_run", work, flow, ct); }
+                try { await loader.Hook("after_run", work, flow, ct, Notice); }
                 catch (Exception e) { Log(job, "status", "after_run 未完成。" + e.Message); }
             }
             ct.ThrowIfCancellationRequested();
@@ -85,7 +86,7 @@ public sealed partial class Engine
                 var delay = TimeSpan.FromSeconds(job.Attempts * 30);
                 if (e is ServiceException { RetryAfter: { } retry } && retry > delay) delay = retry;
                 job.RetryAt = time.GetUtcNow() + delay;
-                Set(job, Phase.Retry, $"{e.Message} · {job.RetryAt.Value.ToLocalTime():T} 後重試");
+                Set(job, Phase.Retry, FormattableString.Invariant($"{e.Message} · {job.RetryAt.Value.ToLocalTime():HH:mm:ss} 後重試"));
             }
             else Set(job, Phase.Failed, e.Message);
         }

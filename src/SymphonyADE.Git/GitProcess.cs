@@ -5,8 +5,27 @@ namespace SymphonyADE;
 
 internal sealed class GitProcess(Settings settings, string token)
 {
-    public async Task<string> Run(string cwd, CancellationToken ct, string[] args, bool auth = false,
-        string? index = null, int[]? allow = null, string? input = null)
+    public Task<string> Run(string cwd, CancellationToken ct, string[] args, bool auth = false,
+        string? index = null, int[]? allow = null, string? input = null) =>
+        Execute(cwd, ct, args, async process =>
+        {
+            var output = process.StandardOutput.ReadToEndAsync();
+            if (input != null) await process.StandardInput.WriteAsync(input);
+            process.StandardInput.Close();
+            return await output;
+        }, auth, index, allow);
+
+    public Task<T> Blobs<T>(string repository, CancellationToken ct, Func<GitBlobs, Task<T>> read) =>
+        Execute(repository, ct, ["cat-file", "--batch-command"], async process =>
+        {
+            var blobs = new GitBlobs(process.StandardInput, process.StandardOutput.BaseStream, ct);
+            var result = await read(blobs);
+            process.StandardInput.Close();
+            return result;
+        });
+
+    async Task<T> Execute<T>(string cwd, CancellationToken ct, string[] args, Func<Process, Task<T>> exchange,
+        bool auth = false, string? index = null, int[]? allow = null)
     {
         ct.ThrowIfCancellationRequested();
         var start = new ProcessStartInfo("git.exe")
@@ -17,7 +36,7 @@ internal sealed class GitProcess(Settings settings, string token)
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             RedirectStandardInput = true,
-            StandardOutputEncoding = Encoding.UTF8,
+            StandardOutputEncoding = new UTF8Encoding(false, true),
             StandardErrorEncoding = Encoding.UTF8,
             StandardInputEncoding = new UTF8Encoding(false)
         };
@@ -46,13 +65,17 @@ internal sealed class GitProcess(Settings settings, string token)
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromMinutes(10));
         using var registration = timeout.Token.Register(() => { try { process.Kill(true); } catch { } });
-        var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
-        if (input != null) await process.StandardInput.WriteAsync(input);
-        process.StandardInput.Close();
+        T value;
+        try { value = await exchange(process); }
+        catch
+        {
+            if (!process.HasExited) try { process.Kill(true); } catch (InvalidOperationException) { }
+            timeout.Token.ThrowIfCancellationRequested();
+            throw;
+        }
         await process.WaitForExitAsync();
         var message = await error;
-        var value = await output;
         timeout.Token.ThrowIfCancellationRequested();
         if (process.ExitCode != 0 && !(allow?.Contains(process.ExitCode) ?? false))
             throw new IOException(auth ? $"Git {args[0]} 失敗，請檢查網址、憑證與讀寫權限。" :

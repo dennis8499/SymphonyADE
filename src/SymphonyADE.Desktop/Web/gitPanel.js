@@ -52,7 +52,8 @@ export function gitPanel({ $, rpc, btn, ico, escape }, active, updateDiff) {
     },
   )
   const working = poll(
-    (file) => rpc('workingDiff', { key: job.key, file: file.path }),
+    (file) => rpc('workingDiff', { key: job.key, file: file.path,
+      originalEncoding: file.originalEncoding, modifiedEncoding: file.modifiedEncoding }),
     (data, file) => updateDiff(file, data),
     (err, file) => updateDiff(file, null, err.message),
   )

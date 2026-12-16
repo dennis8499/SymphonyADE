@@ -68,6 +68,9 @@
   border: 1px solid var(--line);
   background: var(--panel);
 }
+#encodingReport {
+  margin-bottom: 14px;
+}
 .prefEntry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(240px, 30%, 410px);

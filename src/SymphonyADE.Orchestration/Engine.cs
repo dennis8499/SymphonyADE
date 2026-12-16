@@ -57,6 +57,9 @@ public sealed partial class Engine : IAsyncDisposable
     {
         next.Validate();
         if (next.Identity != Config.Identity || next.Root != Config.Root) throw new InvalidOperationException("請切換工作區。");
+        foreach (var job in Jobs.Values)
+            if (Config.Resolve(job.Project.Id).Big5First != next.Resolve(job.Project.Id).Big5First)
+                Invalidate(job.Key);
         Config = next;
         Poll.Configure(next.PollSeconds, next.Sync);
         foreach (var job in Jobs.Values.Where(j => j.Automatic && j.Phase is Phase.Queued or Phase.Retry))
@@ -167,6 +170,7 @@ public sealed partial class Engine : IAsyncDisposable
         if (note.Length > 0) Log(job, "status", note);
         Changed?.Invoke();
     }
+    public void RecordTerminalCompatibility(string key, string message) => Log(Jobs[key], "status", message);
     void Log(Job job, string kind, string text)
     {
         text = RunSettings.Redact(text);

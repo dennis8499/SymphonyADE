@@ -43,12 +43,27 @@ public sealed partial class Worktrees
         for (int i = 0; i < parts.Length; i += 2) files.Add(new(parts[i + 1], parts[i]));
         return new(sha, tree, w.Base, [.. files], message);
     }
-    public async Task<(string Before, string After)> Diff(Job job, string file, CancellationToken ct)
+    public Task<FileDiff> Diff(Job job, string file, CancellationToken ct, bool big5First = false,
+        string? originalEncoding = null, string? modifiedEncoding = null)
     {
         Review r = job.Review!;
         var item = r.Files.Single(x => x.Path == file);
-        Task<string> Content(string sha) => ReadBlob(job.Work!.Repository, sha + ":" + file, ct);
-        return (item.Type == "A" ? "" : await Content(r.Parent), item.Type == "D" ? "" : await Content(r.Sha));
+        return git.Blobs(job.Work!.Repository, ct, blobs =>
+            blobs.Diff(r, item, big5First, originalEncoding, modifiedEncoding));
+    }
+    public Task<EncodingNotice[]> CheckEncodings(Job job, bool big5First, CancellationToken ct)
+    {
+        var review = job.Review!;
+        return git.Blobs(job.Work!.Repository, ct, async blobs =>
+        {
+            List<EncodingNotice> notices = [];
+            foreach (var file in review.Files)
+            {
+                var diff = await blobs.Diff(review, file, big5First).ConfigureAwait(false);
+                if (TextFileCodec.Compare(file.Path, diff) is { } notice) notices.Add(notice);
+            }
+            return notices.ToArray();
+        });
     }
     public async Task Validate(Job job, CancellationToken ct)
     {

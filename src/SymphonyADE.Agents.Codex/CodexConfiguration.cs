@@ -23,7 +23,8 @@ public sealed partial class CodexSession
         RedirectStandardOutput = true,
         RedirectStandardError = true,
         StandardInputEncoding = new UTF8Encoding(false),
-        StandardOutputEncoding = Encoding.UTF8
+        StandardOutputEncoding = new UTF8Encoding(false, true),
+        StandardErrorEncoding = Encoding.UTF8
     };
 
     // No thread or turn is created when validating settings.

@@ -18,6 +18,11 @@ public class GitLabTests
             Func<Request, CancellationToken, Task<Answer>> ask, CancellationToken ct)
         {
             Assert.Contains("ready", prompt);
+            Assert.Contains("保留原編碼", prompt);
+            var readme = Path.Combine(cwd, "README.md");
+            var original = await File.ReadAllBytesAsync(readme, ct);
+            var text = TextFileCodec.Decode(original);
+            await File.WriteAllTextAsync(readme, text.Text + "\n測試編碼", new System.Text.UTF8Encoding(!text.Format.Bom), ct);
             await File.WriteAllTextAsync(Path.Combine(cwd, "fixture.txt"), "reviewed", ct);
             receive(new("message", "Tested locally"));
         }
@@ -77,19 +82,23 @@ public class GitLabTests
             await Assert.ThrowsAsync<InvalidOperationException>(() => engine.Preview(job.Key));
             var diff = await engine.Diff(job.Key, "fixture.txt");
             Assert.Equal("reviewed", diff.After);
-            string approval = await engine.Preview(job.Key);
+            var summary = await engine.Preview(job.Key);
+            Assert.True(summary.RequiresConfirmation);
+            Assert.Contains(summary.Notices, n => n.Path == "README.md" && n.Message.Contains("BOM"));
+            string approval = summary.Approval;
+            await Assert.ThrowsAsync<InvalidOperationException>(() => engine.Publish(job.Key, approval, "sample", "tested"));
             Assert.Null(await api.Head(project, job.Work.Branch, default));
             Assert.Empty(await api.Related(project, job.Work.Branch, job.Target, default));
             // A teammate updates the target while the human is reading the approval dialog.
             await Post($"projects/{project}/repository/files/teammate.txt",
                 new { branch = job.Target, content = "independent", commit_message = "Update the target" });
-            await Assert.ThrowsAsync<InvalidOperationException>(() => engine.Publish(job.Key, approval, "sample", "tested"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => engine.Publish(job.Key, approval, "sample", "tested", true));
             Assert.Null(await api.Head(project, job.Work.Branch, default));
             Assert.Equal(Phase.Review, job.Phase);
             await engine.Diff(job.Key, "fixture.txt");
-            approval = await engine.Preview(job.Key);
+            approval = (await engine.Preview(job.Key)).Approval;
             Assert.NotEqual(job.Work.Base, job.ReviewedTarget);
-            await engine.Publish(job.Key, approval, "sample", "tested");
+            await engine.Publish(job.Key, approval, "sample", "tested", true);
             Assert.Equal(Phase.Published, job.Phase);
             Assert.True(job.Mr!.Draft);
             Assert.True(job.Mr.Matches(job));
@@ -110,9 +119,19 @@ public class GitLabTests
                 if (retry >= 15) result.EnsureSuccessStatusCode();
                 await Task.Delay(1000);
             }
+            var checkedAt = DateTimeOffset.UtcNow;
             await engine.Refresh();
             Assert.True(job.Phase == Phase.Merged, job.Note + " " + engine.Notice);
-            Assert.False(Directory.Exists(job.Work.Path), job.Note);
+            // Docker's clock can be a few seconds ahead of the Windows test host.
+            // Zero retention still requires the local clock to reach merged_at.
+            Assert.NotNull(job.Mr.MergedAt);
+            if (job.CleanedAt == null && job.Mr.MergedAt.Value > checkedAt)
+            {
+                var delay = job.Mr.MergedAt.Value - DateTimeOffset.UtcNow;
+                if (delay > TimeSpan.Zero) await Task.Delay(delay + TimeSpan.FromMilliseconds(100), deadline.Token);
+                await engine.Refresh();
+            }
+            Assert.False(Directory.Exists(job.Work.Path), $"{job.Note} {job.CleanupWarning} merged_at={job.Mr.MergedAt:O}");
             await engine.Restore(job.Key);
             Assert.Equal("reviewed", await File.ReadAllTextAsync(Path.Combine(job.Work.Path, "fixture.txt")));
             await engine.Refresh();

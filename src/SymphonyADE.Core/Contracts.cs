@@ -25,7 +25,9 @@ public interface IWorkspaceManager
 public interface IReviewService
 {
     Task<Review?> Snapshot(Job job, CancellationToken ct);
-    Task<(string Before, string After)> Diff(Job job, string file, CancellationToken ct);
+    Task<FileDiff> Diff(Job job, string file, CancellationToken ct, bool big5First = false,
+        string? originalEncoding = null, string? modifiedEncoding = null);
+    Task<EncodingNotice[]> CheckEncodings(Job job, bool big5First, CancellationToken ct);
     Task Validate(Job job, CancellationToken ct);
     Task CheckTarget(Job job, string head, CancellationToken ct);
     Task Push(Job job, CancellationToken ct);
@@ -46,7 +48,7 @@ public interface IStateStore : IDisposable
 public interface IWorkflowLoader
 {
     Workflow Load(string path, Job job, RunSettings settings);
-    Task Hook(string name, Checkout work, Workflow flow, CancellationToken ct);
+    Task Hook(string name, Checkout work, Workflow flow, CancellationToken ct, Action<string>? notice = null);
 }
 public record Workflow(string Prompt, Dictionary<string, string> Hooks, int TimeoutMs = 60000, int Turns = 20, string? Executable = null);
 public record Question(string Id, string Text, string[] Options, string Type = "string", bool Required = true, bool Secret = false);

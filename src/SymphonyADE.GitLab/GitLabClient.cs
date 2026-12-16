@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net;
+using static System.FormattableString;
 using System.Net.Http.Json;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
@@ -81,11 +83,11 @@ public sealed class GitLabClient : IIssueTracker
         var prefix = path + (path.Contains('?') ? "&" : "?") + "per_page=100&page=";
         for (int page = 1; ; page++)
         {
-            var (body, next) = await Call(prefix + page, ct);
+            var (body, next) = await Call(prefix + page.ToString(CultureInfo.InvariantCulture), ct);
             var items = body.AsArray();
             foreach (var node in items) list.Add(node ?? throw new InvalidDataException("無效的 GitLab 清單。"));
             if (next == "" || next == null && items.Count < 100) break;
-            if (next != null && next != (page + 1).ToString()) throw new InvalidDataException("GitLab 分頁次序錯誤。");
+            if (next != null && next != (page + 1).ToString(CultureInfo.InvariantCulture)) throw new InvalidDataException("GitLab 分頁次序錯誤。");
         }
         return list;
     }
@@ -108,7 +110,7 @@ public sealed class GitLabClient : IIssueTracker
 
     async Task<List<Project>> Available(long? group, CancellationToken ct)
     {
-        string query = group == null ? "projects?" : $"groups/{group}/projects?with_shared=false&include_subgroups=false&";
+        string query = group == null ? "projects?" : Invariant($"groups/{group}/projects?with_shared=false&include_subgroups=false&");
         var rows = await Pages(query + "min_access_level=30&archived=false&order_by=id&sort=asc", ct);
         List<Project> result = [];
         foreach (var item in rows)
@@ -125,7 +127,7 @@ public sealed class GitLabClient : IIssueTracker
             if (!site.IsBaseOf(remote) || remote.Authority != site.Authority || remote.Scheme != site.Scheme) continue;
             result.Add(new(Id(item), Id(ns), path, Str(item, "default_branch"), remote.AbsoluteUri));
         }
-        return result.DistinctBy(p => p.Id).OrderBy(p => p.Path).ToList();
+        return result.DistinctBy(p => p.Id).OrderBy(p => p.Path, StringComparer.Ordinal).ToList();
     }
 
     public async Task<Group[]> Groups(CancellationToken ct) => (await Available(null, ct))
@@ -141,8 +143,7 @@ public sealed class GitLabClient : IIssueTracker
     }
     public async Task<Issue[]> Issues(Project project, long userId, CancellationToken ct)
     {
-        var rows = await Pages($"projects/{project.Id}/issues?state=opened&scope=all&assignee_id={userId}" +
-            $"&labels={Escape(Eligibility.Label)}&order_by=created_at&sort=asc", ct);
+        var rows = await Pages(Invariant($"projects/{project.Id}/issues?state=opened&scope=all&assignee_id={userId}&labels={Escape(Eligibility.Label)}&order_by=created_at&sort=asc"), ct);
         return rows.Select(i => ParseIssue(i, false)).Where(i => Eligibility.Accept(i, userId, project.Id))
             .DistinctBy(i => i.Iid).ToArray();
     }
@@ -151,18 +152,18 @@ public sealed class GitLabClient : IIssueTracker
         if ((await Authenticate(ct)).Id != settings.User.Id || !settings.Projects.Any(p => p.Id == project.Id) ||
             !(await Projects(settings.Group.Id, ct)).Contains(project))
             throw new AccessLostException("帳戶、群組、專案或預設分支已變更。");
-        var issue = ParseIssue(await Get($"projects/{project.Id}/issues/{iid}", ct), true);
+        var issue = ParseIssue(await Get(Invariant($"projects/{project.Id}/issues/{iid}"), ct), true);
         if (issue.Iid != iid || !Eligibility.Accept(issue, settings.User.Id, project.Id))
             throw new AccessLostException("Issue 已失去資格，請檢查指派、標籤及開啟狀態。");
         return issue;
     }
     public async Task<string[]> Branches(long projectId, CancellationToken ct) =>
-        (await Pages($"projects/{projectId}/repository/branches", ct)).Select(n => Str(n, "name")).ToArray();
+        (await Pages(Invariant($"projects/{projectId}/repository/branches"), ct)).Select(n => Str(n, "name")).ToArray();
     public async Task<string?> Head(long projectId, string branch, CancellationToken ct)
     {
         try
         {
-            var row = await Get($"projects/{projectId}/repository/branches/{Escape(branch)}", ct);
+            var row = await Get(Invariant($"projects/{projectId}/repository/branches/{Escape(branch)}"), ct);
             return row["commit"]?["id"]?.GetValue<string>() ?? throw new InvalidDataException("無法取得分支 SHA。");
         }
         catch (ServiceException ex) when (ex.Status == 404) { return null; }
@@ -175,18 +176,18 @@ public sealed class GitLabClient : IIssueTracker
     }
     public async Task<Merge[]> Related(long projectId, string source, string target, CancellationToken ct)
     {
-        var rows = await Pages($"projects/{projectId}/merge_requests?scope=all&state=all&source_branch={Escape(source)}", ct);
+        var rows = await Pages(Invariant($"projects/{projectId}/merge_requests?scope=all&state=all&source_branch={Escape(source)}"), ct);
         return rows.Where(n => Id(n, "source_project_id") == projectId && Str(n, "source_branch") == source &&
             (Str(n, "state") == "opened" || Str(n, "target_branch") == target)).Select(ParseMr).ToArray();
     }
     public async Task<Merge> ReadMr(long projectId, long iid, CancellationToken ct) =>
-        ParseMr(await Get($"projects/{projectId}/merge_requests/{iid}", ct));
+        ParseMr(await Get(Invariant($"projects/{projectId}/merge_requests/{iid}"), ct));
     public async Task<Merge> Draft(Job job, string title, string description, CancellationToken ct) =>
-        ParseMr((await Call($"projects/{job.Project.Id}/merge_requests", ct, new
+        ParseMr((await Call(Invariant($"projects/{job.Project.Id}/merge_requests"), ct, new
         {
             source_branch = job.Work!.Branch,
             target_branch = job.Target,
             title = "Draft: " + title.Trim(),
-            description = description.Trim() + $"\n\nRelated issue #{job.Issue.Iid}"
+            description = description.Trim() + Invariant($"\n\nRelated issue #{job.Issue.Iid}")
         })).Body);
 }

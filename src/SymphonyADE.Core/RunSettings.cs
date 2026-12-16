@@ -11,7 +11,7 @@ namespace SymphonyADE;
 
 // Only local overrides are persisted. The CLI reads its own user and trusted project
 // layers on each launch. These defaults intentionally match the original launcher.
-public sealed record RunSettings(string Executable, Overrides? Workspace = null, Overrides? Project = null)
+public sealed record RunSettings(string Executable, Overrides? Workspace = null, Overrides? Project = null, bool Big5First = false)
 {
     public const string Restricted = """
         sandbox_mode = "workspace-write"
