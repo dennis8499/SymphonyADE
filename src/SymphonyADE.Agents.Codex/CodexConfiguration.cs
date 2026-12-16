@@ -4,6 +4,9 @@ using System.Text.Json.Nodes;
 
 namespace SymphonyADE;
 
+public sealed record CodexModel(string Model, string DisplayName, string[] Efforts, string? DefaultEffort, bool IsDefault);
+public sealed record CodexModelCatalog(CodexModel[] Models, string? LocalModel, string? LocalEffort);
+
 public sealed partial class CodexSession
 {
     JsonObject policy = null!;
@@ -90,6 +93,42 @@ public sealed partial class CodexSession
         return Text(init, "userAgent").Split(' ')[0];
     }
 
+    public async Task<CodexModelCatalog> ListModels(string cwd, CancellationToken ct)
+    {
+        // Read the CLI's own values for inheritance, without applying the draft or starting a thread.
+        await Connect(cwd, ct, inspect: true);
+        var config = (await Call("config/read", new { cwd, includeLayers = false }, ct))["config"];
+        var provider = settings.Effective()["model_provider"]?.GetValue<string>();
+        var models = await Models(provider, ct);
+        return new(models, config?["model"]?.GetValue<string>(), config?["model_reasoning_effort"]?.GetValue<string>());
+    }
+
+    Task<CodexModel[]> Models(string? modelProvider, CancellationToken ct) =>
+        ReadModels(cursor => Call("model/list", new { cursor, modelProvider, includeHidden = false }, ct));
+
+    internal static async Task<CodexModel[]> ReadModels(Func<string?, Task<JsonNode>> readPage)
+    {
+        var models = new List<CodexModel>();
+        var seen = new HashSet<string>();
+        var cursors = new HashSet<string>();
+        string? cursor = null;
+        do
+        {
+            var page = await readPage(cursor);
+            foreach (var item in page["data"]?.AsArray().OfType<JsonObject>() ?? [])
+            {
+                string model = Text(item, "model");
+                if (item["hidden"]?.GetValue<bool>() == true || string.IsNullOrWhiteSpace(model) || !seen.Add(model)) continue;
+                var efforts = item["supportedReasoningEfforts"]?.AsArray().OfType<JsonObject>()
+                    .Select(e => Text(e, "reasoningEffort")).Where(e => !string.IsNullOrWhiteSpace(e)).Distinct().ToArray() ?? [];
+                models.Add(new(model, Text(item, "displayName"), efforts, item["defaultReasoningEffort"]?.GetValue<string>(),
+                    item["isDefault"]?.GetValue<bool>() == true));
+            }
+            cursor = page["nextCursor"]?.GetValue<string>();
+        } while (!string.IsNullOrEmpty(cursor) && cursors.Add(cursor));
+        return models.ToArray();
+    }
+
     public async Task<object> Inspect(string cwd, CancellationToken ct)
     {
         string version = await Connect(cwd, ct, true);
@@ -107,7 +146,13 @@ public sealed partial class CodexSession
         var skills = (await List("skills/list", dirs)).SelectMany(d => d!["skills"]!.AsArray());
         var hooks = (await List("hooks/list", dirs)).SelectMany(d => d!["hooks"]!.AsArray());
         var plugins = (await List("plugin/installed", dirs, "marketplaces")).SelectMany(m => m!["plugins"]!.AsArray());
-        var models = await List("model/list", new { });
+        CodexModel[] models;
+        try { models = await Models(null, ct); }
+        catch (Exception e) when (e is InvalidOperationException or TimeoutException)
+        {
+            warnings.Add("model/list 無法取得");
+            models = [];
+        }
         var apps = await List("app/installed", new { forceRefresh = false }, "apps");
         var names = new[] { "model", "model_reasoning_effort", "approval_policy", "approvals_reviewer", "web_search", "sandbox_mode" };
         var local = new JsonObject();
@@ -128,7 +173,7 @@ public sealed partial class CodexSession
             layers = read["layers"]?.AsArray().Select(l => new { type = Text(l?["name"], "type"), active = l?["disabledReason"] == null }),
             requirements = new { sandbox = req?["allowedSandboxModes"], search = req?["allowedWebSearchModes"], approval = req?["allowedApprovalPolicies"] },
             mcp = cfg["mcp_servers"]?.AsObject().Where(p => p.Value?["enabled"]?.GetValue<bool>() != false).Select(p => p.Key).ToArray() ?? [],
-            models = models.Select(m => Text(m, "model")),
+            models = models.Select(m => m.Model),
             skills = skills.Where(s => s?["enabled"]?.GetValue<bool>() == true).Select(s => Text(s, "name")),
             plugins = plugins.Where(p => p?["enabled"]?.GetValue<bool>() == true).Select(p => Text(p, "id")),
             hooks = hooks.Select(h => Text(h, "eventName") + " · " + Text(h, "trustStatus"))

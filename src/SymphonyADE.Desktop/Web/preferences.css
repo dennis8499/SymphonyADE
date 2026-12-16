@@ -88,6 +88,12 @@
 .prefEntry .row {
   gap: 6px;
 }
+.prefEntry .row button {
+  flex: none;
+}
+#customModel {
+  margin-top: 6px;
+}
 .prefEntry .origin {
   margin-left: 6px;
   font-size: 11px;

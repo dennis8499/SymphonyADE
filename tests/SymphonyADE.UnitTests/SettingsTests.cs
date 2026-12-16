@@ -10,6 +10,37 @@ public class SettingsTests
         new(13, "team"), [new(8), new(9, true)]);
 
     [Fact]
+    public async Task ModelListFollowsCursorsAndPreservesVisibleModelIdsAndEfforts()
+    {
+        var cursors = new List<string?>();
+        var models = await CodexSession.ReadModels(cursor =>
+        {
+            cursors.Add(cursor);
+            return Task.FromResult(JsonNode.Parse(cursor switch
+            {
+                null => """
+                    {"data":[
+                      {"model":"hidden","hidden":true},
+                      {"id":"catalog-entry","model":"one","displayName":"Model One","isDefault":true,
+                       "supportedReasoningEfforts":[{"reasoningEffort":"low"},{"reasoningEffort":"high"},{"reasoningEffort":"low"}],
+                       "defaultReasoningEffort":"high"}
+                    ],"nextCursor":"page2"}
+                    """,
+                "page2" => """{"data":[{"model":"one"},{"model":" "},{"model":"two"}],"nextCursor":null}""",
+                _ => throw new InvalidOperationException()
+            })!);
+        });
+        Assert.Equal([null, "page2"], cursors);
+        Assert.Equal(["one", "two"], models.Select(m => m.Model));
+        Assert.Equal("Model One", models[0].DisplayName);
+        Assert.True(models[0].IsDefault);
+        Assert.Equal(["low", "high"], models[0].Efforts);
+        Assert.Equal("high", models[0].DefaultEffort);
+        Assert.Empty(models[1].Efforts);
+        Assert.Null(models[1].DefaultEffort);
+    }
+
+    [Fact]
     public void LegacyProfilesDefaultToRestrictedAndEncryptedOverridesRoundTrip()
     {
         var old = JsonSerializer.Serialize(Legacy, new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });

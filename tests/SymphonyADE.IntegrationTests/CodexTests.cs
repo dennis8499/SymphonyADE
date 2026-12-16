@@ -14,6 +14,22 @@ public sealed class LocalCodexAttribute : FactAttribute
 public class CodexTests
 {
     [LocalCodex]
+    public async Task InstalledCliListsModelsWithoutApplyingDraftOverrides()
+    {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(35));
+        await using var session = new CodexSession(new RunSettings("", new("model='ade-draft-only'")));
+        var catalog = await session.ListModels(Path.GetTempPath(), limit.Token);
+        Assert.NotEqual("ade-draft-only", catalog.LocalModel);
+        Assert.NotEmpty(catalog.Models);
+        Assert.Distinct(catalog.Models.Select(m => m.Model));
+        Assert.All(catalog.Models, m =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(m.Model));
+            if (m.Efforts.Length > 0 && m.DefaultEffort != null) Assert.Contains(m.DefaultEffort, m.Efforts);
+        });
+    }
+
+    [LocalCodex]
     public async Task InstalledCliValidatesBothPresetsAndRejectsUnknownOptions()
     {
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));

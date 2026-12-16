@@ -9,14 +9,10 @@ const tabs = [
   ['diagnosis', '環境檢查', 'Activity'],
 ]
 const names = { restricted: '受限', development: '完整開發', custom: '自訂' }
+const fallbackEfforts = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra']
 const runtime = [
-  ['model', '模型', '留空時沿用 Codex 的模型設定。'],
-  [
-    'model_reasoning_effort',
-    '推理強度',
-    '可用強度取決於模型。',
-    ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
-  ],
+  ['model', '模型', '<span id="modelHint" role="status"></span>'],
+  ['model_reasoning_effort', '推理強度', '<span id="effortHint" role="status"></span>'],
   [
     'sandbox_mode',
     '沙箱模式',
@@ -72,6 +68,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     page = 'general',
     data,
     inspector,
+    catalog,
     busy = false,
     dirty = false,
     generalDirty = false,
@@ -108,8 +105,86 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   async function load(extra = {}) {
     const draft = await request('configurationDraft', extra)
     if (!draft) throw new Error('無法讀取設定。')
+    if (data?.effective.model_provider !== draft.effective.model_provider) catalog = null
     data = draft
     mark(JSON.stringify(draft.draft) !== JSON.stringify(draft.original))
+  }
+  function inherited(key, fromCli, fallback) {
+    const parent = data.workspace?.[key]
+    const value = parent ?? (fromCli === undefined ? inspector?.local?.[key] : fromCli) ?? fallback
+    const source = parent == null ? '跟隨本機' : '繼承工作區'
+    return { value, label: value ? source + ' · ' + value : source }
+  }
+  function inheritedModel() {
+    return inherited('model', catalog.localModel, catalog.models.find((m) => m.isDefault)?.model)
+  }
+  function updateEfforts() {
+    const custom = $('customModel')
+    const active = (custom.hidden ? data.local.model : custom.value.trim()) || inheritedModel().value
+    const model = catalog.models.find((m) => m.model === active)
+    const known = model?.efforts?.length > 0
+    const choices = known ? model.efforts : fallbackEfforts
+    const key = 'model_reasoning_effort'
+    const local = data.local[key]
+    const parent = inherited(key, catalog.localEffort, model?.defaultEffort)
+    const value = local ?? parent.value
+    const select = panel.querySelector('[data-option=model_reasoning_effort]')
+    select.innerHTML = option('', parent.label, local ?? '') + choices.map((v) => option(v, v, local)).join('')
+    if (local != null && !choices.includes(local)) {
+      const retained = new Option(local + (known ? '（不支援）' : '（目前值）'), local, true, true)
+      retained.disabled = true
+      select.add(retained)
+    }
+    const unsupported = known && value && !choices.includes(value)
+    const hint = $('effortHint')
+    hint.classList.toggle('warn', Boolean(unsupported))
+    hint.textContent = unsupported
+      ? `此模型不支援目前的「${value}」，請另選推理強度。`
+      : known && model.defaultEffort
+        ? '模型預設 · ' + model.defaultEffort
+        : '可用強度取決於模型。'
+  }
+  function updateModels() {
+    const { models, loading, error } = catalog
+    const local = data.local.model
+    const select = panel.querySelector('[data-option=model]')
+    const custom = $('customModel')
+    const parent = inheritedModel()
+    const unlisted = local != null && !models.some((m) => m.model === local)
+    select.innerHTML =
+      option('', parent.label, local ?? '') +
+      models.map((m) => option(m.model, m.displayName || m.model, local)).join('') +
+      (loading && unlisted ? option(local, local, local) : '') +
+      '<option value="__custom__" data-custom>自訂模型…</option>'
+    // A background response must not close the input or replace text being typed.
+    const editing = changed || custom.dataset.editing || custom === document.activeElement
+    if (!editing && !loading) custom.hidden = !unlisted
+    if (!custom.hidden) select.selectedIndex = select.options.length - 1
+    select.title = custom.hidden ? local ?? parent.label : '自訂模型 ID'
+    panel.querySelector('[data-pref=refreshModels]').disabled = Boolean(loading)
+    const hint = $('modelHint')
+    hint.classList.toggle('warn', !loading && !models.length)
+    hint.title = error || ''
+    hint.textContent = loading
+      ? '正在讀取本機模型…'
+      : !models.length
+        ? (error ? '無法讀取模型清單' : '找不到可用模型') + '，請重新整理或自訂模型 ID。'
+        : '從本機 Codex 清單選取，或自訂模型 ID。'
+    updateEfforts()
+  }
+  async function refreshModels() {
+    const pending = { models: [], ...catalog, loading: true }
+    catalog = pending
+    updateModels()
+    let result
+    try {
+      result = await request('configurationModels')
+    } catch (err) {
+      result = { models: [], error: err.message }
+    }
+    if (catalog !== pending) return
+    catalog = result ?? { models: [] }
+    if (panel.isConnected && page === 'runtime' && data) updateModels()
   }
   function toolbar() {
     return `<div class="prefBar">
@@ -134,13 +209,8 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
             ? '受限預設'
             : '本機'
     const value = effective ?? get(inspector?.local, key)
-    const attrs = `data-option="${key}" aria-label="${title}"`
-    const values =
-      choices === true
-        ? { true: '開啟', false: '關閉' }
-        : Array.isArray(choices)
-          ? Object.fromEntries(choices.map((c) => [c, c]))
-          : choices
+    const model = key === 'model'
+    const values = choices === true ? { true: '開啟', false: '關閉' } : choices
     const label = values?.[value] ?? present(value)
     const network =
       key === 'sandbox_workspace_write.network_access' && data.effective.sandbox_mode !== 'workspace-write'
@@ -149,19 +219,22 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
         data.effective.sandbox_mode === 'danger-full-access'
           ? '完整存取時直接連網，此設定只適用工作目錄寫入模式。'
           : '這個開關只適用工作目錄寫入模式。'
+    const first =
+      local === undefined
+        ? value === undefined ? '跟隨本機' : '繼承 · ' + label
+        : typeof local === 'object' ? label : '恢復繼承'
     const options = values
-      ? Object.entries(values)
-          .map(([v, l]) => option(v, l, String(local)))
-          .join('')
+      ? option('', first, local === undefined || typeof local === 'object' ? '' : local) +
+        Object.entries(values).map(([v, l]) => option(v, l, String(local))).join('')
       : ''
     return `<div class="prefEntry">
      <div><b>${title}</b> <small class="origin">${origin}</small><small>${hint}</small></div>
-     <div class="row">${
-       values
-         ? `<select ${attrs} ${network ? 'disabled' : ''} data-bool="${choices === true}"><option value="" ${local === undefined || typeof local === 'object' ? 'selected' : ''}>${local === undefined ? (value === undefined ? '跟隨本機' : '繼承 · ' + esc(label)) : typeof local === 'object' ? esc(label) : '恢復繼承'}</option>${options}</select>`
-         : `<input ${attrs} list="modelHints" placeholder="${esc(label)}" value="${esc(local ?? '')}"><datalist id="modelHints">${(inspector?.models || []).map((m) => option(m, m)).join('')}</datalist>`
-     }
+     <div><div class="row">
+       <select data-option="${key}" aria-label="${title}" ${network ? 'disabled' : ''} data-bool="${choices === true}">${options}</select>
+       ${model ? `<button type="button" class="plain small" data-pref="refreshModels" title="重新整理模型清單" aria-label="重新整理模型清單">${ico('RefreshCw', 15)}</button>` : ''}
        <button type="button" class="plain small" data-reset="${key}" title="恢復繼承" aria-label="重設${title}" ${local === undefined ? 'disabled' : ''}>${ico('RotateCcw', 15)}</button>
+     </div>
+     ${model ? `<input id="customModel" aria-label="自訂模型 ID" placeholder="輸入模型 ID，留空恢復繼承" value="${esc(local ?? '')}" hidden>` : ''}
      </div></div>`
   }
   function execution() {
@@ -295,6 +368,10 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       content +
       `<div class="between prefFoot"><small>儲存在本機，下次執行套用。原始設定檔保持不變。</small>
       ${action('reset', scope ? '清除此專案覆寫' : '還原工作區預設', 'RotateCcw', 'plain small')}</div>`
+    if (page === 'runtime') {
+      if (catalog) updateModels()
+      else refreshModels()
+    }
     if ($('prefEditor')) {
       const { settingsEditor } = await import('./editor.js')
       if (!panel.isConnected) return
@@ -313,8 +390,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   }
   async function flush() {
     if (!changed) return
-    if (page === 'runtime')
-      await load({ edit: { name: 'model', value: panel.querySelector('[data-option=model]').value.trim() || null } })
+    if (page === 'runtime') await load({ edit: { name: 'model', value: $('customModel').value.trim() || null } })
     if (page === 'advanced') await load({ draft: { ...data.draft, [section]: buffer.value() } })
     if (page === 'workflow') await load({ form: workflowInput() })
     changed = false
@@ -350,6 +426,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       if (!data) await load()
       else await flush()
     }
+    if (next !== 'runtime') catalog = null
     page = next
     await render()
     $('view').scrollTop = 0
@@ -359,9 +436,11 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     if (next) perform(() => open(next))
   }
   panel.oninput = (e) => {
-    if (e.target.dataset.option === 'model' && !changed) {
+    if (e.target.id === 'customModel') {
+      panel.querySelector('[data-reset=model]').disabled = false
+      updateEfforts()
+      if (!changed) mark(true)
       changed = true
-      mark(true)
     }
     if (page === 'workflow' && e.target.id !== 'cfgScope') {
       changed = true
@@ -390,11 +469,20 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
         const response = await rpc('configurationDraft', { project: next })
         scope = next
         inspector = null
+        catalog = null
         data = response
         mark(false)
         await render()
       })
-    } else if (input.dataset.option && input.dataset.option !== 'model')
+    } else if (input.dataset.option === 'model' && input.selectedOptions[0]?.hasAttribute('data-custom')) {
+      const custom = $('customModel')
+      input.title = '自訂模型 ID'
+      custom.dataset.editing = 'true'
+      custom.hidden = false
+      custom.focus()
+      custom.select()
+      updateEfforts()
+    } else if (input.dataset.option)
       perform(() =>
         edit(
           input.dataset.option,
@@ -405,6 +493,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   panel.onclick = (e) => {
     const b = e.target.closest('button[data-pref],button[data-reset]')
     if (!b) return
+    if (b.dataset.pref === 'refreshModels') return refreshModels()
     perform(async () => {
       if (b.dataset.reset) return edit(b.dataset.reset, null)
       const op = b.dataset.pref

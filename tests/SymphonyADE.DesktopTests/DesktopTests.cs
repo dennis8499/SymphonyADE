@@ -160,6 +160,12 @@ public sealed class DesktopTests
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         var testConfig = new Settings(@"D:\Workspace", new("https://gitlab.example.com"), new(1, "dev", "Demo", ""),
             new(1, "Engineering"), [new(3)]);
+        var general = new CodexModel("general", "General Model", ["low", "high"], "low", true);
+        var quick = new CodexModel("quick", "Quick Model", ["medium"], "medium", false);
+        var workspaceModels = new CodexModelCatalog([general, quick], "quick", null);
+        var projectModels = new CodexModelCatalog([general, quick, new("project-model", "Project", [], null, false)], null, null);
+        bool delayModels = false;
+        int? deferredModelRequest = null;
         var sample = new Job(new(3, 42, item.title, "範例", "opened", [1], [], "", DateTimeOffset.UtcNow),
             new(3, 1, "Engineering/Backend", "main", ""), "main");
         web.WebMessageReceived += (_, e) =>
@@ -168,6 +174,12 @@ public sealed class DesktopTests
             if (message["error"] != null) { errors.Add(message["error"]!.ToString()); return; }
             var op = message["action"]!.ToString();
             var parameters = message["args"]!;
+            if (op == "configurationModels" && delayModels)
+            {
+                delayModels = false;
+                deferredModelRequest = message["id"]!.GetValue<int>();
+                return;
+            }
             if (op == "workingDiff") workingReads++;
             if (op == "gitStatus") statusReads++;
             if (op == "diff") { reviewReads++; reviewedSha = parameters["sha"]?.GetValue<string>(); }
@@ -209,6 +221,7 @@ public sealed class DesktopTests
                 "state" or "open" or "filter" => reviewing ? reviewState : workspaceState,
                 "detectCodex" => detectedPath,
                 "configurationDraft" => DesktopModel.Draft(testConfig, parameters, sample),
+                "configurationModels" => parameters["project"]!.GetValue<long>() == 0 ? workspaceModels : projectModels,
                 "configurationInspect" => new
                 {
                     version = "symphonyade/0.177.4",
@@ -263,6 +276,37 @@ public sealed class DesktopTests
             await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, file);
         }
         Task<string> Click(string query) => web.ExecuteScriptAsync($"document.querySelector({JsonSerializer.Serialize(query)}).click()");
+        async Task SelectOption(string key, string value)
+        {
+            var selection = await web.ExecuteScriptAsync($$"""
+                (() => {
+                    const select = document.querySelector('[data-option="{{key}}"]')
+                    select.value = {{JsonSerializer.Serialize(value)}}
+                    select.dispatchEvent(new Event('input', {bubbles:true}))
+                    select.dispatchEvent(new Event('change', {bubbles:true}))
+                    return select.value
+                })()
+                """);
+            Assert.Equal(JsonSerializer.Serialize(value), selection);
+            await Wait("!document.getElementById('preferences').inert");
+        }
+        async Task DelayRefresh()
+        {
+            delayModels = true;
+            await Click("[data-pref=refreshModels]");
+            await Wait("document.querySelector('[data-pref=refreshModels]').disabled && !document.getElementById('preferences').inert");
+            Assert.NotNull(deferredModelRequest);
+        }
+        void ReplyToRefresh(CodexModelCatalog? result, string? error = null)
+        {
+            web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = deferredModelRequest, result, error }, options));
+            deferredModelRequest = null;
+        }
+        const string model = "document.querySelector('select[data-option=model]')";
+        const string effort = "document.querySelector('select[data-option=model_reasoning_effort]')";
+        const string custom = "document.getElementById('customModel')";
+        const string modelHint = "document.getElementById('modelHint')";
+        const string effortHint = "document.getElementById('effortHint')";
         Task CheckCodex(string path, string status) => Wait(
             $"document.getElementById('codexPath')?.value === {JsonSerializer.Serialize(path)} && " +
             $"document.getElementById('codexStatus').textContent === {JsonSerializer.Serialize(status)}");
@@ -325,6 +369,8 @@ public sealed class DesktopTests
         await web.ExecuteScriptAsync("document.getElementById('toast').hidden=true");
         await Click("[data-tab=runtime]");
         await Wait("document.querySelector('#cfgScope') && document.querySelector('#preferences').innerText.includes('受限模式')");
+        await Wait($"{model}?.selectedOptions[0].textContent.includes('quick') && {model}.options[1].textContent === 'General Model'");
+        await Wait($"{effort}.length === 2 && {effort}.options[1].value === 'medium' && document.getElementById('applyPrefs').disabled");
         await Shot("runtime");
         await Click("[data-pref=development]");
         await Wait("document.querySelector('[data-option=web_search]')?.value==='live'");
@@ -358,13 +404,53 @@ public sealed class DesktopTests
         Assert.Equal(RunSettings.Development, testConfig.Custom!.Toml);
         Assert.Equal(8, WorkflowSettings.Parse(testConfig.Custom.Workflow).Turns);
         await Click("[data-tab=runtime]");
-        await Wait("document.querySelector('[data-option=web_search]')");
+        await Wait($"{model}?.querySelector('option[value=general]')");
+        await SelectOption("model", "general");
+        await Wait($"{effort}.length === 3 && {effort}.options[1].value === 'low' && {effort}.options[2].value === 'high'");
+        await SelectOption("model_reasoning_effort", "high");
+        await Click("#applyPrefs");
+        await Wait($"document.getElementById('applyPrefs').disabled && {model}.value === 'general' && {effort}.value === 'high'");
+        Assert.Equal("general", testConfig.Resolve(0).Effective()["model"]!.ToString());
+        Assert.Equal("high", testConfig.Resolve(0).Effective()["model_reasoning_effort"]!.ToString());
+        await DelayRefresh();
+        ReplyToRefresh(null, "找不到 Codex CLI");
+        await Wait($"!{custom}.hidden && {custom}.value === 'general' && {modelHint}.classList.contains('warn')");
+        await Click("[data-pref=refreshModels]");
+        await Wait($"{custom}.hidden && {model}.value === 'general' && document.getElementById('applyPrefs').disabled");
+        await DelayRefresh();
         await web.ExecuteScriptAsync("""
             const scope=document.getElementById('cfgScope')
             scope.value='3'
             scope.dispatchEvent(new Event('change',{bubbles:true}))
             """);
         await Wait("document.getElementById('cfgScope').value==='3' && document.querySelector('[data-option=web_search]').value===''");
+        await Wait($"{model}.querySelector('option[value=project-model]') && {model}.selectedOptions[0].textContent.includes('繼承工作區 · general')");
+        ReplyToRefresh(workspaceModels);
+        await SelectOption("model", "quick");
+        await Wait($"{model}.querySelector('option[value=project-model]') && {effort}.length === 2 && {effortHint}.textContent.includes('high')");
+        await SelectOption("model_reasoning_effort", "medium");
+        await SelectOption("model", "general");
+        await Wait($"{effort}.value === 'medium' && {effort}.selectedOptions[0].disabled && {effortHint}.textContent.includes('不支援')");
+        await Shot("model-warning");
+        await Click("[data-reset=model_reasoning_effort]");
+        await Wait($"{effort}.value === '' && {effort}.selectedOptions[0].textContent.includes('high') && !{effortHint}.classList.contains('warn')");
+        await SelectOption("model", "project-model");
+        await Wait($"{effort}.querySelector('option[value=xhigh]') && !{effortHint}.classList.contains('warn')");
+        await DelayRefresh();
+        await SelectOption("model", "__custom__");
+        await web.ExecuteScriptAsync("""
+            const customInput = document.getElementById('customModel')
+            customInput.value = '  vendor/custom  '
+            customInput.dispatchEvent(new Event('input', {bubbles:true}))
+            """);
+        ReplyToRefresh(null, "讀取模型清單逾時");
+        await Wait($"{modelHint}.textContent.includes('無法讀取') && !{custom}.hidden && {custom}.value === '  vendor/custom  '");
+        await DelayRefresh();
+        ReplyToRefresh(new([], null, null));
+        await Wait($"{modelHint}.textContent.includes('找不到') && {effort}.querySelector('option[value=xhigh]')");
+        await Click("[data-pref=refreshModels]");
+        await Wait($"{model}.querySelector('option[value=project-model]') && !{custom}.hidden && {custom}.value === '  vendor/custom  '");
+        await Shot("model-custom");
         await web.ExecuteScriptAsync("""
             const searchMode=document.querySelector('[data-option=web_search]')
             searchMode.value='disabled'
@@ -375,6 +461,18 @@ public sealed class DesktopTests
         await Wait("document.getElementById('applyPrefs').disabled");
         Assert.Equal("disabled", testConfig.Resolve(3).Effective()["web_search"]!.ToString());
         Assert.Equal("live", testConfig.Resolve(0).Effective()["web_search"]!.ToString());
+        Assert.Equal("vendor/custom", testConfig.Resolve(3).Effective()["model"]!.ToString());
+        Assert.Equal("general", testConfig.Resolve(0).Effective()["model"]!.ToString());
+        await Click("[data-tab=tools]");
+        await Wait("document.querySelector('[data-option=\"symphony.mcp\"]')");
+        await Click("[data-tab=runtime]");
+        await Wait($"{custom} && !{custom}.hidden && {custom}.value === 'vendor/custom'");
+        await Click("[data-reset=model]");
+        await Wait($"{model}.value === '' && {custom}.hidden && {model}.selectedOptions[0].textContent.includes('general')");
+        await Click("#applyPrefs");
+        await Wait("document.getElementById('applyPrefs').disabled");
+        Assert.Null(RunSettings.Parse(testConfig.Projects.Single().Custom!.Toml)["model"]);
+        Assert.Equal("general", testConfig.Resolve(3).Effective()["model"]!.ToString());
         await Click("[data-val=dashboard]");
         await Wait("document.querySelector('.item[data-act=task]')");
         await Click(".item[data-act=task]");

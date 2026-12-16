@@ -54,17 +54,18 @@ internal sealed partial class DesktopModel
         var layer = args["draft"]?.Deserialize<Overrides>(Json) ?? original;
         var next = Update(cfg, id, layer == new Overrides() ? null : layer);
         var run = next.Resolve(id);
-        var form = WorkflowSettings.Parse(layer.Workflow);
-
-        if (action == "configurationInspect")
+        if (action is "configurationModels" or "configurationInspect")
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(35));
             await using var session = new CodexSession(run);
+            if (action == "configurationModels")
+                return await session.ListModels(dir ?? cfg.Root, timeout.Token);
             return await session.Inspect(dir ?? cfg.Root, timeout.Token);
         }
 
         if (action is "configurationCheck" or "configurationSave")
         {
+            var form = WorkflowSettings.Parse(layer.Workflow);
             if (savingConfiguration) throw new InvalidOperationException("正在檢查其他設定。");
             savingConfiguration = true;
             try

@@ -236,7 +236,8 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
         switch (action)
         {
             case "init": return Profiles();
-            case "configurationDraft" or "configurationCheck" or "configurationSave" or "configurationInspect" or "configurationDirty":
+            case "configurationDraft" or "configurationCheck" or "configurationSave" or "configurationInspect" or
+                "configurationModels" or "configurationDirty":
                 return await Configuration(action, a);
             case "approvalLink": OpenApprovalLink(key, S(a, "request")); return null;
             case "login": return await Login(a);
