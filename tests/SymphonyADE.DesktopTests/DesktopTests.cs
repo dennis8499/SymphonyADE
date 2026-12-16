@@ -1,8 +1,10 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
@@ -11,6 +13,10 @@ namespace SymphonyADE.Tests;
 
 public sealed class DesktopTests
 {
+    const uint WmGetIcon = 0x007F;
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    static extern nint SendMessage(nint window, uint message, nint wParam, nint lParam);
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -74,17 +80,19 @@ public sealed class DesktopTests
     static async Task NativeShell()
     {
         using var clock = new ClockService();
-        var shell = new MainWindow(clock)
-        {
-            Left = -5000,
-            Top = 0,
-            ShowActivated = false,
-            ShowInTaskbar = false,
-            WindowStartupLocation = WindowStartupLocation.Manual
-        };
+        var shell = new MainWindow(clock);
+        Assert.NotNull(shell.Icon);
+        Assert.True(shell.ShowInTaskbar);
+        shell.Left = -5000;
+        shell.Top = 0;
+        shell.ShowActivated = false;
+        shell.WindowStartupLocation = WindowStartupLocation.Manual;
         try
         {
             shell.Show();
+            var taskbarIcon = SendMessage(new WindowInteropHelper(shell).Handle, WmGetIcon, (nint)2, nint.Zero);
+            Assert.NotEqual(nint.Zero, taskbarIcon);
+            shell.ShowInTaskbar = false;
             for (int n = 0; n < 80; n++)
             {
                 await Task.Delay(100);
