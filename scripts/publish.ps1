@@ -12,6 +12,10 @@ if ((Test-Path -LiteralPath $package) -or (Test-Path -LiteralPath $zip)) {
 $project = Join-Path $root 'src/SymphonyADE.Desktop/SymphonyADE.Desktop.csproj'
 dotnet publish $project -c Release -r win-x64 --self-contained true -o $package -v:minimal
 if ($LASTEXITCODE) { throw 'Publish failed.' }
+Get-ChildItem -LiteralPath $package -Filter '*.pdb' -Recurse -File | Remove-Item -Force
+if (Get-ChildItem -LiteralPath $package -Filter '*.pdb' -Recurse -File) {
+    throw 'PDB files must not be included in a release package.'
+}
 Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $package
 Copy-Item -LiteralPath (Join-Path $root 'docs') -Destination $package -Recurse
 $required = @('SymphonyADE.exe', 'SymphonyADE.dll', 'WebView2Loader.dll', 'coreclr.dll',
@@ -33,6 +37,9 @@ $archive = [IO.Compression.ZipFile]::OpenRead($zip)
 try {
     foreach ($asset in $required) {
         if ($null -eq $archive.GetEntry("SymphonyADE-win-x64/$asset")) { throw "Archive missing $asset" }
+    }
+    if ($archive.Entries | Where-Object { $_.FullName.EndsWith('.pdb', [StringComparison]::OrdinalIgnoreCase) }) {
+        throw 'Release archive contains PDB symbol files.'
     }
 } finally { $archive.Dispose() }
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
