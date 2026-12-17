@@ -51,6 +51,29 @@ public sealed class TemplateTests : IDisposable
     }
 
     [Fact]
+    public void PublishedExamplesWorkWithAProjectSpecificGitLabLabel()
+    {
+        var docs = Path.Combine(AppContext.BaseDirectory, "docs");
+        var library = TemplateLibrary.Empty
+            .Save("", "workflow", "ERP 修復", File.ReadAllText(Path.Combine(docs, "WORKFLOW.erp.example.md")))
+            .Save("", "skill", "ERP 回歸驗證", File.ReadAllText(Path.Combine(docs, "skills", "erp-regression", "SKILL.md")));
+        var workflow = library.Custom.Single(t => t.Kind == "workflow").Id;
+        var skill = library.Custom.Single(t => t.Kind == "skill").Id;
+        const string label = "類型::銷貨單修正";
+        var job = RulesTests.Job();
+        job.Issue = job.Issue with { Labels = [Eligibility.Label, label] };
+        library = library.WithRoutes(new(job.Project.Id, null, [new(label, workflow, ["skill-fix-bug", "skill-verify-tests", skill])]));
+        job.Selection = library.Select(job.Project.Id, job.Issue.Labels);
+        var first = WorkflowLoader.Resolve(null, job, new("")).Result;
+        Assert.Contains("group/project#13", first.Prompt);
+        Assert.DoesNotContain("第 1 次重試", first.Prompt);
+        Assert.NotNull(first.Skills);
+        Assert.Equal(new[] { "fix-bug", "verify-tests", "erp-regression" }, first.Skills.Select(s => s.Name));
+        job.Attempts = 1;
+        Assert.Contains("第 1 次重試", WorkflowLoader.Resolve(null, job, new("")).Result.Prompt);
+    }
+
+    [Fact]
     public void DeclaredNullIsNotAnUnknownVariable()
     {
         string text = "{% if attempt == nil %}first{% endif %}[{{ attempt }}]{% unless issue.priority %}low{% endunless %}";

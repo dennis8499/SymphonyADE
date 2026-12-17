@@ -658,7 +658,7 @@ hr {
   min-width: 0;
 }
 .projectSettings {
-  grid-template-columns: minmax(0, 1fr) minmax(110px, 1fr) minmax(128px, .6fr);
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 1fr) minmax(128px, .6fr) auto;
   align-items: center;
 }
 #app.compact {

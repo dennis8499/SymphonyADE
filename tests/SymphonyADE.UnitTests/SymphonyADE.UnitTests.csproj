@@ -6,6 +6,8 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <None Include="../../docs/Codex.example.toml;../../docs/WORKFLOW.override.example.md" Link="docs/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../docs/WORKFLOW.erp.example.md" Link="docs/WORKFLOW.erp.example.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../docs/skills/erp-regression/SKILL.md" Link="docs/skills/erp-regression/SKILL.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SymphonyADE.Core/SymphonyADE.Core.csproj" />

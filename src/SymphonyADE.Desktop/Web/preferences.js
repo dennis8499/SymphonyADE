@@ -494,7 +494,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       nav.inert = false
     }
   }
-  async function open(next, routes = false) {
+  async function open(next, routes = false, templateScope = scope) {
     if (templates) {
       if (!templates.canLeave()) return
       dispose()
@@ -510,7 +510,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       form.hidden = true
       nav.querySelectorAll('[data-tab]').forEach(b => b.className = b.dataset.tab === page ? 'selected' : 'plain')
       panel.innerHTML = '<div id="templateStudio"></div>'
-      templates = templateStudio({ $, rpc, esc, ico, state, toast, fail, library, scope, routes })
+      templates = templateStudio({ $, rpc, esc, ico, state, toast, fail, library, scope: templateScope, routes })
       $('view').scrollTop = 0
       return
     }
@@ -652,6 +652,7 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   return {
     leave,
     dispose,
+    openRoutes: (project) => perform(() => open('templates', true, project)),
     updateCodex: (next) => {
       const changedAccount = state.codexRevision !== next.codexRevision
       const changedStatus = JSON.stringify(state.codex) !== JSON.stringify(next.codex)

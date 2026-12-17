@@ -197,6 +197,45 @@ public class RulesTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => Task.FromResult(callback(request));
     }
+    [Fact]
+    public async Task LabelsReadAllProjectAndGroupPagesAndPreserveExactNames()
+    {
+        int page = 0;
+        using var client = new GitLabClient(new("https://localhost/gitlab"), "fixture", new Handler(req =>
+        {
+            Assert.Equal(HttpMethod.Get, req.Method);
+            Assert.Equal("/gitlab/api/v4/projects/11/labels", req.RequestUri!.AbsolutePath);
+            Assert.Contains("include_ancestor_groups=true", req.RequestUri.Query);
+            Assert.EndsWith($"per_page=100&page={++page}", req.RequestUri.Query);
+            var body = page switch
+            {
+                1 => """[{"name":"ERP 修正"},{"name":"bug"},{"name":"已封存","archived":true}]""",
+                2 => """[{"name":"Bug"},{"name":"bug"},{"name":"類型::訂單","is_project_label":false},{"name":"   "}]""",
+                _ => throw new InvalidOperationException()
+            };
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+            response.Headers.Add("X-Next-Page", page == 1 ? "2" : "");
+            return response;
+        }));
+        Assert.Equal(new[] { "Bug", "ERP 修正", "bug", "類型::訂單" }, await client.Labels(11, default));
+        Assert.Equal(2, page);
+    }
+
+    [Fact]
+    public async Task LabelsRejectInvalidProjectsAndDoNotTreatPermissionFailuresAsEmptyLists()
+    {
+        int requests = 0;
+        using var client = new GitLabClient(new("https://localhost"), "fixture", new Handler(_ =>
+        {
+            requests++;
+            return new HttpResponseMessage(HttpStatusCode.Forbidden);
+        }));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => client.Labels(0, default));
+        var error = await Assert.ThrowsAsync<ServiceException>(() => client.Labels(11, default));
+        Assert.Equal(403, error.Status);
+        Assert.Equal(1, requests);
+    }
+
     [Theory]
     [InlineData(1000)]
     [InlineData(10000)]

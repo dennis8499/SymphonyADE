@@ -70,6 +70,17 @@ internal sealed partial class DesktopModel
         var cfg = engine.Config;
         var store = workspaceStore ?? throw new InvalidOperationException("請先開啟工作區。");
         if (changing || engine.Stopping) throw new InvalidOperationException("工作區切換中。");
+        if (action == "templateLabels")
+        {
+            long project = args["project"]?.GetValue<long>() ?? 0;
+            if (!cfg.Projects.Any(p => p.Id == project) || !engine.Projects.ContainsKey(project))
+                throw new AccessLostException("請先同步並選取可存取的專案。");
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(40));
+            var labels = await api!.Labels(project, timeout.Token);
+            if (changing || engine != this.engine || engine.Stopping || !engine.Projects.ContainsKey(project))
+                throw new AccessLostException("工作區或專案已變更，請重新選取。");
+            return labels;
+        }
         if (action == "templateDocument") return Document(args);
         var library = store.Templates();
         if (action == "templateList") return LibraryView(library);

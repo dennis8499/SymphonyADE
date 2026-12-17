@@ -190,6 +190,9 @@ public sealed class DesktopTests
         var projectModels = new CodexModelCatalog([general, quick, new("project-model", "Project", [], null, false)], null, null);
         bool delayModels = false;
         int? deferredModelRequest = null;
+        string[] gitLabLabels = [Eligibility.Label, "bug", "ERP & <銷貨單>"];
+        bool delayLabels = false, failLabels = false;
+        int? deferredLabelRequest = null;
         var sample = new Job(new(3, 42, item.title, "範例", "opened", [1], [], "", DateTimeOffset.UtcNow),
             new(3, 1, "Engineering/Backend", "main", ""), "main");
         web.WebMessageReceived += (_, e) =>
@@ -202,6 +205,17 @@ public sealed class DesktopTests
             {
                 try
                 {
+                    if (op == "templateLabels")
+                    {
+                        if (parameters["project"]!.GetValue<int>() != 3) throw new InvalidOperationException("錯誤的標籤範圍");
+                        if (delayLabels)
+                        {
+                            delayLabels = false;
+                            deferredLabelRequest = message["id"]!.GetValue<int>();
+                            return;
+                        }
+                        if (failLabels) throw new InvalidOperationException("離線測試");
+                    }
                     if (op == "templateSave") library = library.Save(parameters["id"]!.ToString(), parameters["kind"]!.ToString(),
                         parameters["title"]!.ToString(), parameters["text"]!.ToString());
                     if (op == "templateRoutes") library = library.WithRoutes(parameters["route"]!.Deserialize<TemplateRoutes>(options)!);
@@ -210,6 +224,7 @@ public sealed class DesktopTests
                     object result = op switch
                     {
                         "templateDocument" => DesktopModel.Document(parameters),
+                        "templateLabels" => gitLabLabels,
                         "templatePreview" => DesktopModel.RoutePreview(library,testConfig,parameters,sample.Project,null),
                         "templateExport" => new TemplateExport("WORKFLOW.md","","# Example","fixture"),
                         "templateWrite" => "WORKFLOW.md",
@@ -592,10 +607,11 @@ public sealed class DesktopTests
         await Wait("document.querySelectorAll('.tplItem').length===5 && document.querySelector('#templateStudio').innerText.includes('check-orders')");
         await Click("[data-tpl=tab][data-value=routes]");
         await Wait("document.querySelector('#tplScope')?.value==='3' && !document.querySelector('#templateStudio').inert");
+        await Wait("document.querySelector('#tplNewLabel').options.length === 4 && document.getElementById('tplSuggestions').options.length === 3");
+        await web.ExecuteScriptAsync("document.querySelector('#tplNewLabel').value='bug'");
         await Click("[data-tpl=add]");
-        await Wait("document.querySelector('[data-label]') && !document.querySelector('#templateStudio').inert");
+        await Wait("document.querySelector('[data-label]')?.value==='bug' && !document.querySelector('#templateStudio').inert");
         await web.ExecuteScriptAsync("""
-            document.querySelector('[data-label]').value='bug'
             document.querySelector('[data-rule="0"] [data-flow]').value='workflow-fix-bug'
             document.querySelector('[data-rule="0"] [value="skill-fix-bug"]').checked=true
             document.querySelector('#tplLabels').value='bug'
@@ -607,6 +623,47 @@ public sealed class DesktopTests
         await Wait("!document.querySelector('#templateStudio').inert");
         await Wait("document.querySelector('#tplLabels').value==='bug' && document.querySelector('#tplMessages').textContent.includes('標籤 bug')");
         Assert.Equal("workflow-fix-bug", library.Select(3, ["bug"])?.Id);
+        // The catalog includes labels absent from every visible Issue. Refresh must leave the rule draft intact.
+        await web.ExecuteScriptAsync("document.getElementById('tplNewLabel').value='ERP & <銷貨單>'");
+        await Click("[data-tpl=add]");
+        await Wait("document.querySelector('[data-rule=\"1\"] [data-label]')?.value==='ERP & <銷貨單>' && !document.getElementById('templateStudio').inert");
+        await web.ExecuteScriptAsync("""
+            const row = document.querySelector('[data-rule="1"]')
+            row.querySelector('[data-flow]').value = [...row.querySelector('[data-flow]').options].find(o=>o.textContent==='自訂修復').value
+            row.querySelector('[data-skill][value="skill-fix-bug"]').checked = true
+            row.querySelector('[data-skill]:not([value^="skill-"])').checked = true
+            """);
+        await Click("[data-rule='1'] [data-tpl=simulate]");
+        await Wait("document.getElementById('tplMessages').textContent.includes('自訂修復') && document.getElementById('tplPreview').textContent.includes('$check-orders')");
+        failLabels = true;
+        await Click("[data-tpl=reloadLabels]");
+        await Wait("document.getElementById('tplLabelStatus').textContent.includes('離線測試') && document.getElementById('tplNewLabel').options.length===4");
+        failLabels = false;
+        gitLabLabels = ["bug", "新標籤"];
+        await Click("[data-tpl=reloadLabels]");
+        await Wait("document.getElementById('tplNewLabel').options.length===3 && !document.querySelector('[data-rule=\"1\"] [data-label-hint]').hidden");
+        await Click("[data-tpl=save]");
+        await Wait("!document.getElementById('templateStudio').inert && document.getElementById('tplStatus').textContent===''");
+        var customSelection = library.Select(3, ["ERP & <銷貨單>"]);
+        Assert.Equal("自訂修復", customSelection?.Title);
+        Assert.Equal(new[] { "fix-bug", "check-orders" }, customSelection!.Skills.Select(s => s.Name));
+        delayLabels = true;
+        await Click("[data-tpl=reloadLabels]");
+        await Wait("document.querySelector('[data-tpl=reloadLabels]').disabled");
+        Assert.NotNull(deferredLabelRequest);
+        await web.ExecuteScriptAsync("document.getElementById('tplScope').value='0';document.getElementById('tplScope').dispatchEvent(new Event('change',{bubbles:true}))");
+        await Wait("!document.getElementById('tplNewLabel') && !document.getElementById('templateStudio').inert");
+        web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = deferredLabelRequest, result = new[] { "過期清單" } }));
+        await Click("[data-tab=general]");
+        await Wait("!document.getElementById('saveSettings').hidden && !document.getElementById('prefTabs').inert");
+        gitLabLabels = [];
+        await Click("[data-act=labelRoutes][data-val='3']");
+        await Wait("document.getElementById('tplScope')?.value==='3' && document.getElementById('tplLabelStatus').textContent.includes('沒有可用標籤')");
+        await Wait("document.getElementById('tplNewLabel').disabled && document.querySelectorAll('[data-label]').length===2 && !document.getElementById('preferences').inert");
+        await Click("[data-rule='1'] [data-tpl=simulate]");
+        await Wait("document.getElementById('tplMessages').textContent.includes('自訂修復') && !document.getElementById('templateStudio').inert");
+        Assert.Equal("symphony:ready\nERP & <銷貨單>",
+            JsonSerializer.Deserialize<string>(await web.ExecuteScriptAsync("document.getElementById('tplLabels').value")));
         await Click("[data-val=dashboard]");
         await Wait("document.querySelector('.item[data-act=task]')");
         await Click(".item[data-act=task]");

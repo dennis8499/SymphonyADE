@@ -3,10 +3,11 @@ import './templates.css'
 const hooks = { after_create: '建立後', before_run: '執行前', after_run: '執行後', before_remove: '清理前' }
 const variables = ['identifier','title','description','labels','id','iid','project_id','state','url','assignees','created_at','updated_at','blocked_by','priority','branch_name','assignee_id','dispatchable','native_ref']
 const emptyRule = () => ({ label: '', workflow: '', skills: [], enabled: true })
+const simulationLabels = label => [...new Set(['symphony:ready', label])].join('\n')
 
 export function templateStudio({ $, rpc, esc, ico, state, toast, fail, library, scope, routes }) {
   const root = $('templateStudio')
-  let tab = routes ? 'routes' : 'workflow', draft, route, editor, raw = false, dirty = false, busy = false, timer, sequence = 0
+  let tab = routes ? 'routes' : 'workflow', draft, route, editor, catalog, raw = false, dirty = false, busy = false, timer, sequence = 0
   const option = (v, label, selected) => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${esc(label)}</option>`
   const button = (op, label, icon = '', cls = '', value = '') =>
     `<button type="button" data-tpl="${op}" data-value="${esc(value)}" class="${cls}">${icon ? ico(icon) : ''}${label}</button>`
@@ -22,11 +23,13 @@ export function templateStudio({ $, rpc, esc, ico, state, toast, fail, library, 
   function dispose() {
     clearTimeout(timer)
     sequence++
+    catalog = null
     editor?.dispose()
     editor = null
     if (dirty) mark(false)
   }
   function resetRoute() {
+    catalog = null
     route = structuredClone(library.routes.find(x => x.project === scope) || { project: scope, default: null, rules: [] })
   }
   function previewInputs() {
@@ -106,17 +109,55 @@ export function templateStudio({ $, rpc, esc, ico, state, toast, fail, library, 
     return { kind: tab, fields, original: draft.fields.advanced ? draft.text : null }
   }
 
+  function labelHint(input) {
+    const label = input.value.trim()
+    const hint = input.closest('[data-rule]').querySelector('[data-label-hint]')
+    hint.textContent = label === 'symphony:ready' ? '所有可派工的 Issue 都有此標籤。啟用此規則後，排在後面的規則將無法生效。'
+      : label && catalog?.names && !catalog.names.includes(label) ? 'GitLab 清單中沒有此名稱，請確認大小寫或標籤是否已更名。' : ''
+    hint.hidden = !hint.textContent
+  }
+  function showLabels() {
+    const { names, loading, error } = catalog
+    const picker = $('tplNewLabel'), current = picker.value
+    const options = (names || []).map(name => option(name, name, current)).join('')
+    picker.innerHTML = option('', '選取 GitLab 標籤，或新增後手動輸入', current) + options
+    picker.disabled = !names?.length
+    $('tplSuggestions').innerHTML = options
+    root.querySelector('[data-tpl=reloadLabels]').disabled = loading
+    const status = $('tplLabelStatus')
+    status.className = error ? 'warn wrap' : 'wrap'
+    status.textContent = loading ? '正在讀取 GitLab 標籤…'
+      : error ? error + (names?.length ? ' 已保留上次的清單。' : ' 仍可手動輸入標籤。')
+      : names.length ? `已讀取 ${names.length} 個專案及群組標籤。`
+      : 'GitLab 目前沒有可用標籤。建立後請重新整理，或先手動輸入名稱。'
+    root.querySelectorAll('[data-label]').forEach(labelHint)
+  }
+  async function loadLabels() {
+    const request = { names: catalog?.names, loading: true }
+    catalog = request
+    showLabels()
+    try {
+      request.names = await rpc('templateLabels', { project: scope })
+    } catch (error) {
+      request.error = '無法讀取 GitLab 標籤。' + error.message
+    }
+    // A project switch or a closed editor invalidates the outstanding request.
+    if (request !== catalog || !root.isConnected) return
+    request.loading = false
+    showLabels()
+  }
   function ruleRow(r, i) {
     const def = i < 0
     return `<section class="box pad stack" data-rule="${i}">
-      <div class="tplLine">${def ? '' : `<label>${i+1}. GitLab 標籤<input data-label value="${esc(r.label)}" list="tplSuggestions" placeholder="例如 bug"></label>`}
+      <div class="tplLine">${def ? '' : `<label>${i+1}. GitLab 標籤<input data-label value="${esc(r.label)}" list="tplSuggestions" placeholder="選取或輸入完整名稱"></label>`}
        <label>${def ? '預設工作流程' : '工作流程'}<select data-flow>
         ${option('', def ? scope ? '繼承工作區' : '沿用專案檔或內建提示' : '選取範本',r.workflow)}
         ${list('workflow').map(t=>option(t.id,t.title+(t.builtIn?' · 內建':''),r.workflow)).join('')}
        </select></label>
        ${def ? '' : `<label><input type="checkbox" data-enabled ${r.enabled?'checked':''}> 啟用</label>
-       <div class="row">${button('up','上移','','small',i)}${button('down','下移','','small',i)}${button('drop','移除','Trash2','plain small',i)}</div>`}
+       <div class="row">${button('simulate','預覽','','small',i)}${button('up','上移','','small',i)}${button('down','下移','','small',i)}${button('drop','移除','Trash2','plain small',i)}</div>`}
       </div>
+      ${def ? '' : '<small class="warn" data-label-hint hidden></small>'}
       <details ${r.skills.length ? 'open':''}><summary>隨任務載入的 Skills</summary>
         <div class="tplPicks">${list('skill').map(t=>`<label><input type="checkbox" data-skill value="${esc(t.id)}" ${r.skills.includes(t.id)?'checked':''}> ${esc(t.title)} · ${esc(t.name)}</label>`).join('')}</div>
         <div class="tplLine">${[['project','專案 .agents/skills'],['installed','Codex 已安裝']].map(([prefix,label])=>
@@ -142,11 +183,15 @@ export function templateStudio({ $, rpc, esc, ico, state, toast, fail, library, 
       <div class="prefIntro"><div><h2>自動套用工作流程</h2>
       <small>手動與自動派工皆適用。已有 WORKFLOW.md 時只附加指引與技能，否則套用完整範本。原始檔保持不變。</small></div></div>
       ${ruleRow(route.default || emptyRule(),-1)}
-      ${scope ? `<div class="prefIntro"><div><h3>GitLab 標籤規則</h3><small>由上而下精確比對，採用第一個符合的規則。沒有符合時套用預設。</small></div>
+      ${scope ? `<div class="prefIntro"><div><h3>GitLab 標籤規則</h3>
+        <small>在 GitLab 管理標籤，在這裡指定工作流程與 Skills。由上而下比對，區分大小寫，只套用第一條符合的規則。</small></div>
+        ${button('reloadLabels','重新整理標籤','RefreshCw','small')}</div>
+        <div class="row tplAddRule"><select id="tplNewLabel" aria-label="新增規則的 GitLab 標籤"></select>
         ${button('add','新增規則','FilePlus2')}</div>
-        <datalist id="tplSuggestions">${[...new Set(state.issues.filter(i=>i.projectId === scope).flatMap(i=>i.labels || []))].map(x=>option(x,x)).join('')}</datalist>
+        <small id="tplLabelStatus" role="status"></small>
+        <datalist id="tplSuggestions"></datalist>
         <div class="stack">${route.rules.map(ruleRow).join('')}</div>` : '<p><small>選取個別專案後可設定 GitLab 標籤規則。</small></p>'}
-      <div class="prefIntro"><h3>生效內容預覽</h3><small>使用模擬 Issue 與已儲存的本機覆寫，不執行 Hooks。</small></div>
+      <div class="prefIntro"><h3>生效內容預覽</h3><small>實際派工仍需 Issue 開啟、指派給本人並有 symphony:ready。預覽不執行 Hooks。</small></div>
       <label>工作流程基準<select id="tplBase"><option value="">模擬沒有 WORKFLOW.md</option>${jobs.map(j=>option(j.key,'Issue #'+j.iid+' · '+j.target+' · '+j.title)).join('')}</select></label>
       ${previewInputs()}${previewArea()}`
   }
@@ -198,6 +243,10 @@ export function templateStudio({ $, rpc, esc, ico, state, toast, fail, library, 
       $('tplAttempt').value = attempt
       if (base && [...($('tplBase')?.options || [])].some(o => o.value === base)) $('tplBase').value = base
     }
+    if (tab === 'routes' && scope) {
+      if (catalog) showLabels()
+      else loadLabels()
+    }
     if ($('prefEditor')) {
       const { settingsEditor } = await import('./editor.js')
       if (!root.isConnected) return
@@ -207,6 +256,7 @@ export function templateStudio({ $, rpc, esc, ico, state, toast, fail, library, 
   }
   async function perform(op, value) {
     if (busy) return
+    if (op === 'reloadLabels') return loadLabels()
     if (['tab','back','copy','edit','new'].includes(op) && !canLeave()) return
     busy = true
     root.inert = true
@@ -255,22 +305,36 @@ export function templateStudio({ $, rpc, esc, ico, state, toast, fail, library, 
       } else if (op==='remove') {
         if (!confirm('刪除「'+item(value).title+'」？')) return
         library = await send('templateDelete',{id:value})
+      } else if (op==='simulate') {
+        const label = readRoute().rules[Number(value)].label
+        if (!label) throw new Error('請先選取或輸入標籤。')
+        $('tplLabels').value = simulationLabels(label)
+        await preview()
+        $('tplLabels').scrollIntoView({block:'center'})
+        return
       } else if (op==='preview') { await preview(); return }
       else if (op==='scope') {
         if (dirty && !confirm('放棄未儲存的規則並切換範圍？')) { $('tplScope').value = scope; return }
         scope = Number(value)
         resetRoute()
+        $('tplLabels').value = 'symphony:ready'
         mark(false)
       } else {
         route = readRoute()
         const rows = route.rules, i = Number(value)
-        if (op==='add') rows.push(emptyRule())
+        if (op==='add') {
+          const label = $('tplNewLabel').value
+          if (label && rows.some(r => r.enabled && r.label === label)) throw new Error('此標籤已有啟用中的規則，請編輯原有規則。')
+          rows.push({ ...emptyRule(), label })
+          if (label) $('tplLabels').value = simulationLabels(label)
+        }
         if (op==='drop') rows.splice(i,1)
         if (op==='up' && i>0) rows.splice(i-1,0,...rows.splice(i,1))
         if (op==='down' && i<rows.length-1) rows.splice(i+1,0,...rows.splice(i,1))
         mark(true)
       }
       await render()
+      if (op === 'add') root.querySelector('[data-rule]:last-child [data-flow]')?.scrollIntoView({block:'center'})
     } catch (err) {
       $('tplError').textContent = err.message
       $('tplError').scrollIntoView({block:'nearest'})
@@ -285,7 +349,8 @@ export function templateStudio({ $, rpc, esc, ico, state, toast, fail, library, 
     const el = e.target
     if (el.id==='tplSearch') {
       for (const row of root.querySelectorAll('[data-search]')) row.hidden = !row.dataset.search.toLowerCase().includes(el.value.toLowerCase())
-    } else if (!['tplScope','tplVar','tplSkill'].includes(el.id) && !el.closest('#prefEditor')) {
+    } else if (!['tplScope','tplVar','tplSkill','tplNewLabel'].includes(el.id) && !el.closest('#prefEditor')) {
+      if (el.matches('[data-label]')) labelHint(el)
       schedule(!['tplLabels','tplBase','tplAttempt'].includes(el.id))
     }
   }

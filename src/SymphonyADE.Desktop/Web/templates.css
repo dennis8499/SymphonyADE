@@ -15,6 +15,12 @@
   gap: 12px;
 }
 .tplLine { margin: 12px 0; }
+.tplAddRule select { flex: 1; }
+#tplLabelStatus { display: block; margin: 6px 0 14px; }
+#templateStudio [data-rule] .tplLine { margin: 0; }
+#templateStudio [data-label-hint] { margin-top: -8px; }
+#templateStudio [data-rule] [data-flow] { text-overflow: ellipsis; }
+#templateStudio [data-rule] details[open] > .tplLine { margin-top: 12px; }
 .tplLine > label:has(input:not([type=checkbox]), select, textarea), .tplLine > select {
   min-width: 148px;
   flex: 1;

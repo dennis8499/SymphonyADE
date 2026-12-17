@@ -275,7 +275,7 @@ internal sealed partial class DesktopModel(Window owner, Action<object> send, Ac
             case "configurationDraft" or "configurationCheck" or "configurationSave" or "configurationInspect" or
                 "configurationModels" or "configurationDirty":
                 return await Configuration(action, a);
-            case "templateList" or "templateDocument" or "templateSave" or "templateDelete" or
+            case "templateList" or "templateLabels" or "templateDocument" or "templateSave" or "templateDelete" or
                 "templateRoutes" or "templatePreview" or "templateExport" or "templateWrite":
                 return await Templates(action, a);
             case "approvalLink": OpenApprovalLink(key, S(a, "request")); return null;

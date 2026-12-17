@@ -133,6 +133,17 @@ public sealed class GitLabClient : IIssueTracker
     public async Task<Group[]> Groups(CancellationToken ct) => (await Available(null, ct))
         .Select(p => new Group(p.GroupId, p.Path[..p.Path.LastIndexOf('/')])).DistinctBy(g => g.Id).ToArray();
     public async Task<Project[]> Projects(long group, CancellationToken ct) => (await Available(group, ct)).ToArray();
+    public async Task<string[]> Labels(long projectId, CancellationToken ct)
+    {
+        if (projectId <= 0) throw new ArgumentOutOfRangeException(nameof(projectId));
+        var rows = await Pages(Invariant($"projects/{projectId}/labels?include_ancestor_groups=true"), ct);
+        return rows.Where(row => !Flag(row, "archived"))
+            .Select(row => Str(row, "name"))
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+    }
     static Issue ParseIssue(JsonNode row, bool full)
     {
         long[] assigned = row["assignees"] is JsonArray many ? many.Select(a => a == null ? 0 : Id(a)).ToArray()

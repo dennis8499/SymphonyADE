@@ -20,7 +20,9 @@ public class GitLabTests
             Assert.Contains("ready", prompt);
             Assert.Contains("驗收錯誤修復", prompt);
             Assert.Contains("$fix-bug", prompt);
-            Assert.Equal("fix-bug", Assert.Single(settings.Skills).Name);
+            Assert.Contains("$erp-regression", prompt);
+            Assert.Equal(new[] { "fix-bug", "verify-tests", "erp-regression" }, settings.Skills.Select(s => s.Name));
+            Assert.Contains("驗證單據金額", settings.Skills[2].Markdown);
             Assert.False(File.Exists(Path.Combine(cwd, "WORKFLOW.md")));
             Assert.False(Directory.Exists(Path.Combine(cwd, ".agents")));
             Assert.Contains("保留原編碼", prompt);
@@ -56,17 +58,24 @@ public class GitLabTests
         long sub = await Create("groups", new { name = "sub", path = "sub", parent_id = group });
         var project = await Create("projects", new { name = "app", namespace_id = group, initialize_with_readme = true });
         await Post("projects", new { name = "nested", namespace_id = sub, initialize_with_readme = true });
+        const string issueLabel = "ERP 修正";
+        await Post($"projects/{project}/labels", new { name = issueLabel, color = "#1a75ff" });
+        await Post($"groups/{group}/labels", new { name = "尚未使用的群組標籤", color = "#008000" });
         await Post($"projects/{project}/issues", new { title = "other", labels = Eligibility.Label });
         await Post($"projects/{project}/issues", new { title = "missing", assignee_ids = new[] { user } });
-        await Post($"projects/{project}/issues", new { title = "ready", assignee_ids = new[] { user }, labels = Eligibility.Label + ",bug" });
+        await Post($"projects/{project}/issues", new { title = "ready", assignee_ids = new[] { user }, labels = Eligibility.Label + "," + issueLabel });
         using var api = new GitLabClient(new(url), token);
         var me = await api.Authenticate(default);
         Assert.Equal(user, me.Id);
         var groupInfo = Assert.Single(await api.Groups(default), g => g.Id == group);
         var p = Assert.Single(await api.Projects(group, default));
         Assert.Equal(project, p.Id);
+        var labels = await api.Labels(project, default);
+        Assert.Contains("尚未使用的群組標籤", labels);
+        var selectedLabel = Assert.Single(labels, label => label == issueLabel);
         var issue = Assert.Single(await api.Issues(p, user, default));
         Assert.Equal("ready", issue.Title);
+        Assert.Contains(selectedLabel, issue.Labels);
         var temp = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "ade-live-" + Guid.NewGuid().ToString("N"))).FullName;
         try
         {
@@ -75,7 +84,12 @@ public class GitLabTests
             var git = new Worktrees(cfg, token);
             var library = store.Templates().Save("", "workflow", "錯誤驗收", "驗收錯誤修復 {{ issue.identifier }}");
             store.SaveTemplates(library);
-            store.SaveTemplates(library.WithRoutes(new(project, null, [new("bug", library.Custom.Single().Id, ["skill-fix-bug"])])));
+            var workflow = library.Custom.Single().Id;
+            library = library.Save("", "skill", "ERP 回歸驗證", "---\nname: erp-regression\ndescription: 檢查單據\n---\n驗證單據金額");
+            store.SaveTemplates(library);
+            var skill = library.Custom.Single(t => t.Kind == "skill").Id;
+            store.SaveTemplates(library.WithRoutes(new(project, null,
+                [new(selectedLabel, workflow, ["skill-fix-bug", "skill-verify-tests", skill])])));
             await using var engine = new Engine(cfg, api, git, git, store, new WorkflowLoader(() => ""), s => new FixtureAgent(s), _ => false);
             await engine.Refresh();
             Assert.Equal("", engine.Notice);

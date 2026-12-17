@@ -668,7 +668,8 @@ function settings() {
      (p) => `<div class="grid2 projectSettings">${check('auto' + p.id, project(p.id)?.path || '專案 ' + p.id, p.auto)}
  ${field('branch' + p.id, '目標分支', p.target, 'text', 'placeholder="' + escape(project(p.id)?.defaultBranch || '專案預設分支') + '"')}
  <label>無 BOM 文字編碼<select id="encoding${p.id}"><option value="utf8">UTF-8 優先</option>
- <option value="big5" ${p.big5First ? 'selected' : ''}>Big5 優先</option></select></label></div>`,
+ <option value="big5" ${p.big5First ? 'selected' : ''}>Big5 優先</option></select></label>
+ ${btn('labelRoutes', '標籤規則', 'Workflow', 'small', p.id, '設定 GitLab 標籤對應的工作流程與 Skills')}</div>`,
    )
    .join('')}</section>
  <div class="end"><button class="primary">${ico('Save')}儲存設定</button></div></form>`
@@ -1024,6 +1025,8 @@ async function act(op, v, b) {
     case 'detectCodex':
       $('saveSettings').dispatchEvent(new Event('input'))
       return detectCodex()
+    case 'labelRoutes':
+      return prefs.openRoutes(Number(v))
     case 'choose':
       group = loginInfo.groups.find((g) => g.id === Number(v))
       projects = await rpc('group', { group: group.id })
