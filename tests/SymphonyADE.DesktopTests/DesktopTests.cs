@@ -231,6 +231,11 @@ public sealed class DesktopTests
                 web.PostWebMessageAsJson("""{"type":"updated"}""");
                 return;
             }
+            if (op == "publish")
+            {
+                web.PostWebMessageAsJson(JsonSerializer.Serialize(new { id = message["id"]!.GetValue<int>(), result = true }, options));
+                return;
+            }
             if (op == "configurationModels" && delayModels)
             {
                 delayModels = false;
@@ -695,7 +700,8 @@ public sealed class DesktopTests
         await Click("#encodingConfirmed");
         await Wait("!document.querySelector('[data-act=publish]').disabled");
         await Shot("review");
-        await Click("[data-act=dismiss]");
+        await Click("[data-act=publish]");
+        await Wait("!document.querySelector('#modal').open && !document.querySelector('#toast').hidden && document.querySelector('#toast').textContent === '已建立草稿 MR'");
         await Click("#top [data-act=theme]");
         var window = Window.GetWindow(browser)!;
         window.Width = 980;

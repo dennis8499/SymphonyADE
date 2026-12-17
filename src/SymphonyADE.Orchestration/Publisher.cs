@@ -28,13 +28,17 @@ public sealed class Publisher(Settings settings, IIssueTracker tracker, IReviewS
         try { await reviews.Align(job, ct); }
         catch (Exception e) { job.Note += "。保留工作目錄。" + e.Message; store.Save(job); }
     }
-    public async Task Reconcile(Job job, CancellationToken ct)
+    async Task<Merge?> FindPending(Job job, CancellationToken ct)
     {
-        if (!job.PostPending) throw new InvalidOperationException("沒有待核對的發佈。");
         if ((await tracker.Authenticate(ct)).Id != settings.User.Id ||
             !(await tracker.Projects(settings.Group.Id, ct)).Any(p => p.Id == job.Project.Id))
             throw new AccessLostException("原帳號或專案存取權已變更。");
-        var mr = await Find(job, ct) ?? throw new InvalidOperationException("尚未找到相符 MR，請在 GitLab 核對。");
+        return await Find(job, ct);
+    }
+    public async Task Reconcile(Job job, CancellationToken ct)
+    {
+        if (!job.PostPending) throw new InvalidOperationException("沒有待核對的發佈。");
+        var mr = await FindPending(job, ct) ?? throw new InvalidOperationException("尚未找到相符 MR，請在 GitLab 核對。");
         await Complete(job, mr, ct);
     }
     public async Task Publish(Job job, string title, string description, CancellationToken ct)
@@ -77,6 +81,22 @@ public sealed class Publisher(Settings settings, IIssueTracker tracker, IReviewS
                 job.PostPending = false;
                 if (e.Status == 429) job.PublishAfter = time.GetUtcNow() + (e.RetryAfter ?? TimeSpan.FromSeconds(30));
                 throw;
+            }
+            catch (Exception postError) when (!ct.IsCancellationRequested)
+            {
+                Merge? recovered;
+                try { recovered = await FindPending(job, ct); }
+                catch (Exception lookupError) when (!ct.IsCancellationRequested)
+                {
+                    throw new InvalidOperationException(
+                        "MR 建立結果仍待核對，請使用「核對 MR」確認，避免重複發佈。",
+                        new AggregateException(postError, lookupError));
+                }
+                if (recovered == null)
+                    throw new InvalidOperationException(
+                        "MR 建立結果仍待核對，請使用「核對 MR」確認，避免重複發佈。", postError);
+                await Complete(job, recovered, ct);
+                return;
             }
             await Complete(job, mr, ct);
         }

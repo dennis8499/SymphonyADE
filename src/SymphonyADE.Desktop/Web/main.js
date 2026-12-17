@@ -1112,8 +1112,13 @@ async function act(op, v, b) {
       return
     case 'publish':
       if (await rpc('publish', { key: b.dataset.key, nonce: v, title: $('mrTitle').value, description: $('mrDesc').value,
-        encodingConfirmed: $('encodingConfirmed')?.checked === true }))
+        encodingConfirmed: $('encodingConfirmed')?.checked === true })) {
+        $('modal').close()
         toast('已建立草稿 MR')
+        try { await refresh() }
+        catch (error) { toast('草稿 MR 已建立，但畫面更新失敗：' + (error?.message || String(error))) }
+        return
+      }
       $('modal').close()
       break
     case 'reconcile':
@@ -1165,7 +1170,10 @@ document.addEventListener('click', async (e) => {
     await act(b.dataset.act, b.dataset.val, b)
   } catch (err) {
     fail(err)
-    if (workspace && $('setup').hidden) await refresh()
+    if (workspace && $('setup').hidden) {
+      try { await refresh() }
+      catch (refreshError) { if (b.dataset.act !== 'publish') fail(refreshError) }
+    }
   } finally {
     delete b.dataset.busy
   }

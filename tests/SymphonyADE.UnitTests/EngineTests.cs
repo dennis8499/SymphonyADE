@@ -17,7 +17,7 @@ public sealed class EngineTests
         public bool InUse, KeepRunning, FailBeforeRemove, FailDiscard, FailShutdown;
         public TaskCompletionSource? FinishPrepare, FinishDiscard;
         public readonly HashSet<string> Manual = [];
-        public bool RevokeDuringPush, Offline, Uncertain;
+        public bool RevokeDuringPush, Offline, Uncertain, NoRemoteAfterPostFailure, WrongShaAfterPostFailure, DuplicateRelated;
         public string[] Ignored = [];
         public Merge? Remote;
         public int Current, Max;
@@ -50,14 +50,17 @@ public sealed class EngineTests
         }
         public Task<string[]> Branches(long id, CancellationToken ct) => Task.FromResult(new[] { "main" });
         public Task<string?> Head(long id, string name, CancellationToken ct) => Task.FromResult(name == "main" ? "base" : Pushes > 0 ? "head" : null);
-        public Task<Merge[]> Related(long id, string source, string target, CancellationToken ct) => Task.FromResult<Merge[]>(Remote == null ? [] : [Remote]);
+        public Task<Merge[]> Related(long id, string source, string target, CancellationToken ct) =>
+            Task.FromResult<Merge[]>(Remote == null ? [] : DuplicateRelated ? [Remote, Remote] : [Remote]);
         public Task<Merge> ReadMr(long id, long iid, CancellationToken ct) => Task.FromResult(Remote!);
         public Task<Merge> Draft(Job j, string title, string desc, CancellationToken ct)
         {
             Posts++;
-            Remote = new(1, j.Project.Id, j.Work!.Branch, j.Target, "head", "opened", true, null, "http://localhost/mr");
+            if (!NoRemoteAfterPostFailure || !Uncertain)
+                Remote = new(1, j.Project.Id, j.Work!.Branch, j.Target,
+                    WrongShaAfterPostFailure ? "different" : "head", "opened", true, null, "http://localhost/mr");
             if (Uncertain) throw new HttpRequestException();
-            return Task.FromResult(Remote);
+            return Task.FromResult(Remote!);
         }
         public async Task<Checkout> Prepare(Job j, CancellationToken ct)
         {
@@ -654,16 +657,70 @@ public sealed class EngineTests
     }
 
     [Fact]
-    public async Task NetworkLossAfterPostRequiresReadOnlyReconciliation()
+    public async Task PublishAfterResponseLossFindsCreatedMrAndCompletes()
     {
         var f = new Fake { Uncertain = true };
         var job = RulesTests.Job(); job.Mr = null; job.Phase = Phase.Review;
         var publisher = new Publisher(f.Config, f, f, f, f.Time);
-        await Assert.ThrowsAsync<HttpRequestException>(() => publisher.Publish(job, "title", "", default));
-        Assert.Equal(Phase.Uncertain, job.Phase);
-        await publisher.Reconcile(job, default);
+        await publisher.Publish(job, "title", "", default);
         Assert.Equal(1, f.Posts);
         Assert.Equal(Phase.Published, job.Phase);
+        Assert.False(job.PostPending);
+        Assert.Equal(f.Remote, job.Mr);
+    }
+    [Fact]
+    public async Task PublishAfterResponseLossWithoutCreatedMrRemainsPendingForReconciliation()
+    {
+        var f = new Fake { Uncertain = true, NoRemoteAfterPostFailure = true };
+        var job = RulesTests.Job(); job.Mr = null; job.Phase = Phase.Review;
+        var publisher = new Publisher(f.Config, f, f, f, f.Time);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => publisher.Publish(job, "title", "", default));
+        Assert.Contains("仍待核對", error.Message);
+        Assert.Equal(1, f.Posts);
+        Assert.Equal(Phase.Uncertain, job.Phase);
+        Assert.True(job.PostPending);
+        Assert.Null(job.Mr);
+        f.Remote = new(1, job.Project.Id, job.Work!.Branch, job.Target, job.Review!.Sha,
+            "opened", true, null, "http://localhost/mr");
+        await publisher.Reconcile(job, default);
+        Assert.Equal(Phase.Published, job.Phase);
+        Assert.Equal(1, f.Posts);
+    }
+    [Fact]
+    public async Task PublishAfterResponseLossWithMismatchedMrRemainsUncertain()
+    {
+        var f = new Fake { Uncertain = true, WrongShaAfterPostFailure = true };
+        var job = RulesTests.Job(); job.Mr = null; job.Phase = Phase.Review;
+        var publisher = new Publisher(f.Config, f, f, f, f.Time);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => publisher.Publish(job, "title", "", default));
+        Assert.Equal(1, f.Posts);
+        Assert.Equal(Phase.Uncertain, job.Phase);
+        Assert.True(job.PostPending);
+        Assert.Null(job.Mr);
+    }
+    [Fact]
+    public async Task PublishAfterResponseLossWithMultipleRelatedMrsRemainsUncertain()
+    {
+        var f = new Fake { Uncertain = true, DuplicateRelated = true };
+        var job = RulesTests.Job(); job.Mr = null; job.Phase = Phase.Review;
+        var publisher = new Publisher(f.Config, f, f, f, f.Time);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => publisher.Publish(job, "title", "", default));
+        Assert.Equal(1, f.Posts);
+        Assert.Equal(Phase.Uncertain, job.Phase);
+        Assert.True(job.PostPending);
+        Assert.Null(job.Mr);
+    }
+    [Fact]
+    public async Task PublishAfterResponseLossWhenLookupFailsRemainsUncertain()
+    {
+        var f = new Fake { Uncertain = true, Offline = true };
+        var job = RulesTests.Job(); job.Mr = null; job.Phase = Phase.Review;
+        var publisher = new Publisher(f.Config, f, f, f, f.Time);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => publisher.Publish(job, "title", "", default));
+        Assert.Equal(1, f.Posts);
+        Assert.Equal(Phase.Uncertain, job.Phase);
+        Assert.True(job.PostPending);
+        Assert.Null(job.Mr);
     }
     [Fact]
     public async Task CleanupRequiresFreshMrEvenWhenIssueHasDisappeared()
