@@ -208,7 +208,7 @@ public sealed partial class CodexSession : ICheckedCodexSession
                 message = "請先在 Codex CLI 設定 Windows 沙箱。";
             }
             return new(state, message, identity, version, provider, usage, profiles, [.. warnings], locks,
-                CodexPolicy.CanRunHooks(req)) { Effective = resolved, InheritedModel = inherited };
+                CodexPolicy.CanRunHooks(req, cfg)) { Effective = resolved, InheritedModel = inherited };
         }
         catch (Exception e) when (e is InvalidDataException or CodexBlockedException)
         {

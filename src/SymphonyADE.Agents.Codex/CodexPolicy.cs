@@ -98,7 +98,8 @@ internal static class CodexPolicy
     }
 
     // The separate workflow scripts always require the original offline, worktree-only boundary.
-    public static bool CanRunHooks(JsonNode? rules) =>
+    public static bool CanRunHooks(JsonNode? rules, JsonNode? local) =>
+        local is JsonObject config && config.ContainsKey("default_permissions") && config["default_permissions"] == null &&
         rules?["allowLocal"]?.GetValue<bool>() != false &&
         rules?["allowedPermissionProfiles"] == null && rules?["defaultPermissions"] == null &&
         Allowed(rules?["allowedSandboxModes"], "workspace-write") &&

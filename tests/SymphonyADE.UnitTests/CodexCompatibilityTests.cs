@@ -127,9 +127,14 @@ public class CodexCompatibilityTests
         CodexSession.Verify(session, Path.GetTempPath(), config);
         session["activePermissionProfile"]!["id"] = ":danger-full-access";
         Assert.Throws<InvalidOperationException>(() => CodexSession.Verify(session, Path.GetTempPath(), config));
-        Assert.False(CodexPolicy.CanRunHooks(Json(rules)));
-        Assert.False(CodexPolicy.CanRunHooks(Json("""{"allowedSandboxModes":["read-only"]}""")));
-        Assert.True(CodexPolicy.CanRunHooks(null));
+        var legacy = Json("""{"default_permissions":null}""");
+        Assert.False(CodexPolicy.CanRunHooks(Json(rules), legacy));
+        Assert.False(CodexPolicy.CanRunHooks(Json("""{"allowedSandboxModes":["read-only"]}"""), legacy));
+        Assert.False(CodexPolicy.CanRunHooks(null, Json("""{"default_permissions":":danger-full-access"}""")));
+        Assert.False(CodexPolicy.CanRunHooks(null, Json("""{"default_permissions":":workspace"}""")));
+        Assert.True(CodexPolicy.CanRunHooks(null, legacy));
+        Assert.False(CodexPolicy.CanRunHooks(null, Json("""{}""")));
+        Assert.False(CodexPolicy.CanRunHooks(null, null));
     }
 
     [Fact]

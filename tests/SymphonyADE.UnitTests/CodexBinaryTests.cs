@@ -58,5 +58,53 @@ public sealed class CodexBinaryTests : IDisposable
         Assert.Throws<FileNotFoundException>(() => CodexBinary.Find(path));
     }
 
+    [Fact]
+    public void HookEnvironmentAllowsOnlyFixedSystemVariables()
+    {
+        var hook = new System.Diagnostics.ProcessStartInfo();
+        var agent = new System.Diagnostics.ProcessStartInfo();
+        foreach (var info in new[] { hook, agent })
+        {
+            info.Environment.Clear();
+            info.Environment["sYsTeMrOoT"] = "system";
+            info.Environment["Path"] = "path";
+            info.Environment["LocalAppData"] = "local";
+            info.Environment["DATABASE_URL"] = "synthetic";
+            info.Environment["AWS_SECRET_ACCESS_KEY"] = "synthetic";
+            info.Environment["GL_FAKE_TOKEN"] = "synthetic";
+            info.Environment["UNRECOGNIZED"] = "synthetic";
+        }
+        CodexBinary.Isolate(hook);
+        CodexBinary.FilterEnvironment(agent);
+        Assert.Equal(3, hook.Environment.Count);
+        Assert.Equal("system", hook.Environment["SystemRoot"]);
+        Assert.Equal("path", hook.Environment["PATH"]);
+        Assert.Equal("local", hook.Environment["LOCALAPPDATA"]);
+        Assert.False(hook.Environment.ContainsKey("DATABASE_URL"));
+        Assert.False(hook.Environment.ContainsKey("AWS_SECRET_ACCESS_KEY"));
+        Assert.False(hook.Environment.ContainsKey("UNRECOGNIZED"));
+        Assert.True(agent.Environment.ContainsKey("DATABASE_URL"));
+        Assert.False(agent.Environment.ContainsKey("GL_FAKE_TOKEN"));
+    }
+
+    [Fact]
+    public void HookRejectsCustomCodexHomeToAvoidChangingPolicy()
+    {
+        var hook = new System.Diagnostics.ProcessStartInfo();
+        hook.Environment.Clear();
+        hook.Environment["codex_home"] = "synthetic-home";
+        var error = Assert.Throws<InvalidOperationException>(() => CodexBinary.Isolate(hook));
+        Assert.DoesNotContain("synthetic-home", error.Message);
+    }
+
+    [Fact]
+    public async Task HookRequiresPermissionValidation()
+    {
+        var loader = new WorkflowLoader(() => "");
+        var flow = new Workflow("test", new() { ["before_run"] = "exit 0" });
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            loader.Hook("before_run", new("", root.FullName, "", "", "", ""), flow, default));
+    }
+
     public void Dispose() => root.Delete(recursive: true);
 }

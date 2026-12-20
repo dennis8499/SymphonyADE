@@ -113,7 +113,8 @@ public sealed class WorkflowLoader(Func<string> executable,
     public async Task Hook(string name, Checkout work, Workflow flow, CancellationToken ct, Action<string>? notice = null)
     {
         if (!flow.Hooks.TryGetValue(name, out string? script)) return;
-        if (checkHook != null) await checkHook(work.Path, flow.Settings ?? new(executable()), ct);
+        if (checkHook == null) throw new InvalidOperationException("無法驗證 Hook 的 Codex 權限。");
+        await checkHook(work.Path, flow.Settings ?? new(executable()), ct);
         var shell = await PowerShellHost.Current.WaitAsync(ct);
         if (shell.Legacy) notice?.Invoke($"{name} · {PowerShellHost.Compatibility}");
         var info = new ProcessStartInfo(CodexBinary.Find(flow.Executable ?? executable()))

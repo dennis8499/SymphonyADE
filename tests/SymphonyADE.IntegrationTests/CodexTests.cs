@@ -14,6 +14,36 @@ public sealed class LocalCodexAttribute : FactAttribute
 public class CodexTests
 {
     [LocalCodex]
+    public async Task WorkflowSandboxDoesNotReceiveUnapprovedEnvironment()
+    {
+        var dir = Directory.CreateTempSubdirectory("ade-hook-env-");
+        try
+        {
+            var shell = await PowerShellHost.Current;
+            var info = new System.Diagnostics.ProcessStartInfo(CodexBinary.Find(""))
+            {
+                WorkingDirectory = dir.FullName, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            info.Environment["ADE_PROBE_DATABASE_URL"] = "synthetic";
+            info.Environment["ADE_PROBE_TOKEN"] = "synthetic";
+            CodexBinary.Isolate(info);
+            foreach (var arg in new[] { "sandbox", "--", shell.Executable, "-NoProfile", "-NonInteractive", "-Command",
+                "if ((Test-Path Env:ADE_PROBE_DATABASE_URL) -or (Test-Path Env:ADE_PROBE_TOKEN)) { exit 11 }; " +
+                "if (!(Test-Path Env:SystemRoot)) { exit 12 }; exit 0" }) info.ArgumentList.Add(arg);
+            using var process = System.Diagnostics.Process.Start(info)!;
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            using var cancel = limit.Token.Register(() => { try { if (!process.HasExited) process.Kill(true); } catch (InvalidOperationException) { } });
+            var output = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null);
+            var error = process.StandardError.BaseStream.CopyToAsync(Stream.Null);
+            try { await Task.WhenAll(output, error, process.WaitForExitAsync(limit.Token)); }
+            finally { if (!process.HasExited) process.Kill(true); }
+            Assert.Equal(0, process.ExitCode);
+        }
+        finally { dir.Delete(recursive: true); }
+    }
+
+    [LocalCodex]
     public async Task OfflineWorkflowHookReadsAndWritesChineseInTheSandbox()
     {
         var dir = Directory.CreateTempSubdirectory("ade-hook-");
@@ -26,7 +56,7 @@ public class CodexTests
                 $value = Get-Content -LiteralPath '輸入.txt' -Raw
                 Set-Content -LiteralPath '輸出.txt' -Value ($value + '已讀取') -NoNewline
                 """ });
-            var loader = new WorkflowLoader(() => "");
+            var loader = new WorkflowLoader(() => "", (_, _, _) => Task.CompletedTask);
             await loader.Hook("before_run", new("", dir.FullName, "", "", "", ""), flow, default);
             var saved = TextFileCodec.Decode(await File.ReadAllBytesAsync(output));
             Assert.Equal("UTF-8", saved.Format.Name);

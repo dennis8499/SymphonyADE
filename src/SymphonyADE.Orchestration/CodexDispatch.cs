@@ -202,12 +202,12 @@ public sealed partial class Engine
 
     public async Task CheckHook(string cwd, RunSettings settings, CancellationToken ct)
     {
-        if (environment == null) return;
+        if (environment == null) throw new CodexBlockedException(CodexState.PolicyBlocked, "無法驗證 Hook 的 Codex 權限。");
         var id = Jobs.Values.FirstOrDefault(j => j.Work?.Path == cwd)?.Project.Id ?? 0;
         var report = await Probe(id, cwd, settings, ct);
         if (!report.CanRun || !report.HooksAllowed)
             throw new CodexBlockedException(report.CanRun ? CodexState.PolicyBlocked : report.State,
-                report.CanRun ? "企業政策無法保證工作流程 Hook 在離線工作目錄內執行，已停止。" : report.Message);
+                report.CanRun ? "Codex 權限設定或管理政策無法保證工作流程 Hook 在離線工作目錄內執行，已停止。" : report.Message);
     }
 
     void CheckTransport(long id, CodexReadiness initial, CodexReadiness actual)
