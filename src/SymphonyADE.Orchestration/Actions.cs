@@ -14,6 +14,9 @@ public sealed partial class Engine
     public void Invalidate(string key) { opened.Remove(key); previews.Remove(key); }
     public bool CanEdit(string key) => Eligible(key) && !reserved.Contains(key) && Jobs.TryGetValue(key, out var job) &&
         job.Phase == Phase.Editing && job.Work != null && !job.Removing && !job.DeletePending;
+    public bool CanSaveLocal(string key) => CanEdit(key) || !reserved.Contains(key) && !running.ContainsKey(key) &&
+        Jobs.TryGetValue(key, out var job) && job.Phase == Phase.Ineligible && job.Work != null && job.CleanedAt == null &&
+        job.Mr == null && !job.Pushed && !job.PostPending && !job.Removing && !job.Deleting && !job.DeletePending;
 
     async Task Exclusive(string key, Func<Job, CancellationToken, Task> action)
     {

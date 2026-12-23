@@ -609,6 +609,38 @@ public sealed class EngineTests
         Assert.NotNull(e.Pending("12:14"));
     }
 
+    [Fact]
+    public async Task DisqualifiedEditingCanSaveLocallyButCannotStartAnotherRun()
+    {
+        var f = new Fake();
+        var job = RulesTests.Job();
+        job.Mr = null;
+        job.Review = null;
+        job.Phase = Phase.Paused;
+        f.Seed.Add(job);
+        await using var e = f.Create();
+        await e.Refresh();
+        await e.Edit(job.Key);
+        Assert.True(e.CanEdit(job.Key));
+
+        f.Revoked = job.Key;
+        await e.Refresh();
+
+        Assert.Equal(Phase.Ineligible, job.Phase);
+        Assert.False(e.Eligible(job.Key));
+        Assert.False(e.CanEdit(job.Key));
+        Assert.True(e.CanSaveLocal(job.Key));
+        Assert.Throws<InvalidOperationException>(() => e.Enqueue(job.Key, "again", "main"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Edit(job.Key));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Publish(job.Key, "", "", ""));
+        Assert.Equal(0, f.Posts);
+
+        f.Offline = true;
+        await e.Refresh();
+        Assert.False(e.Fresh);
+        Assert.True(e.CanSaveLocal(job.Key));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -36,7 +36,8 @@ internal sealed partial class DesktopModel
             Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = false, ArgumentList = { root } });
             return null;
         }
-        if (!e.Eligible(key)) throw new AccessLostException("請確認 Issue 資格。");
+        if (!e.Eligible(key) && (action != "save" || !e.CanSaveLocal(key)))
+            throw new AccessLostException("請確認 Issue 資格。");
         var big5First = e.Config.Resolve(job.Project.Id).Big5First;
         if (action is "gitStatus" or "workingDiff")
         {
@@ -72,7 +73,8 @@ internal sealed partial class DesktopModel
                 throw new IOException("檔案已被其他程式修改，請重新開啟後再編輯。");
             var source = TextFileCodec.Decode(data, big5First, S(a, "encoding"));
             if (action == "read") return new { source.Text, source.Format, version };
-            if (engine != e || e.Jobs.GetValueOrDefault(key) != job || !e.CanEdit(key)) throw new InvalidOperationException("已失去寫入權限。");
+            if (engine != e || e.Jobs.GetValueOrDefault(key) != job || !e.CanSaveLocal(key))
+                throw new InvalidOperationException("目前無法保存到工作目錄。");
             if (source.Format.Name != S(a, "source"))
                 throw new IOException("解碼設定已變更，請重新確認檔案編碼。");
             var convert = S(a, "convert");

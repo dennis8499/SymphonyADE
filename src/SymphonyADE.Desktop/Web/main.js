@@ -791,7 +791,7 @@ async function syncStudio() {
     return
   }
   const canStart =
-    ['Paused', 'Review', 'Failed', 'NoChanges', 'Editing', 'Ineligible'].includes(job.phase) && !job.mr && !job.pushed
+    job.eligible && ['Paused', 'Review', 'Failed', 'NoChanges', 'Editing', 'Ineligible'].includes(job.phase) && !job.mr && !job.pushed
   const working = ['Running', 'Waiting', 'Retry', 'Queued'].includes(job.phase)
   const q = state.request
   $('waiting').hidden = !q && job.phase !== 'Waiting'
@@ -821,8 +821,8 @@ async function syncStudio() {
   }
   $('chatbuttons').innerHTML = `${deleteControl(job)}<div class="actions">${working ? btn('stop', '中斷', 'Square', 'small') : ''}
   ${canStart && job.work && job.phase !== 'Editing' ? btn('edit', '接手', 'CodeXml', 'small') : ''}
-  ${job.phase === 'Editing' ? terminalButton(job) + btn('capture', '建立審查', 'FileDiff', 'small') : ''}
-  ${job.phase === 'Review' ? btn('changes', '變更 ' + (detail.review?.files.length || 0), 'FileDiff', 'small') + btn('preview', '發佈', 'GitPullRequest', 'small') : ''}
+  ${job.phase === 'Editing' && job.eligible ? terminalButton(job) + btn('capture', '建立審查', 'FileDiff', 'small') : ''}
+  ${job.phase === 'Review' && job.eligible ? btn('changes', '變更 ' + (detail.review?.files.length || 0), 'FileDiff', 'small') + btn('preview', '發佈', 'GitPullRequest', 'small') : ''}
   ${job.phase === 'Uncertain' ? btn('reconcile', '核對 MR', 'RefreshCw', 'small', key) : ''}
   ${job.mr ? btn('link', '開啟 MR', 'ExternalLink', 'small', job.mr.url) : ''}
   ${job.phase === 'Running' ? btn('steer', '送出', 'Send', 'primary small') : canStart ? btn('resume', job.phase === 'Review' ? '要求修改' : '交給 Codex', 'Play', 'primary small') : ''}</div>`

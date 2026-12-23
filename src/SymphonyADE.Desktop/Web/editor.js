@@ -54,6 +54,8 @@ export function create(helpers) {
   const active = () => files.get(selected)
   const editable = (f) => editing && f?.kind === 'file' && !f.loading && f.format?.supported &&
     (!f.format.needsConfirmation || f.confirmed)
+  const canSave = (f) => editable(f) || job?.phase === 'Ineligible' && f?.dirty && f.kind === 'file' &&
+    !f.loading && f.format?.supported && (!f.format.needsConfirmation || f.confirmed)
   const git = gitPanel(helpers, active, updateDiff)
   const opts = {
     automaticLayout: true,
@@ -104,7 +106,7 @@ export function create(helpers) {
     $('tools').hidden = !f
     if (!f) return
     const label = f.kind === 'working' ? 'HEAD → 工作目錄' :
-      f.kind === 'review' ? '審查 · ' + f.sha.slice(0, 8) : editable(f) ? '' : '唯讀'
+      f.kind === 'review' ? '審查 · ' + f.sha.slice(0, 8) : editable(f) ? '' : canSave(f) ? '唯讀 · 僅可保存' : '唯讀'
     if (!f.before && !diff) widget?.updateOptions({ readOnly: !editable(f) })
     $('tools').innerHTML = `<span class="grow trim" title="${escape(f.path)}">${escape(f.path)}</span>
       ${f.kind === 'working' ? `<span id="diffState" class="warn trim" title="${escape(f.status)}">${escape(f.status)}</span>
@@ -114,9 +116,9 @@ export function create(helpers) {
         (f.beforeFormat && f.afterFormat ? '<small>→</small>' : '') + encodings(f.afterFormat, 'after') : encodings(f.format)}
       ${editing && f.format?.needsConfirmation && !f.confirmed ? btn('confirmBig5', '確認 Big5', '', 'small') : ''}
       ${f.kind === 'review' ? btn('feedback', '行號回饋', 'MessageSquare', 'small') +
-        btn('preview', '發佈', 'GitPullRequest', 'small') : ''}
-      ${editable(f) ? btn('save', '儲存', 'Save', 'small') +
-        `<select id="convert" aria-label="轉換編碼並儲存"><option value="" selected disabled>轉檔</option>
+        (job?.eligible ? btn('preview', '發佈', 'GitPullRequest', 'small') : '') : ''}
+      ${canSave(f) ? btn('save', '儲存', 'Save', 'small') : ''}
+      ${editable(f) ? `<select id="convert" aria-label="轉換編碼並儲存"><option value="" selected disabled>轉檔</option>
           <option value="UTF-8">轉為 UTF-8 儲存</option><option value="UTF-8 BOM">轉為 UTF-8 BOM 儲存</option></select>` +
         btn('rename', '重新命名', '', 'plain small') : ''}
       ${editing ? terminalButton(job) + btn('capture', '建立審查', 'FileDiff', 'small') : ''}`
@@ -266,7 +268,7 @@ export function create(helpers) {
   }
   async function save(convert = '') {
     const f = active()
-    if (!editable(f) || f.saving || (!f.dirty && !convert)) return
+    if (!canSave(f) || f.saving || (!f.dirty && !convert)) return
     const lines = f.after.getLineCount()
     const normalize = f.format.eol === '混合' && f.originalLines !== lines
     if (normalize && !confirm('此檔案含混合換行，行數已變更。確定統一為 CRLF 並儲存？')) return
@@ -285,7 +287,7 @@ export function create(helpers) {
     dirty()
     tabs()
     if (active() === f) tools()
-    git.visibility(true)
+    if (job.eligible) git.visibility(true)
     toast('已儲存 ' + f.path)
   }
   async function tree(parent, file = '') {
