@@ -411,8 +411,10 @@ public sealed class DesktopTests
             }
             await web.ExecuteScriptAsync("document.getElementById('url').value='https://gitlab.example.com';document.getElementById('token').value='fixture';document.getElementById('next').click()");
             await Wait("document.querySelector('[data-act=choose]')");
+            if (initial) await Shot("group-selection");
             await Click("[data-act=choose]");
             await Wait("document.querySelector('.pickProject')");
+            if (initial) await Shot("project-selection");
             await web.ExecuteScriptAsync("document.getElementById('root').value='workspace';document.querySelector('.pickProject').click();document.getElementById('next').click()");
             await Wait("document.querySelector('.item[data-act=task]')");
         }
@@ -822,6 +824,7 @@ public sealed class DesktopTests
         await Shot("deleted-issue");
         await Click(".item[data-act=task]");
         await Wait("document.querySelector('#modal[open] [data-act=start]')?.dataset.val === '3:42' && document.querySelector('#target').options.length === 2");
+        await Shot("dispatch");
         Assert.Empty(errors);
     }
 }

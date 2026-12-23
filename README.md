@@ -2,6 +2,8 @@
 
 SymphonyADE 是一套繁體中文的 Windows 桌面工作區，讓開發者從同一個 GitLab 群組挑選多個專案，監看 Codex、接手編輯，再審查及發佈草稿 Merge Request。設計參考 [Symphony SPEC.md](https://github.com/openai/symphony/blob/main/SPEC.md) 的輪詢、工作目錄與工作流程，以及 [Orca](https://github.com/stablyai/orca) 的互動式開發模式。追蹤器採用 GitLab REST API v4，整合測試使用 CE 16.11.10。
 
+第一次使用或需要逐步操作說明，請參閱[一般使用者操作手冊](docs/User-Guide.zh-TW.md)。
+
 ## 第一次使用
 
 1. 使用 Windows x64，安裝支援 `git cat-file --batch-command` 的 Git for Windows、Microsoft Edge WebView2 Runtime 和原生 Codex CLI。建議安裝 PowerShell 7。先在同一個 Windows 帳號下執行 `codex`，完成模型登入與 Windows 沙箱設定。已測試的 CLI 版本為 `0.177.4`。找不到執行檔時可在「工作區設定」指定 `codex.exe` 的完整路徑。
