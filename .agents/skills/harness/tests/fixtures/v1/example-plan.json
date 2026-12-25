@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "request": "設計兩倉調撥功能，數量不足時不准部分移轉，兩倉總量必須保持不變。",
+  "audience": "負責調撥的庫管人員",
+  "outcome": "對足額、剛好足額、不足三種情境正確更新或保留兩倉餘額。",
+  "non_goals": "資料庫併發、負數調撥及跨單位換算。",
+  "interfaces": "在 stock.py 公開 transfer(a, b, n)，輸入非負整數庫存及正整數件數，輸出 [A 餘額, B 餘額]。兩筆變化一起回傳。",
+  "risks": "不足時誤扣會使帳目錯誤。資料庫版本另需驗證交易原子性。",
+  "rollback": "此練習不持久化資料。若行為不符，停用本次新增的調撥入口並重跑原測試。",
+  "repos": [{"id":"app","path":".","mode":"change","impact":"示範庫存公開介面與其測試"}],
+  "tasks": [{"id":"TASK-1","repo":"app","action":"以公開介面測試足額、臨界值和拒絕，再實作調撥","deliverable":"可呼叫的調撥函式及回歸測試","paths":["stock.py","test_stock.py"],"depends":[],"ac":["AC-1"]}],
+  "checks": [{"id":"TEST-1","repo":"app","kind":"auto","ac":["AC-1"],"method":"經公開函式比對三組固定算例與庫存總額","threshold":"三個測試全部通過，無跳過","evidence":"unittest 的測試數、結束碼及執行摘要","argv":["{python}","-B","-m","unittest","test_stock","-v"],"count":"Ran (\\d+) tests?","minimum":3,"success":"(?m)^OK\\s*$"}]
+}

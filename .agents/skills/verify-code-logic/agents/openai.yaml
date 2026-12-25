@@ -1,0 +1,4 @@
+interface:
+  display_name: "現行程式邏輯驗證"
+  short_description: "自動列舉四組語言的函式、分支和有界路徑，核對商業規則與實測證據"
+  default_prompt: "使用 $verify-code-logic 執行 full 全案驗證，交付繁中診斷、覆蓋率、反例與待核定規則，並列出所有未驗證範圍。"

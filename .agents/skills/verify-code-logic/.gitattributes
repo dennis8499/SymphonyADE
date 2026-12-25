@@ -1,0 +1,2 @@
+# Keep the independently distributed files stable across checkouts.
+* text=auto eol=lf

@@ -1,0 +1,33 @@
+{
+  "subject": "5dfc917109493090ccfc9dfc3dd349cc27043ec529a57ed7183429a9f2dc8c79",
+  "id": "TEST-01",
+  "stage": "red",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "5dfc917109493090ccfc9dfc3dd349cc27043ec529a57ed7183429a9f2dc8c79",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {},
+    "limits": [],
+    "scope": 1,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "d77242ebaefb6c97a0dca062c061507cab2a0d9475cf040e6e06002bdde5df5a"
+  },
+  "exit": 1,
+  "output_sha256": "2afa420cc84b13c19052126e090c8e307e6d2c40dfb9113b356de50fb7c4601f",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.Tests.csproj",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "UNVERIFIED",
+  "reason": "此次執行沒有產生 TRX",
+  "count": 0
+}

@@ -1,0 +1,22 @@
+{
+  "request": "請幫我根據 Codex Multi-Agent V2 的官方最佳實踐來建立開發計畫書\n在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援\n",
+  "sources": [
+    {
+      "name": "輸入文字",
+      "kind": "text",
+      "sha256": "45e32ca2a6e3a697a80592098fb5d49ed87fce77cad5a37eb29c7bc80a44e9bc",
+      "spans": [
+        {
+          "at": "L1",
+          "start": 0,
+          "end": 42
+        },
+        {
+          "at": "L2",
+          "start": 43,
+          "end": 88
+        }
+      ]
+    }
+  ]
+}

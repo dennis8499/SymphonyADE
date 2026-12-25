@@ -1,0 +1,68 @@
+{
+  "subject": "659f0ffb5e36f4f6c04aac8af4b7c580bf1975aeceb7bffecaf09f661c61abc9",
+  "id": "TEST-06",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "659f0ffb5e36f4f6c04aac8af4b7c580bf1975aeceb7bffecaf09f661c61abc9",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [],
+    "scope": 8,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "1f6714d68ec31085e7c579d3b64b07d874f69bcfa0c70544756df778bc1dc4be"
+  },
+  "exit": 0,
+  "output_sha256": "e039dca8185f5e73274cb800dd0fdb67d6c93929fae026a85c5878305477293d",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj",
+    "--filter",
+    "FullyQualifiedName~ChildAgentActivityRendersLiveAndFromHistory",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 1,
+  "passed": 1,
+  "success_match": true,
+  "report_sha256": "4362c32bd28c6b56533241e53ce61483dc0bf57d4de4de719c4ef0e6baf9fd17",
+  "case_results": {
+    "CASE-34": {
+      "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+      "line": 44,
+      "sha256": "79ef76003cf7faeb9160e42b97ba36d0b583009a03c7106c95caeba4948e34dd",
+      "quote_hash": "a0db04729e96310e051a7492ea9e317c85154ef06f61ba7e3714144bdd6636e0",
+      "tests": [
+        "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ]
+    }
+  ],
+  "fault_results": {}
+}

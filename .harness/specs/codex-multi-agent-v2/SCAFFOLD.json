@@ -1,0 +1,294 @@
+{
+  "work": "codex-multi-agent-v2",
+  "state": "DRAFT",
+  "can_begin": false,
+  "target": "plan",
+  "uat_count": 0,
+  "source_count": 2,
+  "locations": {
+    "SRC-1": "1 · 輸入文字 L1",
+    "SRC-2": "1 · 輸入文字 L2"
+  },
+  "references": [],
+  "plan": {
+    "tasks": [
+      {
+        "id": "TASK-01",
+        "repo": "app",
+        "ac": [],
+        "claims": [],
+        "paths": [
+          ""
+        ],
+        "depends": [],
+        "action": "",
+        "deliverable": ""
+      },
+      {
+        "id": "TASK-02",
+        "repo": "app",
+        "ac": [],
+        "claims": [],
+        "paths": [
+          ""
+        ],
+        "depends": [],
+        "action": "",
+        "deliverable": ""
+      },
+      {
+        "id": "TASK-03",
+        "repo": "app",
+        "ac": [],
+        "claims": [],
+        "paths": [
+          ""
+        ],
+        "depends": [],
+        "action": "",
+        "deliverable": ""
+      }
+    ],
+    "checks": [
+      {
+        "id": "TEST-01",
+        "repo": "app",
+        "ac": [],
+        "cases": [],
+        "kind": "auto",
+        "method": "",
+        "threshold": "",
+        "evidence": "",
+        "argv": [],
+        "case_tests": {},
+        "assertions": [],
+        "faults": []
+      },
+      {
+        "id": "TEST-02",
+        "repo": "app",
+        "ac": [],
+        "cases": [],
+        "kind": "auto",
+        "method": "",
+        "threshold": "",
+        "evidence": "",
+        "argv": [],
+        "case_tests": {},
+        "assertions": [],
+        "faults": []
+      },
+      {
+        "id": "TEST-03",
+        "repo": "app",
+        "ac": [],
+        "cases": [],
+        "kind": "auto",
+        "method": "",
+        "threshold": "",
+        "evidence": "",
+        "argv": [],
+        "case_tests": {},
+        "assertions": [],
+        "faults": []
+      }
+    ],
+    "architecture": {
+      "system": {
+        "name": "",
+        "responsibility": ""
+      },
+      "actors": [],
+      "containers": [],
+      "components": [
+        {
+          "id": "CMP-FE-01",
+          "designs": [
+            "FE-01"
+          ],
+          "name": "",
+          "container": "",
+          "responsibility": ""
+        },
+        {
+          "id": "CMP-BE-01",
+          "designs": [
+            "BE-01"
+          ],
+          "name": "",
+          "container": "",
+          "responsibility": ""
+        },
+        {
+          "id": "CMP-DB-01",
+          "designs": [
+            "DB-01"
+          ],
+          "name": "",
+          "container": "",
+          "responsibility": ""
+        }
+      ],
+      "relationships": []
+    },
+    "summary_cases": [],
+    "source_map": [
+      {
+        "id": "SRC-1",
+        "quote": "請幫我根據 Codex Multi-Agent V2 的官方最佳實踐來建立開發計畫書",
+        "context": "本次授權為建立計畫書，尚未授權修改產品。"
+      },
+      {
+        "id": "SRC-2",
+        "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援",
+        "req": [
+          "REQ-1"
+        ]
+      }
+    ]
+  },
+  "ledger": {
+    "requirements": [
+      {
+        "id": "REQ-1",
+        "text": "SymphonyADE 支援 Codex CLI Multi-Agent V2 工作階段，並將子 Agent 並行控制與 SymphonyADE 主任務並行限制清楚區分。",
+        "source": "SRC-2",
+        "terms": [
+          "TERM-001",
+          "TERM-002"
+        ]
+      }
+    ],
+    "acceptance": [],
+    "claims": [],
+    "rules": [],
+    "decisions": [
+      {
+        "id": "DEC-01",
+        "kind": "behavior",
+        "question": "Q-01",
+        "source": "Q-01 選 A",
+        "text": "",
+        "reason": "",
+        "choice": "A",
+        "rule": "",
+        "case": "",
+        "args": []
+      },
+      {
+        "id": "DEC-02",
+        "kind": "behavior",
+        "question": "Q-02",
+        "source": "Q-02 選 A",
+        "text": "",
+        "reason": "",
+        "choice": "A",
+        "rule": "",
+        "case": "",
+        "args": []
+      },
+      {
+        "id": "DEC-03",
+        "kind": "behavior",
+        "question": "Q-03",
+        "source": "Q-03 選 A",
+        "text": "",
+        "reason": "",
+        "choice": "A",
+        "rule": "",
+        "case": "",
+        "args": []
+      }
+    ],
+    "development": {
+      "frontend": [
+        {
+          "id": "FE-01",
+          "repo": "app",
+          "path": "",
+          "name": "",
+          "mode": "",
+          "symbol": "",
+          "reason": "",
+          "ac": [],
+          "technical": [],
+          "fields": [],
+          "bindings": {
+            "component": [],
+            "flow": [],
+            "states": [],
+            "api": [],
+            "errors": []
+          },
+          "component": "",
+          "flow": "",
+          "states": "",
+          "api": "",
+          "errors": ""
+        }
+      ],
+      "backend": [
+        {
+          "id": "BE-01",
+          "repo": "app",
+          "path": "",
+          "name": "",
+          "mode": "",
+          "symbol": "",
+          "reason": "",
+          "ac": [],
+          "technical": [],
+          "fields": [],
+          "bindings": {
+            "endpoint": [],
+            "request": [],
+            "response": [],
+            "logic": [],
+            "access": [],
+            "errors": [],
+            "transaction": [],
+            "persistence": []
+          },
+          "endpoint": "",
+          "request": "",
+          "response": "",
+          "logic": "",
+          "access": "",
+          "errors": "",
+          "transaction": "",
+          "persistence": ""
+        }
+      ],
+      "database": [
+        {
+          "id": "DB-01",
+          "repo": "app",
+          "path": "",
+          "name": "",
+          "mode": "",
+          "symbol": "",
+          "reason": "",
+          "ac": [],
+          "technical": [],
+          "fields": [],
+          "bindings": {
+            "before": [],
+            "after": [],
+            "keys": [],
+            "indexes": [],
+            "migration": [],
+            "rollback": []
+          },
+          "before": "",
+          "after": "",
+          "keys": "",
+          "indexes": "",
+          "migration": "",
+          "rollback": ""
+        }
+      ]
+    },
+    "probes": []
+  },
+  "next": "逐段核對來源，補入獨立預期、風險、設計與測試後合併到正式輸入，再執行 doctor"
+}

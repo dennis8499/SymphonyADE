@@ -1,0 +1,3143 @@
+{
+  "work": "codex-multi-agent-v2",
+  "phase": "plan-review",
+  "state": "DRAFT",
+  "subject": "fb52ad416ff796d81abf189213526a51a88ec31f3acc49f345cf851ecb31531e",
+  "claims": {
+    "CLAIM-01": {
+      "id": "CLAIM-01",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-35"
+      ],
+      "when": "載入或編輯完整開發模式設定",
+      "then": "multi_agent_v2 預設 false 且只有明確啟用才設 true；若明確 agents.enabled=false 與 V2=true 衝突，啟動 CLI 前拒絕且不改寫使用者設定",
+      "forbidden": "範本預設啟用 V2，或靜默啟用明確停用的 agents.enabled",
+      "risk": "standard",
+      "method": "讀回設定 TOML 與一般設定控制項",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "development": [
+        "FE-01",
+        "BE-01"
+      ],
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "changes": [],
+      "assertions": [
+        {
+          "check": "TEST-01",
+          "case": "CASE-01",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn",
+          "observe": "完整開發模式預設 features.multi_agent_v2=false，勾選後只改 V2 欄位；受限模式仍關閉。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-02",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride",
+          "observe": "完整開發模式預設 features.multi_agent_v2=false，勾選後只改 V2 欄位；受限模式仍關閉。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-02",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2PreservesTheExistingFeatureFlag",
+          "observe": "完整開發模式預設 features.multi_agent_v2=false，勾選後只改 V2 欄位；受限模式仍關閉。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-35",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2RejectsExplicitlyDisabledAgentTools",
+          "observe": "模型檢查 V2=true 與明確 agents.enabled=false 衝突時拒絕且語意值仍為 false；產品測試另先保存 Advanced TOML 原字串、呼叫 Effective，並斷言拒絕前後原字串逐字相同。模型不表示原始 TOML 字串。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        }
+      ],
+      "faults": [],
+      "sources": [
+        "SRC-2"
+      ],
+      "basis": [
+        "SRC-2",
+        "DEC-01"
+      ],
+      "verified": false,
+      "implementation_reviewed": false
+    },
+    "CLAIM-02": {
+      "id": "CLAIM-02",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22"
+      ],
+      "when": "設定單一 Codex CLI 工作階段子 Agent 上限",
+      "then": "留白沿用 CLI default、正整數原值寫入",
+      "forbidden": "0、負數、非整數寫入；改變 SymphonyADE task concurrency",
+      "risk": "standard",
+      "method": "核對一般設定 draft/save、TOML 及 global/project task parallelism",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "development": [
+        "FE-01",
+        "BE-01"
+      ],
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "changes": [],
+      "assertions": [
+        {
+          "check": "TEST-01",
+          "case": "CASE-01",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn",
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-03",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers",
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-04",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled",
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-05",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsZero",
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-06",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNegativeValues",
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-07",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput",
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-08",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism",
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-01",
+          "case": "CASE-22",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNumericStringInput",
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        }
+      ],
+      "faults": [],
+      "sources": [
+        "SRC-2"
+      ],
+      "basis": [
+        "SRC-2",
+        "DEC-03"
+      ],
+      "verified": false,
+      "implementation_reviewed": false
+    },
+    "CLAIM-03": {
+      "id": "CLAIM-03",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16"
+      ],
+      "when": "主 Agent 判斷工作是否平行分派",
+      "then": "V2 可主動分派獨立有界且值得平行的工作；未開啟則不主動分派",
+      "forbidden": "派發相依或共享寫入工作",
+      "risk": "write",
+      "method": "讀取有效提示並以反例核對工作分派條件",
+      "terms": [
+        "TERM-001"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "changes": [],
+      "assertions": [
+        {
+          "check": "TEST-02",
+          "case": "CASE-09",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-02",
+          "case": "CASE-10",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-02",
+          "case": "CASE-11",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-02",
+          "case": "CASE-12",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks",
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-02",
+          "case": "CASE-13",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent",
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-02",
+          "case": "CASE-14",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork",
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-02",
+          "case": "CASE-15",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled",
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-02",
+          "case": "CASE-16",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent",
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        }
+      ],
+      "faults": [
+        {
+          "id": "FAULT-03",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+          "path": "src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+          "expected": "涉及共享寫入",
+          "result": "UNVERIFIED",
+          "receipt": null
+        }
+      ],
+      "sources": [],
+      "basis": [
+        "DEC-02"
+      ],
+      "verified": false,
+      "implementation_reviewed": false
+    },
+    "CLAIM-04": {
+      "id": "CLAIM-04",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-10",
+        "CASE-15"
+      ],
+      "when": "子 Agent 已受派工作",
+      "then": "主 Agent 等待必要結果、審閱並整合後再回覆",
+      "forbidden": "把未整合的子 Agent 結果當成最終交付",
+      "risk": "standard",
+      "method": "提示內容斷言與多路任務完成流程",
+      "terms": [
+        "TERM-001"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "changes": [],
+      "assertions": [
+        {
+          "check": "TEST-02",
+          "case": "CASE-10",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+          "observe": "主 Agent 等待合格子 Agent 結果、審閱並整合後才回覆。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-02",
+          "case": "CASE-15",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled",
+          "observe": "主 Agent 等待合格子 Agent 結果、審閱並整合後才回覆。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        }
+      ],
+      "faults": [],
+      "sources": [],
+      "basis": [
+        "DEC-02"
+      ],
+      "verified": false,
+      "implementation_reviewed": false
+    },
+    "CLAIM-05": {
+      "id": "CLAIM-05",
+      "ac": "AC-03",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-34"
+      ],
+      "when": "Codex CLI 傳送 app-server activity event",
+      "then": "核實 child event 可見且沿用 Activity JSON 持久化／重播",
+      "forbidden": "丟棄已核實 child event、誤標未知 child event或保存完整子 Agent 對話",
+      "risk": "standard",
+      "method": "事件 fixture、Store 回讀與工作台即時／歷史畫面",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "development": [
+        "BE-03"
+      ],
+      "tasks": [
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-03",
+        "TEST-06"
+      ],
+      "changes": [],
+      "assertions": [
+        {
+          "check": "TEST-03",
+          "case": "CASE-17",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible",
+          "observe": "child thread 開始／完成事件不被過濾；Activity text 保留已核實名稱／種類與狀態。",
+          "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-03",
+          "case": "CASE-18",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible",
+          "observe": "child thread 開始／完成事件不被過濾；Activity text 保留已核實名稱／種類與狀態。",
+          "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-03",
+          "case": "CASE-19",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter",
+          "observe": "child thread 開始／完成事件不被過濾；Activity text 保留已核實名稱／種類與狀態。",
+          "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-03",
+          "case": "CASE-18",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads",
+          "observe": "child thread 開始／完成事件不被過濾；Activity text 保留已核實名稱／種類與狀態。",
+          "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-03",
+          "case": "CASE-20",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays",
+          "observe": "同一 Activity JSON 經 Store 寫入和歷史讀回後文字、種類一致。",
+          "path": "tests/SymphonyADE.UnitTests/EngineTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-06",
+          "case": "CASE-34",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory",
+          "observe": "mocked history bridge 與 live WebView event 顯示相同子 Agent Activity 種類、簡短標籤和狀態。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        }
+      ],
+      "faults": [],
+      "sources": [
+        "SRC-2"
+      ],
+      "basis": [
+        "SRC-2"
+      ],
+      "verified": false,
+      "implementation_reviewed": false
+    },
+    "CLAIM-06": {
+      "id": "CLAIM-06",
+      "ac": "AC-04",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-21"
+      ],
+      "when": "宣告某 Codex CLI 版本支援 V2",
+      "then": "該版本接受實際設定組合且產生可解讀的 child event receipt，才列為支援；未知或拒絕的 key/payload 必須回報版本和原因，不得靜默降級。",
+      "forbidden": "在設定或事件不支援時靜默降級或宣稱成功",
+      "risk": "standard",
+      "method": "版本化 CLI 相容性矩陣與 sanitized runtime evidence",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "development": [
+        "FE-01",
+        "BE-01",
+        "BE-03"
+      ],
+      "tasks": [
+        "TASK-01",
+        "TASK-02",
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-04",
+        "TEST-07",
+        "TEST-08"
+      ],
+      "changes": [],
+      "assertions": [
+        {
+          "check": "TEST-04",
+          "case": "CASE-21",
+          "repo": "app",
+          "observed": null,
+          "test": "CASE-21",
+          "observe": "CLI version、既有／V2 feature key 與 concurrency key 接受結果、版本化對映、child event 欄位、拒絕時的阻擋行為。",
+          "path": null,
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-07",
+          "case": "CASE-21",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload",
+          "observe": "strict-config refusal diagnostics identify the CLI version and safe reason without raw config values or paths.",
+          "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-08",
+          "case": "CASE-21",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions",
+          "observe": "安裝中的 CLI 接受獨立 legacy/V2 flags 與子 Agent 上限；未知欄位回傳版本化拒絕原因。",
+          "path": "tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        }
+      ],
+      "faults": [],
+      "sources": [
+        "SRC-2"
+      ],
+      "basis": [
+        "SRC-2"
+      ],
+      "verified": false,
+      "implementation_reviewed": false
+    },
+    "CLAIM-07": {
+      "id": "CLAIM-07",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33"
+      ],
+      "when": "開發者在 Codex 偏好設定編輯子 Agent 上限欄位",
+      "then": "Blank removes the current-scope override; the browser numeric value must correspond to the visible input, normalize to a positive safe integer, and persist as a numeric TOML integer. Mismatched, fractional or unsafe values are rejected while preserving the prior setting.",
+      "forbidden": "把 DOM 字串直接寫成 TOML 字串或在無效輸入時覆寫既有設定",
+      "risk": "standard",
+      "method": "以 DesktopTests 的真實 WebView 表單檢查 valueAsNumber、configurationSave 與設定讀回",
+      "terms": [
+        "TERM-002"
+      ],
+      "development": [
+        "FE-01",
+        "BE-01"
+      ],
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "changes": [],
+      "assertions": [
+        {
+          "check": "TEST-05",
+          "case": "CASE-23",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-24",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-25",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-26",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-27",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-28",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-29",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-30",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-31",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-32",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        },
+        {
+          "check": "TEST-05",
+          "case": "CASE-33",
+          "repo": "app",
+          "observed": null,
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitRoundedFractionIsRejectedWithoutSaving",
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "line": null,
+          "result": "UNVERIFIED",
+          "receipt": null
+        }
+      ],
+      "faults": [],
+      "sources": [],
+      "basis": [
+        "DEC-03"
+      ],
+      "verified": false,
+      "implementation_reviewed": false
+    }
+  },
+  "feature_map": {
+    "CASE-01": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "使用完整開發範本並留白子 Agent 上限。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "使用完整開發範本並留白子 Agent 上限。",
+      "then": "multi_agent_v2=false，並無本層 concurrency key。",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn",
+          "claims": [
+            "CLAIM-01",
+            "CLAIM-02"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-02": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "啟用 V2 並留白上限。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "啟用 V2 並留白上限。",
+      "then": "V2 設為 true，CLI 上限沿用預設。",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "claims": [
+        "CLAIM-01"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride",
+          "claims": [
+            "CLAIM-01"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        },
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2PreservesTheExistingFeatureFlag",
+          "claims": [
+            "CLAIM-01"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-03": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "啟用 V2 並輸入 2。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "啟用 V2 並輸入 2。",
+      "then": "CLI 上限為 2；SymphonyADE 任務並行值不變。",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers",
+          "claims": [
+            "CLAIM-02"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-04": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "V2 關閉但填入 CLI 子 Agent 上限 1。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "V2 關閉但填入 CLI 子 Agent 上限 1。",
+      "then": "V2 保持關閉，子 Agent 上限獨立保留。",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled",
+          "claims": [
+            "CLAIM-02"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-05": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "填入 0。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "填入 0。",
+      "then": "在執行前拒絕且不保存本次設定。",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsZero",
+          "claims": [
+            "CLAIM-02"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-06": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "填入 -1。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "填入 -1。",
+      "then": "在執行前拒絕且不保存本次設定。",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNegativeValues",
+          "claims": [
+            "CLAIM-02"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-07": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "直接送入非整數型別。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "直接送入非整數型別。",
+      "then": "拒絕輸入，無 TOML 寫入。",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput",
+          "claims": [
+            "CLAIM-02"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-08": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "V2 關閉且 child limit 留白。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "V2 關閉且 child limit 留白。",
+      "then": "V2 關閉、CLI 上限沿用預設、SymphonyADE 主任務並行設定完全不變。",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism",
+          "claims": [
+            "CLAIM-02"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-22": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "A string value \"2\" reaches settings parsing from TOML or a direct configuration caller."
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "A string value \"2\" reaches settings parsing from TOML or a direct configuration caller.",
+      "then": "Reject the value before CLI validation and do not persist this settings change.",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNumericStringInput",
+          "claims": [
+            "CLAIM-02"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-35": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Advanced TOML explicitly sets features.multi_agent_v2=true and agents.enabled=false."
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "Advanced TOML explicitly sets features.multi_agent_v2=true and agents.enabled=false.",
+      "then": "Reject the incompatible configuration before CLI startup; agents.enabled remains false and child-agent tools are not automatically enabled. The product assertion separately compares the original Advanced TOML string before and after rejection and requires byte-for-byte equality.",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "claims": [
+        "CLAIM-01"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-01",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2RejectsExplicitlyDisabledAgentTools",
+          "claims": [
+            "CLAIM-01"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-09": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "工作適合平行但 V2 關閉且未明確要求。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "工作適合平行但 V2 關閉且未明確要求。",
+      "then": "主 Agent 自行完成。",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-02",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+          "claims": [
+            "CLAIM-03"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-10": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "V2 開啟，兩項獨立有界工作。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "V2 開啟，兩項獨立有界工作。",
+      "then": "可分派子 Agent，主任務等待並整合結果。",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-02",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+          "claims": [
+            "CLAIM-03",
+            "CLAIM-04"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-11": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "兩項工作會寫入同一共享檔案。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "兩項工作會寫入同一共享檔案。",
+      "then": "不分派，留給主 Agent 協調寫入。",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-02",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+          "claims": [
+            "CLAIM-03"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-12": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "後續工作需等待前項輸出。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "後續工作需等待前項輸出。",
+      "then": "按相依順序由主 Agent 處理。",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-02",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks",
+          "claims": [
+            "CLAIM-03"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-13": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "工作很短且分派成本不成比例。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "工作很短且分派成本不成比例。",
+      "then": "由主 Agent 直接完成。",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-02",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent",
+          "claims": [
+            "CLAIM-03"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-14": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "子工作沒有清楚交付邊界。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "子工作沒有清楚交付邊界。",
+      "then": "不分派，先由主 Agent 澄清或拆界。",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-02",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork",
+          "claims": [
+            "CLAIM-03"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-15": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "使用者明確要求對獨立唯讀工作分工但 V2 關閉。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "使用者明確要求對獨立唯讀工作分工但 V2 關閉。",
+      "then": "保留原明確要求分工行為。",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-02",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled",
+          "claims": [
+            "CLAIM-03",
+            "CLAIM-04"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-16": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "明確要求分工但子工作寫入同一檔案。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "明確要求分工但子工作寫入同一檔案。",
+      "then": "維持主 Agent 協調，不平行寫入。",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-02",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent",
+          "claims": [
+            "CLAIM-03"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-17": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "收到子 Agent 呼叫開始事件。"
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "收到子 Agent 呼叫開始事件。",
+      "then": "工作活動顯示子 Agent 呼叫正在執行。",
+      "ac": "AC-03",
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-03",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible",
+          "claims": [
+            "CLAIM-05"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-18": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "收到 subAgentActivity 完成事件。"
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "收到 subAgentActivity 完成事件。",
+      "then": "工作活動顯示事件種類及完成狀態。",
+      "ac": "AC-03",
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-03",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible",
+          "claims": [
+            "CLAIM-05"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        },
+        {
+          "check": "TEST-03",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads",
+          "claims": [
+            "CLAIM-05"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-19": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "收到未核實的 child-thread event type。"
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "收到未核實的 child-thread event type。",
+      "then": "不把它冒充成受支援的子 Agent 活動。",
+      "ac": "AC-03",
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-03",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter",
+          "claims": [
+            "CLAIM-05"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-20": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "收到主 thread 的一般 commandExecution。"
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "收到主 thread 的一般 commandExecution。",
+      "then": "沿用原本主任務活動處理。",
+      "ac": "AC-03",
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-03",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays",
+          "claims": [
+            "CLAIM-05"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-34": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Receive a verified subAgentActivity event for a child thread, then reopen the task history."
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "Receive a verified subAgentActivity event for a child thread, then reopen the task history.",
+      "then": "Show the same concise child-agent activity kind and status in the live stream and history replay.",
+      "ac": "AC-03",
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-06",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory",
+          "claims": [
+            "CLAIM-05"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-21": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "在宣告支援的 CLI 版本上檢查所有輸出的 multi-agent 設定（既有開關、V2 開關與子 Agent 上限），再觀測受控的獨立唯讀派工。"
+      ],
+      "given": "工作區安裝某一個宣告支援版本的 Codex CLI。",
+      "when": "在宣告支援的 CLI 版本上檢查所有輸出的 multi-agent 設定（既有開關、V2 開關與子 Agent 上限），再觀測受控的獨立唯讀派工。",
+      "then": "只有 strict-config 和實際子 Agent 生命週期事件都已證實的 CLI 版本才列為支援；若不支援，回報版本與拒絕原因且不可靜默降級。",
+      "ac": "AC-04",
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-06"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-04",
+          "repo": "app",
+          "kind": "human",
+          "test": "CASE-21",
+          "claims": [
+            "CLAIM-06"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [
+            {
+              "channel": "CLAIM-06",
+              "observed": null,
+              "result": "UNVERIFIED"
+            }
+          ]
+        },
+        {
+          "check": "TEST-07",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload",
+          "claims": [
+            "CLAIM-06"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        },
+        {
+          "check": "TEST-08",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions",
+          "claims": [
+            "CLAIM-06"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-23": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 2 in the child-agent limit number control."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 2 in the child-agent limit number control.",
+      "then": "Save numeric integer 2 and read it back unchanged.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-24": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Clear the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Clear the child-agent limit field.",
+      "then": "Remove this scope override and leave the CLI default in effect.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-25": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 0 in the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 0 in the child-agent limit field.",
+      "then": "Keep the entered text visible and do not save the settings.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-26": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter -1 in the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter -1 in the child-agent limit field.",
+      "then": "Keep the entered text visible and do not save the settings.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-27": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 0.5. The browser reports valueAsNumber as 0.5, which must not be truncated into an integer."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 0.5. The browser reports valueAsNumber as 0.5, which must not be truncated into an integer.",
+      "then": "Keep the entered value visible and do not save the settings.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-28": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 1 in the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 1 in the child-agent limit field.",
+      "then": "Save numeric integer 1 and read it back unchanged.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-29": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "The form value is 2 but the normalized integer supplied to save is 1."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "The form value is 2 but the normalized integer supplied to save is 1.",
+      "then": "Reject the mismatched value and leave the existing setting unchanged.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-30": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter Number.MAX_SAFE_INTEGER in the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter Number.MAX_SAFE_INTEGER in the child-agent limit field.",
+      "then": "Save the exact integer value and read it back unchanged.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-31": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter the first integer above Number.MAX_SAFE_INTEGER."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter the first integer above Number.MAX_SAFE_INTEGER.",
+      "then": "Keep the entered value visible and do not save the settings.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-32": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 2.0 in the step-one child-agent limit control; valueAsNumber is 2."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 2.0 in the step-one child-agent limit control; valueAsNumber is 2.",
+      "then": "Save numeric integer 2 and read it back unchanged.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    },
+    "CASE-33": {
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 2.0000000000000001; the browser reports valueAsNumber as 2.0 after numeric precision rounding."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 2.0000000000000001; the browser reports valueAsNumber as 2.0 after numeric precision rounding.",
+      "then": "Reject the exact text/value mismatch, preserve the previous setting, and do not save.",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "evidence": [
+        {
+          "check": "TEST-05",
+          "repo": "app",
+          "kind": "auto",
+          "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitRoundedFractionIsRejectedWithoutSaving",
+          "claims": [
+            "CLAIM-07"
+          ],
+          "receipt": null,
+          "result": "UNVERIFIED",
+          "observations": [],
+          "outcome": "UNVERIFIED"
+        }
+      ]
+    }
+  },
+  "architecture": {
+    "system": {
+      "name": "SymphonyADE Codex CLI 工作階段支援",
+      "responsibility": "保存每個工作區／專案的 Codex CLI 設定，提供有界主任務提示，並將 CLI 活動呈現給開發者。"
+    },
+    "actors": [
+      {
+        "id": "ACT-01",
+        "kind": "person",
+        "name": "SymphonyADE 開發者",
+        "responsibility": "調整 Codex 執行環境設定並檢視工作進度。"
+      },
+      {
+        "id": "ACT-02",
+        "kind": "external",
+        "name": "Codex CLI app-server",
+        "responsibility": "驗證設定、執行主 Agent、派生子 Agent 並送出活動事件。"
+      }
+    ],
+    "containers": [
+      {
+        "id": "CTR-01",
+        "name": "SymphonyADE 桌面應用程式",
+        "technology": ".NET、WebView2、SQLite",
+        "responsibility": "呈現設定與工作活動，產生主任務提示並保存活動紀錄。"
+      }
+    ],
+    "components": [
+      {
+        "id": "CMP-01",
+        "container": "CTR-01",
+        "name": "執行環境設定",
+        "responsibility": "編輯 V2 opt-in 與可留白的正整數子 Agent 上限，並將 UI 數字轉成設定型別。",
+        "designs": [
+          "FE-01",
+          "BE-01"
+        ]
+      },
+      {
+        "id": "CMP-02",
+        "container": "CTR-01",
+        "name": "工作提示組成器",
+        "responsibility": "依 V2 設定加入符合官方建議的分工規則。",
+        "designs": [
+          "BE-02"
+        ]
+      },
+      {
+        "id": "CMP-04",
+        "container": "CTR-01",
+        "name": "Codex 活動接收器與工作台",
+        "responsibility": "保留辨識到的子 Agent 生命週期事件並即時／歷史顯示。",
+        "designs": [
+          "BE-03"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "LINK-01",
+        "from": "ACT-01",
+        "to": "CMP-01",
+        "label": "讀取、編輯及儲存 Codex 執行環境設定",
+        "protocol": "WebView2 preferences.js / configurationDraft, configurationSave",
+        "claims": [
+          "CLAIM-01",
+          "CLAIM-02",
+          "CLAIM-07"
+        ],
+        "purpose": "開發者維護這個工作區或專案的 Codex CLI 設定"
+      },
+      {
+        "id": "LINK-02",
+        "from": "CMP-01",
+        "to": "ACT-02",
+        "label": "傳送作用域合併後的 TOML 設定並要求嚴格驗證",
+        "protocol": "codex app-server --strict-config",
+        "claims": [
+          "CLAIM-01",
+          "CLAIM-02",
+          "CLAIM-06",
+          "CLAIM-07"
+        ],
+        "purpose": "設定 CLI V2 與 CLI 工作階段子 Agent 上限"
+      },
+      {
+        "id": "LINK-03",
+        "from": "CMP-02",
+        "to": "ACT-02",
+        "label": "傳送依設定分流的主任務提示",
+        "protocol": "Codex CLI turn/start prompt",
+        "claims": [
+          "CLAIM-03",
+          "CLAIM-04"
+        ],
+        "dynamic": true,
+        "purpose": "交付經 scope 合併與 CLI 驗證的主任務提示"
+      },
+      {
+        "id": "LINK-04",
+        "from": "ACT-02",
+        "to": "CMP-04",
+        "label": "送出主任務及子 Agent 活動事件",
+        "protocol": "app-server JSON-RPC notification stream",
+        "claims": [
+          "CLAIM-05",
+          "CLAIM-06"
+        ],
+        "purpose": "讓主任務活動可識別 CLI 子 Agent 生命週期",
+        "dynamic": true
+      }
+    ]
+  },
+  "summary_cases": [
+    "CASE-01",
+    "CASE-02",
+    "CASE-03",
+    "CASE-04",
+    "CASE-05",
+    "CASE-06",
+    "CASE-07",
+    "CASE-08",
+    "CASE-09",
+    "CASE-10",
+    "CASE-11",
+    "CASE-12",
+    "CASE-13",
+    "CASE-14",
+    "CASE-15",
+    "CASE-16",
+    "CASE-17",
+    "CASE-18",
+    "CASE-19",
+    "CASE-20",
+    "CASE-21",
+    "CASE-22",
+    "CASE-23",
+    "CASE-24",
+    "CASE-25",
+    "CASE-26",
+    "CASE-27",
+    "CASE-28",
+    "CASE-29",
+    "CASE-30",
+    "CASE-31",
+    "CASE-32",
+    "CASE-33",
+    "CASE-34",
+    "CASE-35"
+  ],
+  "changes": {},
+  "guards": {
+    "matches": [],
+    "gaps": [],
+    "rules": [],
+    "observations": {}
+  },
+  "static_review": [],
+  "checklist": {
+    "SRC-1": {
+      "source": "plan.json#/source_map/0",
+      "links": []
+    },
+    "SRC-2": {
+      "source": "plan.json#/source_map/1",
+      "links": [
+        "REQ-1"
+      ]
+    },
+    "RULE-01": {
+      "source": "verification/ledger.json#/rules/0",
+      "links": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-03",
+        "CLAIM-04",
+        "CLAIM-05",
+        "CLAIM-06",
+        "SRC-2"
+      ]
+    },
+    "RULE-02": {
+      "source": "verification/ledger.json#/rules/1",
+      "links": [
+        "CLAIM-01",
+        "DEC-01"
+      ]
+    },
+    "RULE-03": {
+      "source": "verification/ledger.json#/rules/2",
+      "links": [
+        "CLAIM-03",
+        "CLAIM-04",
+        "DEC-02"
+      ]
+    },
+    "RULE-04": {
+      "source": "verification/ledger.json#/rules/3",
+      "links": [
+        "CLAIM-02",
+        "DEC-03"
+      ]
+    },
+    "RULE-05": {
+      "source": "verification/ledger.json#/rules/4",
+      "links": [
+        "CLAIM-07",
+        "DEC-03"
+      ]
+    },
+    "PROBE-01": {
+      "source": "verification/ledger.json#/probes/0",
+      "links": [
+        "CASE-01",
+        "CASE-02",
+        "RULE-02"
+      ]
+    },
+    "PROBE-02": {
+      "source": "verification/ledger.json#/probes/1",
+      "links": [
+        "CASE-10",
+        "CASE-11",
+        "RULE-03"
+      ]
+    },
+    "PROBE-03": {
+      "source": "verification/ledger.json#/probes/2",
+      "links": [
+        "CASE-01",
+        "CASE-03",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "RULE-04"
+      ]
+    },
+    "PROBE-04": {
+      "source": "verification/ledger.json#/probes/3",
+      "links": [
+        "CASE-19",
+        "CASE-20",
+        "RULE-01"
+      ]
+    },
+    "PROBE-05": {
+      "source": "verification/ledger.json#/probes/4",
+      "links": [
+        "CASE-01",
+        "CASE-02",
+        "RULE-02"
+      ]
+    },
+    "PROBE-06": {
+      "source": "verification/ledger.json#/probes/5",
+      "links": [
+        "CASE-01",
+        "CASE-02",
+        "RULE-02"
+      ]
+    },
+    "PROBE-07": {
+      "source": "verification/ledger.json#/probes/6",
+      "links": [
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "RULE-04"
+      ]
+    },
+    "PROBE-08": {
+      "source": "verification/ledger.json#/probes/7",
+      "links": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "RULE-05"
+      ]
+    },
+    "Q-01": {
+      "source": "verification/ledger.json#/questions/0",
+      "links": [
+        "SRC-2"
+      ]
+    },
+    "Q-02": {
+      "source": "verification/ledger.json#/questions/1",
+      "links": [
+        "SRC-2"
+      ]
+    },
+    "Q-03": {
+      "source": "verification/ledger.json#/questions/2",
+      "links": [
+        "SRC-2"
+      ]
+    },
+    "DEC-01": {
+      "source": "verification/ledger.json#/decisions/0",
+      "links": [
+        "CASE-01",
+        "MUT-01",
+        "Q-01",
+        "Q-01 選 A",
+        "RULE-02"
+      ]
+    },
+    "DEC-02": {
+      "source": "verification/ledger.json#/decisions/1",
+      "links": [
+        "CASE-11",
+        "FAULT-03",
+        "MUT-05",
+        "Q-02",
+        "Q-02 選 A",
+        "RULE-03"
+      ]
+    },
+    "DEC-03": {
+      "source": "verification/ledger.json#/decisions/2",
+      "links": [
+        "CASE-03",
+        "MUT-02",
+        "Q-03",
+        "Q-03 選 A",
+        "RULE-04"
+      ]
+    },
+    "TERM-001": {
+      "source": "verification/ledger.json#/language/items/0",
+      "links": [
+        "request.json"
+      ]
+    },
+    "ALIAS-001": {
+      "source": "verification/ledger.json#/language/items/1",
+      "links": [
+        "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+        "TERM-001"
+      ]
+    },
+    "ALIAS-002": {
+      "source": "verification/ledger.json#/language/items/2",
+      "links": [
+        "TERM-001",
+        "request.json"
+      ]
+    },
+    "TERM-002": {
+      "source": "verification/ledger.json#/language/items/3",
+      "links": [
+        "context.md"
+      ]
+    },
+    "TECH-001": {
+      "source": "verification/ledger.json#/language/items/4",
+      "links": [
+        "../../../src/SymphonyADE.Core/RunSettings.cs",
+        "TERM-001"
+      ]
+    },
+    "TECH-002": {
+      "source": "verification/ledger.json#/language/items/5",
+      "links": [
+        "TERM-002",
+        "context.md"
+      ]
+    },
+    "TECH-003": {
+      "source": "verification/ledger.json#/language/items/6",
+      "links": [
+        "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+        "TERM-001"
+      ]
+    },
+    "TECH-004": {
+      "source": "verification/ledger.json#/language/items/7",
+      "links": [
+        "FE-01",
+        "TERM-002"
+      ]
+    },
+    "TECH-005": {
+      "source": "verification/ledger.json#/language/items/8",
+      "links": [
+        "../../../src/SymphonyADE.Agents.Codex/CodexConfiguration.cs",
+        "TERM-001"
+      ]
+    },
+    "TECH-006": {
+      "source": "verification/ledger.json#/language/items/9",
+      "links": [
+        "../../../src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+        "TERM-001"
+      ]
+    },
+    "TECH-007": {
+      "source": "verification/ledger.json#/language/items/10",
+      "links": [
+        "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+        "TERM-002"
+      ]
+    },
+    "REQ-1": {
+      "source": "verification/ledger.json#/requirements/0",
+      "links": [
+        "TERM-001",
+        "TERM-002"
+      ]
+    },
+    "REQ-2": {
+      "source": "verification/ledger.json#/requirements/1",
+      "links": [
+        "TERM-001"
+      ]
+    },
+    "REQ-3": {
+      "source": "verification/ledger.json#/requirements/2",
+      "links": [
+        "TERM-001"
+      ]
+    },
+    "REQ-4": {
+      "source": "verification/ledger.json#/requirements/3",
+      "links": [
+        "TERM-002"
+      ]
+    },
+    "AC-01": {
+      "source": "verification/ledger.json#/acceptance/0",
+      "links": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-4"
+      ]
+    },
+    "CASE-01": {
+      "source": "verification/ledger.json#/acceptance/0/examples/0",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-02": {
+      "source": "verification/ledger.json#/acceptance/0/examples/1",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-03": {
+      "source": "verification/ledger.json#/acceptance/0/examples/2",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-04": {
+      "source": "verification/ledger.json#/acceptance/0/examples/3",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-05": {
+      "source": "verification/ledger.json#/acceptance/0/examples/4",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-06": {
+      "source": "verification/ledger.json#/acceptance/0/examples/5",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-07": {
+      "source": "verification/ledger.json#/acceptance/0/examples/6",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-08": {
+      "source": "verification/ledger.json#/acceptance/0/examples/7",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-22": {
+      "source": "verification/ledger.json#/acceptance/0/examples/8",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "CASE-35": {
+      "source": "verification/ledger.json#/acceptance/0/examples/9",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "MUT-01": {
+      "source": "verification/ledger.json#/acceptance/0/mutations/0",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "MUT-02": {
+      "source": "verification/ledger.json#/acceptance/0/mutations/1",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "MUT-03": {
+      "source": "verification/ledger.json#/acceptance/0/mutations/2",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "MUT-04": {
+      "source": "verification/ledger.json#/acceptance/0/mutations/3",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "MUT-18": {
+      "source": "verification/ledger.json#/acceptance/0/mutations/4",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "MUT-19": {
+      "source": "verification/ledger.json#/acceptance/0/mutations/5",
+      "links": [
+        "AC-01"
+      ]
+    },
+    "AC-02": {
+      "source": "verification/ledger.json#/acceptance/1",
+      "links": [
+        "REQ-3"
+      ]
+    },
+    "CASE-09": {
+      "source": "verification/ledger.json#/acceptance/1/examples/0",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "CASE-10": {
+      "source": "verification/ledger.json#/acceptance/1/examples/1",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "CASE-11": {
+      "source": "verification/ledger.json#/acceptance/1/examples/2",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "CASE-12": {
+      "source": "verification/ledger.json#/acceptance/1/examples/3",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "CASE-13": {
+      "source": "verification/ledger.json#/acceptance/1/examples/4",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "CASE-14": {
+      "source": "verification/ledger.json#/acceptance/1/examples/5",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "CASE-15": {
+      "source": "verification/ledger.json#/acceptance/1/examples/6",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "CASE-16": {
+      "source": "verification/ledger.json#/acceptance/1/examples/7",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "MUT-05": {
+      "source": "verification/ledger.json#/acceptance/1/mutations/0",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "MUT-06": {
+      "source": "verification/ledger.json#/acceptance/1/mutations/1",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "MUT-07": {
+      "source": "verification/ledger.json#/acceptance/1/mutations/2",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "MUT-08": {
+      "source": "verification/ledger.json#/acceptance/1/mutations/3",
+      "links": [
+        "AC-02"
+      ]
+    },
+    "AC-03": {
+      "source": "verification/ledger.json#/acceptance/2",
+      "links": [
+        "REQ-1"
+      ]
+    },
+    "CASE-17": {
+      "source": "verification/ledger.json#/acceptance/2/examples/0",
+      "links": [
+        "AC-03"
+      ]
+    },
+    "CASE-18": {
+      "source": "verification/ledger.json#/acceptance/2/examples/1",
+      "links": [
+        "AC-03"
+      ]
+    },
+    "CASE-19": {
+      "source": "verification/ledger.json#/acceptance/2/examples/2",
+      "links": [
+        "AC-03"
+      ]
+    },
+    "CASE-20": {
+      "source": "verification/ledger.json#/acceptance/2/examples/3",
+      "links": [
+        "AC-03"
+      ]
+    },
+    "CASE-34": {
+      "source": "verification/ledger.json#/acceptance/2/examples/4",
+      "links": [
+        "AC-03"
+      ]
+    },
+    "MUT-09": {
+      "source": "verification/ledger.json#/acceptance/2/mutations/0",
+      "links": [
+        "AC-03"
+      ]
+    },
+    "MUT-10": {
+      "source": "verification/ledger.json#/acceptance/2/mutations/1",
+      "links": [
+        "AC-03"
+      ]
+    },
+    "AC-04": {
+      "source": "verification/ledger.json#/acceptance/3",
+      "links": [
+        "REQ-1"
+      ]
+    },
+    "CASE-21": {
+      "source": "verification/ledger.json#/acceptance/3/case_id",
+      "links": [
+        "AC-04"
+      ]
+    },
+    "AC-05": {
+      "source": "verification/ledger.json#/acceptance/4",
+      "links": [
+        "REQ-4"
+      ]
+    },
+    "CASE-23": {
+      "source": "verification/ledger.json#/acceptance/4/examples/0",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-24": {
+      "source": "verification/ledger.json#/acceptance/4/examples/1",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-25": {
+      "source": "verification/ledger.json#/acceptance/4/examples/2",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-26": {
+      "source": "verification/ledger.json#/acceptance/4/examples/3",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-27": {
+      "source": "verification/ledger.json#/acceptance/4/examples/4",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-28": {
+      "source": "verification/ledger.json#/acceptance/4/examples/5",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-29": {
+      "source": "verification/ledger.json#/acceptance/4/examples/6",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-30": {
+      "source": "verification/ledger.json#/acceptance/4/examples/7",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-31": {
+      "source": "verification/ledger.json#/acceptance/4/examples/8",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-32": {
+      "source": "verification/ledger.json#/acceptance/4/examples/9",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CASE-33": {
+      "source": "verification/ledger.json#/acceptance/4/examples/10",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "MUT-11": {
+      "source": "verification/ledger.json#/acceptance/4/mutations/0",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "MUT-12": {
+      "source": "verification/ledger.json#/acceptance/4/mutations/1",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "MUT-13": {
+      "source": "verification/ledger.json#/acceptance/4/mutations/2",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "MUT-14": {
+      "source": "verification/ledger.json#/acceptance/4/mutations/3",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "MUT-15": {
+      "source": "verification/ledger.json#/acceptance/4/mutations/4",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "MUT-16": {
+      "source": "verification/ledger.json#/acceptance/4/mutations/5",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "MUT-17": {
+      "source": "verification/ledger.json#/acceptance/4/mutations/6",
+      "links": [
+        "AC-05"
+      ]
+    },
+    "CLAIM-01": {
+      "source": "verification/ledger.json#/claims/0",
+      "links": [
+        "AC-01",
+        "CASE-01",
+        "CASE-02",
+        "CASE-35",
+        "REQ-1",
+        "REQ-2"
+      ]
+    },
+    "CLAIM-02": {
+      "source": "verification/ledger.json#/claims/1",
+      "links": [
+        "AC-01",
+        "CASE-01",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "REQ-1",
+        "REQ-4"
+      ]
+    },
+    "CLAIM-03": {
+      "source": "verification/ledger.json#/claims/2",
+      "links": [
+        "AC-02",
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16",
+        "REQ-3"
+      ]
+    },
+    "CLAIM-04": {
+      "source": "verification/ledger.json#/claims/3",
+      "links": [
+        "AC-02",
+        "CASE-10",
+        "CASE-15",
+        "REQ-3"
+      ]
+    },
+    "CLAIM-05": {
+      "source": "verification/ledger.json#/claims/4",
+      "links": [
+        "AC-03",
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-34",
+        "REQ-1"
+      ]
+    },
+    "CLAIM-06": {
+      "source": "verification/ledger.json#/claims/5",
+      "links": [
+        "AC-04",
+        "CASE-21",
+        "REQ-1"
+      ]
+    },
+    "CLAIM-07": {
+      "source": "verification/ledger.json#/claims/6",
+      "links": [
+        "AC-05",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "REQ-4"
+      ]
+    },
+    "FE-01": {
+      "source": "verification/ledger.json#/development/frontend/0",
+      "links": [
+        "AC-01",
+        "AC-04",
+        "AC-05",
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07",
+        "TECH-003",
+        "TECH-004",
+        "TECH-007"
+      ]
+    },
+    "BE-01": {
+      "source": "verification/ledger.json#/development/backend/0",
+      "links": [
+        "AC-01",
+        "AC-04",
+        "AC-05",
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07",
+        "TECH-001",
+        "TECH-002",
+        "TECH-005"
+      ]
+    },
+    "BE-02": {
+      "source": "verification/ledger.json#/development/backend/1",
+      "links": [
+        "AC-02",
+        "CLAIM-03",
+        "CLAIM-04",
+        "TECH-006"
+      ]
+    },
+    "BE-03": {
+      "source": "verification/ledger.json#/development/backend/2",
+      "links": [
+        "AC-03",
+        "AC-04",
+        "CLAIM-05",
+        "CLAIM-06",
+        "TECH-005"
+      ]
+    },
+    "DB-01": {
+      "source": "verification/ledger.json#/development/database/0",
+      "links": []
+    },
+    "TASK-01": {
+      "source": "plan.json#/tasks/0",
+      "links": [
+        "AC-04",
+        "CLAIM-06"
+      ]
+    },
+    "TASK-02": {
+      "source": "plan.json#/tasks/1",
+      "links": [
+        "AC-01",
+        "AC-04",
+        "AC-05",
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07",
+        "TASK-01"
+      ]
+    },
+    "TASK-03": {
+      "source": "plan.json#/tasks/2",
+      "links": [
+        "AC-02",
+        "CLAIM-03",
+        "CLAIM-04",
+        "TASK-01",
+        "TASK-02"
+      ]
+    },
+    "TASK-04": {
+      "source": "plan.json#/tasks/3",
+      "links": [
+        "AC-03",
+        "AC-04",
+        "CLAIM-05",
+        "CLAIM-06",
+        "TASK-01",
+        "TASK-02"
+      ]
+    },
+    "TEST-01": {
+      "source": "plan.json#/checks/0",
+      "links": [
+        "AC-01",
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-35",
+        "CLAIM-01",
+        "CLAIM-02"
+      ]
+    },
+    "TEST-02": {
+      "source": "plan.json#/checks/1",
+      "links": [
+        "AC-02",
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16",
+        "CLAIM-03",
+        "CLAIM-04"
+      ]
+    },
+    "FAULT-03": {
+      "source": "plan.json#/checks/1/faults/0",
+      "links": [
+        "CLAIM-03",
+        "TEST-02"
+      ]
+    },
+    "TEST-03": {
+      "source": "plan.json#/checks/2",
+      "links": [
+        "AC-03",
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CLAIM-05"
+      ]
+    },
+    "TEST-04": {
+      "source": "plan.json#/checks/3",
+      "links": [
+        "AC-04",
+        "CASE-21",
+        "CLAIM-06"
+      ]
+    },
+    "TEST-05": {
+      "source": "plan.json#/checks/4",
+      "links": [
+        "AC-05",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CLAIM-07"
+      ]
+    },
+    "TEST-06": {
+      "source": "plan.json#/checks/5",
+      "links": [
+        "AC-03",
+        "CASE-34",
+        "CLAIM-05"
+      ]
+    },
+    "TEST-07": {
+      "source": "plan.json#/checks/6",
+      "links": [
+        "AC-04",
+        "CASE-21",
+        "CLAIM-06"
+      ]
+    },
+    "TEST-08": {
+      "source": "plan.json#/checks/7",
+      "links": [
+        "AC-04",
+        "CASE-21",
+        "CLAIM-06"
+      ]
+    },
+    "ARCH-CASES": {
+      "source": "plan.json#/summary_cases",
+      "links": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16",
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-21",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34",
+        "CASE-35"
+      ]
+    },
+    "ARCH-C1": {
+      "source": "plan.json#/architecture",
+      "links": []
+    },
+    "ARCH-C2": {
+      "source": "plan.json#/architecture",
+      "links": []
+    },
+    "ARCH-C3": {
+      "source": "plan.json#/architecture",
+      "links": [
+        "BE-01",
+        "BE-02",
+        "BE-03",
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-03",
+        "CLAIM-04",
+        "CLAIM-05",
+        "CLAIM-06",
+        "CLAIM-07",
+        "FE-01"
+      ]
+    }
+  },
+  "open_findings": {}
+}

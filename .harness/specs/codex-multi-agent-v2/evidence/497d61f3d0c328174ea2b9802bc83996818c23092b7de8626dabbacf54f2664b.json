@@ -1,0 +1,96 @@
+{
+  "subject": "478dcef435618f30bdcefcc282445bd318fe5c670b7fe04c21381dc3adcad7d9",
+  "id": "TEST-03",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "478dcef435618f30bdcefcc282445bd318fe5c670b7fe04c21381dc3adcad7d9",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "fb52ad416ff796d81abf189213526a51a88ec31f3acc49f345cf851ecb31531e"
+  },
+  "exit": 0,
+  "output_sha256": "6b135d7795e220d9996a4164fe7cec5f0a9e4498fb2e3d7fbe7d702ff867c669",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 186,
+  "passed": 186,
+  "success_match": true,
+  "report_sha256": "8d65ba4d27d131bb7936d70a2e542c83f6afccb104d2f5d8d2ea7068602e270c",
+  "case_results": {
+    "CASE-17": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible": "Passed"
+    },
+    "CASE-18": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible": "Passed",
+      "SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads": "Passed"
+    },
+    "CASE-19": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter": "Passed"
+    },
+    "CASE-20": {
+      "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+      "line": 241,
+      "sha256": "20cde2c345285fd4b6f65dd5dfed3e0c90e01318406934a3716feb547af051cc",
+      "quote_hash": "1ca3112b28eed7810489bee51a25a7f10e736fa116bbcf9dd816ed53ad613967",
+      "tests": [
+        "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible",
+        "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible",
+        "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter",
+        "SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ]
+    },
+    {
+      "path": "tests/SymphonyADE.UnitTests/EngineTests.cs",
+      "line": 201,
+      "sha256": "71ac2850d83e494cf74a878450e0a83e7e9c20855891b756b14819ad21186302",
+      "quote_hash": "29a65a20c7cd49125a9d006db21a9f0f053a0355af267bb33c6bc1225a1a3cbc",
+      "tests": [
+        "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ]
+    }
+  ],
+  "fault_results": {}
+}

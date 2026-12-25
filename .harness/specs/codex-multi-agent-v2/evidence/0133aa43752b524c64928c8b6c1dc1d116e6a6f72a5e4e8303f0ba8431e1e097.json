@@ -1,0 +1,76 @@
+{
+  "subject": "66c7ee34f517c08fc1daed29a8bcaa2178f2473b5eb54f1b19bae59bd2544c50",
+  "id": "TEST-08",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "66c7ee34f517c08fc1daed29a8bcaa2178f2473b5eb54f1b19bae59bd2544c50",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "BE-04": [
+        14
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "673b58ac5f7084881fc531e0c3a538980b33490291827835e124a44ddfafddec"
+  },
+  "exit": 0,
+  "output_sha256": "4e77aae5c7c67319edf877b03b7a1b2cbc065737f4746680d41555919b5e80d2",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.IntegrationTests/SymphonyADE.IntegrationTests.csproj",
+    "--filter",
+    "FullyQualifiedName~CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 1,
+  "passed": 1,
+  "success_match": true,
+  "report_sha256": "1c0a5b3621107f10b16cc60175b39843d8ed40d2e65af05177f380eb17b5180a",
+  "case_results": {
+    "CASE-21": {
+      "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+      "line": 90,
+      "sha256": "c4ccf85f83bc0871a9180bbc9b6d6815050bcf34dc36eeefcad92c90a2a92afc",
+      "quote_hash": "76ba887795ebd91075784ce29edd2a35e6348708349b2b8c616f37b3e55bc5c1",
+      "tests": [
+        "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions"
+      ],
+      "claims": [
+        "CLAIM-06"
+      ]
+    }
+  ],
+  "fault_results": {}
+}

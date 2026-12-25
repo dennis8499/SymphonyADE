@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {"target":"order.py::discount","text":"會員消費滿 100 元減 10 元。","expect":"amount - 10 if amount >= 100 and member else amount"},
+    {"target":"order.py::checkout","text":"結帳必須套用會員折扣。","expect":"amount - 10 if amount >= 100 and member else amount"},
+    {"target":"Dispatch.cs::Rate","text":"正數每件 2 元，其他 0 元。","expect":"2 if units > 0 else 0"},
+    {"target":"Dispatch.cs::Charge","text":"運費依有效件數計算。","expect":"2 * units if units > 0 else 0","when":"units <= 100000"},
+    {"target":"Credit.java::credit","text":"會員加 2 點，有效訂單加 3 點。","expect":"(2 if member else 0) + (3 if valid else 0)"},
+    {"target":"form.ts::allow","text":"至多 50 個 ASCII 字元。","expect":"len(value) <= 50"},
+    {"target":"state.js::next","text":"未備妥為 pending，已備妥且付款為 sent，其他 wait。","expect":"'pending' if not ready else ('sent' if paid else 'wait')"}
+  ]
+}

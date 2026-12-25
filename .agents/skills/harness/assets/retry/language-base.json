@@ -1,0 +1,78 @@
+{
+  "version": 6,
+  "sample": "合成核定，限隔離練習使用，不代表使用者決議。",
+  "entries": [
+    {
+      "item": {
+        "id": "TERM-001",
+        "name": "入庫",
+        "english": "Receipt",
+        "context": "入庫管理",
+        "definition": "將指定數量加入庫存。",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TERM-001-d7f2f377",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "241959e3c9088b4c826287c8cb116f862e7b4bf0ce356640dc74a527cd927bc2"
+      }
+    },
+    {
+      "item": {
+        "id": "TERM-002",
+        "name": "交易編號",
+        "english": "Transaction ID",
+        "context": "入庫管理",
+        "definition": "辨識同一筆請求的業務編號。",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TERM-002-d3494cd7",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "8549dacace528387856c0d5e0cc3eb53b56d829e10a1a46ab77c1a7f4655d070"
+      }
+    },
+    {
+      "item": {
+        "id": "TERM-003",
+        "name": "重送",
+        "english": "Retry",
+        "context": "入庫管理",
+        "definition": "再次送出相同交易編號的請求。",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TERM-003-608957b6",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "618e33c8a8d2afa7cd2ff9d099fdaab5cb4e054bc7634f551575304fd3afb7c4"
+      }
+    },
+    {
+      "item": {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "receive",
+        "role": "function",
+        "owner": "stock.py",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TECH-001-3757043b",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "5a61c5d330218f39085b6af99705acf0b430a571e514c74a2bb7a9bc283bd952"
+      }
+    }
+  ]
+}

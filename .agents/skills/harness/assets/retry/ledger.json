@@ -1,0 +1,283 @@
+{
+  "version": 6,
+  "kind": "feature",
+  "title": "交易重送",
+  "goal": "核對相同交易與兩筆交易的入庫總數。",
+  "current": "新建純函式，沒有既有產品。",
+  "scope": "同一品項兩次正整數等量入庫。",
+  "design": "在單次處理內按交易編號去重。",
+  "limits": "不涵蓋持久化、並行、重啟或不同品項。",
+  "sources": [
+    "request.json"
+  ],
+  "decisions": [],
+  "questions": [
+    {
+      "id": "Q-01",
+      "kind": "retry",
+      "source": "SRC-1",
+      "prompt": "同一筆交易重送應重複入庫嗎？",
+      "scenario": "期初 5 件。入庫 3 件後連線中斷，原編號重送一次。對照組使用不同編號。",
+      "observed": "模擬兩種結果，餘額 8 或 11 件。尚無既有產品。",
+      "impact": "影響庫存及入庫紀錄筆數。",
+      "options": {
+        "A": "同一編號只入庫一次",
+        "B": "每次都入庫"
+      },
+      "expectations": {
+        "A": [
+          8,
+          1
+        ],
+        "B": [
+          11,
+          2
+        ]
+      },
+      "recommend": "A",
+      "reason": "沿用原編號的重試可避免重複入庫。"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "依編號核對兩次請求，待需求單位確認重送行為。",
+      "source": "SRC-1",
+      "terms": [
+        "TERM-001",
+        "TERM-002",
+        "TERM-003"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "role": "target",
+      "check": "receive",
+      "given": "同品項期初 5 件",
+      "when": "送出兩次各 3 件的交易",
+      "then": "同一編號只增加 3 件，不同編號增加 6 件。",
+      "basis": "選項 A 的候選算例，以不同交易編號的個數計算。",
+      "transfer": false,
+      "examples": [
+        {
+          "id": "CASE-01",
+          "feature": "交易重送",
+          "steps": ["提交交易 1 入庫 3 件", "重送交易 1 入庫 3 件"],
+          "args": [
+            5,
+            3,
+            1,
+            1
+          ],
+          "expect": [
+            8,
+            1
+          ],
+          "risk": "同一筆重送",
+          "then": "結餘八件，寫入一次"
+        },
+        {
+          "id": "CASE-02",
+          "feature": "不同交易分別入庫",
+          "steps": ["提交交易 1 入庫 3 件", "提交交易 2 入庫 3 件"],
+          "args": [
+            5,
+            3,
+            1,
+            2
+          ],
+          "expect": [
+            11,
+            2
+          ],
+          "risk": "不同交易",
+          "then": "結餘十一件，寫入兩次"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-1",
+          "function": "repeat",
+          "risk": "重複入庫"
+        },
+        {
+          "id": "MUT-2",
+          "function": "merge",
+          "risk": "吞掉合法交易"
+        }
+      ],
+      "no_fields": "純函式的庫存、數量及交易編號。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01"
+      ],
+      "when": "同一筆重送",
+      "then": "結餘八件，寫入一次",
+      "forbidden": "重複入庫",
+      "risk": "retry",
+      "method": "比對餘額與寫入次數"
+    },
+    {
+      "id": "CLAIM-2",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-02"
+      ],
+      "when": "不同交易",
+      "then": "結餘十一件，寫入兩次",
+      "forbidden": "吞掉合法交易",
+      "risk": "retry",
+      "method": "比對餘額與寫入次數"
+    }
+  ],
+  "development": {
+    "frontend": [
+      {
+        "id": "FE-1",
+        "mode": "na",
+        "name": "無此層",
+        "reason": "純函式，沒有畫面或持久化。"
+      }
+    ],
+    "backend": [
+      {
+        "id": "BE-1",
+        "name": "入庫處理",
+        "mode": "new",
+        "repo": "app",
+        "path": "stock.py",
+        "symbol": "receive",
+        "reason": "保留交易識別碼。",
+        "ac": [
+          "AC-1"
+        ],
+        "fields": [],
+        "endpoint": "receive(start,units,first,second)",
+        "request": "餘額、數量、兩筆交易編號。",
+        "response": "餘額與入庫次數",
+        "logic": "以交易編號去重",
+        "access": "呼叫者提供合法參數",
+        "errors": "重送時不增加餘額",
+        "transaction": "函式內計算兩次請求",
+        "persistence": "不寫入資料庫",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "request": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "response": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "logic": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "access": {
+            "context": "輸入前提"
+          },
+          "errors": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "transaction": {
+            "context": "純函式回傳兩倉餘額，沒有資料庫交易"
+          },
+          "persistence": {
+            "context": "無儲存層"
+          }
+        },
+        "technical": [
+          "TECH-001"
+        ]
+      }
+    ],
+    "database": [
+      {
+        "id": "DB-1",
+        "mode": "na",
+        "name": "無此層",
+        "reason": "純函式，沒有畫面或持久化。"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-1",
+      "quote": "入庫後連線中斷可能重送，請依交易編號處理兩次請求。",
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2"
+      ],
+      "when": "送出兩次各 3 件的交易",
+      "then": "同一編號只增加 3 件，不同編號增加 6 件。",
+      "forbidden": "重複計入或吞掉合法交易"
+    }
+  ],
+  "probes": [
+    {
+      "id": "PROBE-01",
+      "kind": "retry",
+      "question": "Q-01"
+    }
+  ],
+  "language": {
+    "base": "4dcc995d46f3e036a1bbb50bb00f095332eb72ddecc47455eda26cd90f2be716",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TERM-001",
+        "name": "入庫",
+        "english": "Receipt",
+        "context": "入庫管理",
+        "definition": "將指定數量加入庫存。",
+        "source": "project"
+      },
+      {
+        "id": "TERM-002",
+        "name": "交易編號",
+        "english": "Transaction ID",
+        "context": "入庫管理",
+        "definition": "辨識同一筆請求的業務編號。",
+        "source": "project"
+      },
+      {
+        "id": "TERM-003",
+        "name": "重送",
+        "english": "Retry",
+        "context": "入庫管理",
+        "definition": "再次送出相同交易編號的請求。",
+        "source": "project"
+      },
+      {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "receive",
+        "role": "function",
+        "owner": "stock.py",
+        "source": "project"
+      }
+    ]
+  }
+}

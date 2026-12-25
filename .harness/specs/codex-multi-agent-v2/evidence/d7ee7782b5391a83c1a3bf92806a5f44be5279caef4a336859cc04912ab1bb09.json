@@ -1,0 +1,108 @@
+{
+  "subject": "6b3a5531ecbb5bb43d24a2821cafd5eb1d1529255d586de0487ae2665d59bef5",
+  "id": "TEST-05",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "6b3a5531ecbb5bb43d24a2821cafd5eb1d1529255d586de0487ae2665d59bef5",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [],
+    "scope": 8,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "1f6714d68ec31085e7c579d3b64b07d874f69bcfa0c70544756df778bc1dc4be"
+  },
+  "exit": 0,
+  "output_sha256": "fecb0be77a4b8205a6a18b14833e41ac3d8a74d48e01837d490d15023e1253d4",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj",
+    "--filter",
+    "FullyQualifiedName~SubAgentLimit",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 11,
+  "passed": 11,
+  "success_match": true,
+  "report_sha256": "94b181655cc77f7b72f1ff0569ec127d7f8a13949bf4ad311517e537f71da433",
+  "case_results": {
+    "CASE-23": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger": "Passed"
+    },
+    "CASE-24": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride": "Passed"
+    },
+    "CASE-25": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving": "Passed"
+    },
+    "CASE-26": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving": "Passed"
+    },
+    "CASE-27": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving": "Passed"
+    },
+    "CASE-28": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted": "Passed"
+    },
+    "CASE-29": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected": "Passed"
+    },
+    "CASE-30": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted": "Passed"
+    },
+    "CASE-31": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected": "Passed"
+    },
+    "CASE-32": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted": "Passed"
+    },
+    "CASE-33": {
+      "SymphonyADE.Tests.DesktopTests.SubAgentLimitRoundedFractionIsRejectedWithoutSaving": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+      "line": 54,
+      "sha256": "79ef76003cf7faeb9160e42b97ba36d0b583009a03c7106c95caeba4948e34dd",
+      "quote_hash": "db9b3eb08dd40b4ea75d2a94a9baab168e3970d456879cd9ff2d08ce7c83f009",
+      "tests": [
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted",
+        "SymphonyADE.Tests.DesktopTests.SubAgentLimitRoundedFractionIsRejectedWithoutSaving"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ]
+    }
+  ],
+  "fault_results": {}
+}

@@ -1,0 +1,1092 @@
+{
+  "version": 6,
+  "kind": "feature",
+  "title": "會員資料維護",
+  "goal": "讓會員儲存最多 100 字的顯示名稱，拒絕時保留舊值。",
+  "current": "profile.html、update_profile 與 members.display_name 的現況上限均為 50 字。",
+  "scope": "兩位會員、單次修改、靜態表單、POST 與新建 SQLite。常用中英數、半形與全形空格。",
+  "design": "表單送出 displayName。後端先檢查身分，再驗證長度。成功時只更新登入者的一列資料。",
+  "limits": "輸入為會員代碼及名稱原值。0 未授權，1 小明，2 小美。-1 模擬缺鍵。回傳狀態、寫入次數、目標會員與長度。名稱全文由產品測試核對。未涵蓋瀏覽器互動、舊庫遷移、補充平面及並行。",
+  "sources": [
+    "request.json",
+    "sample/profile.html",
+    "sample/member.py",
+    "sample/schema.sql",
+    "sample/test_current.py",
+    "sample/accept_profile.py",
+    "sample/decision.txt"
+  ],
+  "decisions": [
+    {
+      "id": "DEC-01",
+      "kind": "behavior",
+      "source": "sample/decision.txt",
+      "quote": "只有半形或全形空格應視為空值，回覆 422 且不寫入。",
+      "text": "拒絕純空格，保留合法名稱原文。",
+      "reason": "避免畫面出現無法辨識的會員。",
+      "rule": "RULE-03",
+      "case": "CASE-14",
+      "args": [
+        1,
+        " "
+      ],
+      "expect": [
+        422,
+        0,
+        0,
+        0
+      ],
+      "mutation": "MUT-11",
+      "fault": "FAULT-7",
+      "outcome": "reject"
+    }
+  ],
+  "questions": [],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "顯示名稱須有可見字元，含首尾空格的原文 1 到 100 字均可儲存。",
+      "source": "會員需求第一句",
+      "terms": [
+        "TERM-001",
+        "TERM-002",
+        "TERM-003"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "未授權、缺鍵、非字串、空值、純半形或全形空格、過長均拒絕且零寫入。",
+      "source": "會員需求第二句",
+      "terms": [
+        "TERM-001",
+        "TERM-002",
+        "TERM-003"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "保留既有交易語意，例外時還原原值。",
+      "source": "sample/member.py",
+      "terms": [
+        "TERM-003"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "role": "target",
+      "check": "update",
+      "transfer": false,
+      "given": "會員 1 為小明，會員 2 為小美",
+      "feature": "修改會員名稱",
+      "when": "送出名稱異動",
+      "then": "授權且長度合規時只更新自己，其他資料不變。拒絕時不寫入。",
+      "basis": "長度以原文計。依範例決議，純半形或全形空格等同空值，有其他字元則完整保留。先檢查身分。",
+      "contracts": [
+        {
+          "name": "顯示名稱",
+          "basis": "REQ-1 必填且最多 100 字",
+          "type": "string",
+          "required": true,
+          "min_length": 1,
+          "max_length": 100,
+          "targets": {
+            "FE-1": "displayName",
+            "BE-1": "displayName",
+            "DB-1": "display_name"
+          },
+          "term": "TERM-001"
+        }
+      ],
+      "examples": [
+        {
+          "id": "CASE-01",
+          "args": [
+            1,
+            "林"
+          ],
+          "expect": [
+            200,
+            1,
+            1,
+            1
+          ],
+          "risk": "最短合法值被拒",
+          "when": "小明送出 1 字",
+          "then": "成功，寫入一次"
+        },
+        {
+          "id": "CASE-02",
+          "args": [
+            1,
+            "李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z"
+          ],
+          "expect": [
+            200,
+            1,
+            1,
+            50
+          ],
+          "risk": "舊上界回歸",
+          "when": "小明送出 50 字",
+          "then": "成功，寫入一次"
+        },
+        {
+          "id": "CASE-03",
+          "args": [
+            1,
+            "李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李aZ"
+          ],
+          "expect": [
+            200,
+            1,
+            1,
+            51
+          ],
+          "risk": "仍受舊欄寬限制",
+          "when": "小明送出 51 字",
+          "then": "成功，完整保留 51 字"
+        },
+        {
+          "id": "CASE-04",
+          "steps": ["小美開啟會員資料", "輸入 100 字", "按下儲存"],
+          "args": [
+            2,
+            "李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7Z"
+          ],
+          "expect": [
+            200,
+            1,
+            2,
+            100
+          ],
+          "risk": "上界誤判",
+          "when": "小美送出 100 字",
+          "then": "成功，只有小美變為完整的 100 字名稱"
+        },
+        {
+          "id": "CASE-05",
+          "args": [
+            1,
+            "李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z"
+          ],
+          "expect": [
+            422,
+            0,
+            0,
+            0
+          ],
+          "risk": "超長被截斷",
+          "when": "小明送出 101 字",
+          "then": "回傳 422，兩人名稱不變"
+        },
+        {
+          "id": "CASE-06",
+          "args": [
+            1,
+            ""
+          ],
+          "expect": [
+            422,
+            0,
+            0,
+            0
+          ],
+          "risk": "空字串被接受",
+          "when": "小明送出空字串",
+          "then": "回傳 422，兩人名稱不變"
+        },
+        {
+          "id": "CASE-07",
+          "args": [
+            0,
+            "李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李aZ"
+          ],
+          "expect": [
+            403,
+            0,
+            0,
+            0
+          ],
+          "risk": "拒絕仍寫入",
+          "when": "未授權者送出 51 字",
+          "then": "回傳 403，兩人名稱不變"
+        },
+        {
+          "id": "CASE-08",
+          "args": [
+            1,
+            -1
+          ],
+          "expect": [
+            422,
+            0,
+            0,
+            0
+          ],
+          "risk": "缺鍵被轉為字串",
+          "when": "小明送出空表單",
+          "then": "回傳 422，兩人名稱均不變"
+        },
+        {
+          "id": "CASE-09",
+          "args": [
+            1,
+            null
+          ],
+          "expect": [
+            422,
+            0,
+            0,
+            0
+          ],
+          "risk": "null 被接受",
+          "when": "小明送出 null",
+          "then": "回傳 422，兩人名稱均不變"
+        },
+        {
+          "id": "CASE-10",
+          "args": [
+            1,
+            42
+          ],
+          "expect": [
+            422,
+            0,
+            0,
+            0
+          ],
+          "risk": "整數被轉為字串",
+          "when": "小明送出整數 42",
+          "then": "回傳 422，兩人名稱均不變"
+        },
+        {
+          "id": "CASE-11",
+          "args": [
+            0,
+            ""
+          ],
+          "expect": [
+            403,
+            0,
+            0,
+            0
+          ],
+          "risk": "先檢查空值",
+          "when": "無權限且送出空字串",
+          "then": "回傳 403，兩人名稱均不變"
+        },
+        {
+          "id": "CASE-12",
+          "args": [
+            0,
+            "李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z"
+          ],
+          "expect": [
+            403,
+            0,
+            0,
+            0
+          ],
+          "risk": "權限檢查被長度錯誤蓋過",
+          "when": "無權限且送出 101 字",
+          "then": "回傳 403，兩人名稱均不變"
+        },
+        {
+          "id": "CASE-14",
+          "args": [
+            1,
+            " "
+          ],
+          "expect": [
+            422,
+            0,
+            0,
+            0
+          ],
+          "risk": "半形空格被視為可見名稱",
+          "when": "小明送出 ' '",
+          "then": "拒絕，零寫入"
+        },
+        {
+          "id": "CASE-15",
+          "feature": "拒絕空白名稱",
+          "steps": ["小明開啟會員資料", "輸入全形空格", "按下儲存"],
+          "args": [
+            1,
+            "　"
+          ],
+          "expect": [
+            422,
+            0,
+            0,
+            0
+          ],
+          "risk": "全形空格未拒絕",
+          "when": "小明送出 '\\u3000'",
+          "then": "顯示 INVALID_NAME，零寫入且原值不變"
+        },
+        {
+          "id": "CASE-16",
+          "args": [
+            1,
+            " 林 "
+          ],
+          "expect": [
+            200,
+            1,
+            1,
+            3
+          ],
+          "risk": "意外裁掉合法名稱兩側空格",
+          "when": "小明送出 ' 林 '",
+          "then": "原文完整寫入"
+        },
+        {
+          "id": "CASE-17",
+          "args": [
+            1,
+            "李林"
+          ],
+          "expect": [
+            200,
+            1,
+            1,
+            2
+          ],
+          "risk": "兩字名稱被誤判",
+          "when": "小明送出 '李林'",
+          "then": "原文完整寫入"
+        },
+        {
+          "id": "CASE-18",
+          "args": [
+            1,
+            "李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李"
+          ],
+          "expect": [
+            200,
+            1,
+            1,
+            99
+          ],
+          "risk": "上界前一字遭拒絕",
+          "when": "小明送出 '李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李'",
+          "then": "原文完整寫入"
+        },
+        {
+          "id": "CASE-19",
+          "args": [
+            1,
+            " 　"
+          ],
+          "expect": [
+            422,
+            0,
+            0,
+            0
+          ],
+          "risk": "混用半形與全形空格被接受",
+          "when": "小明送出 ' \\u3000'",
+          "then": "拒絕，零寫入"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-1",
+          "function": "old_column",
+          "risk": "仍保留 50 字上限"
+        },
+        {
+          "id": "MUT-2",
+          "function": "reject_exact",
+          "risk": "拒絕剛好 100 字"
+        },
+        {
+          "id": "MUT-3",
+          "function": "write_denied",
+          "risk": "未授權仍寫入"
+        },
+        {
+          "id": "MUT-4",
+          "function": "accept_empty",
+          "risk": "接受空字串"
+        },
+        {
+          "id": "MUT-5",
+          "function": "truncate",
+          "risk": "超長仍寫入"
+        },
+        {
+          "id": "MUT-6",
+          "function": "coerce",
+          "risk": "把缺鍵、空值或數字轉成字串"
+        },
+        {
+          "id": "MUT-7",
+          "function": "wrong_member",
+          "risk": "固定寫入會員 1"
+        },
+        {
+          "id": "MUT-8",
+          "function": "validate_first",
+          "risk": "權限檢查晚於長度拒絕"
+        },
+        {
+          "id": "MUT-9",
+          "function": "truncate_valid",
+          "risk": "只儲存合法名稱的前 50 字"
+        },
+        {
+          "id": "MUT-11",
+          "function": "accept_blank",
+          "risk": "將純空格當成有效名稱"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "req": [
+        "REQ-3"
+      ],
+      "role": "target",
+      "check": "rollback",
+      "transfer": false,
+      "given": "會員 1 原名小明，已授權",
+      "when": "寫入小林後 SQLite 觸發例外",
+      "then": "交易結束且兩人原名不變",
+      "basis": "現行 with db 交易及拒絕保留原值的規則。模型以不同代碼代表新舊名稱。",
+      "no_fields": "測試交易原子性，沿用 AC-1 欄位。",
+      "examples": [
+        {
+          "id": "CASE-13",
+          "args": [
+            1,
+            2,
+            true
+          ],
+          "expect": 1,
+          "risk": "寫入例外仍保留部分異動"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-10",
+          "risk": "錯誤時提交新值",
+          "function": "commit_on_failure"
+        }
+      ]
+    }
+  ],
+  "development": {
+    "frontend": [
+      {
+        "id": "FE-1",
+        "name": "編輯顯示名稱",
+        "mode": "change",
+        "ac": [
+          "AC-1"
+        ],
+        "repo": "member",
+        "path": "profile.html",
+        "symbol": "displayName",
+        "reason": "解除現有表單 50 字限制，與會員需求一致。",
+        "component": "會員資料頁的顯示名稱輸入框和儲存按鈕",
+        "flow": "輸入顯示名稱，以 HTML 原生必填及長度限制檢查，使用表單按鈕送出。",
+        "states": "靜態輸入可用且必填，未實測動態互動。",
+        "api": "POST /me/profile，表單鍵 displayName。",
+        "errors": "原生 required 拒絕空字串。純空格由伺服器回覆 422。",
+        "fields": [
+          {
+            "name": "displayName",
+            "type": "string",
+            "required": true,
+            "min_length": 1,
+            "max_length": 100
+          }
+        ],
+        "bindings": {
+          "component": [
+            "CLAIM-7"
+          ],
+          "flow": [
+            "CLAIM-7"
+          ],
+          "states": [
+            "CLAIM-7"
+          ],
+          "api": [
+            "CLAIM-7"
+          ],
+          "errors": [
+            "CLAIM-7"
+          ]
+        },
+        "technical": [
+          "TECH-001",
+          "TECH-005"
+        ]
+      }
+    ],
+    "backend": [
+      {
+        "id": "BE-1",
+        "name": "會員名稱更新處理器",
+        "mode": "change",
+        "ac": [
+          "AC-1",
+          "AC-2"
+        ],
+        "repo": "member",
+        "path": "member.py",
+        "symbol": "update_profile",
+        "reason": "保留既有身分檢查，放寬名稱長度。",
+        "endpoint": "POST /me/profile → update_profile(db, member_id, form)",
+        "request": "application/x-www-form-urlencoded，表單 DTO 為 displayName 字串。",
+        "response": "200 與完整名稱字串，拒絕時回傳狀態與錯誤碼。",
+        "logic": "先核對身分，再拒絕缺值、非字串、純半形或全形空格及長度不符的輸入。保留原文。",
+        "access": "只採用伺服器提供的已驗證會員識別碼，限本人。",
+        "errors": "403 FORBIDDEN，422 INVALID_NAME。拒絕時保留既有名稱。",
+        "transaction": "驗證完成後開啟單次更新交易，成功提交，例外回滾。",
+        "persistence": "以會員主鍵定位，將 displayName 完整寫入 members.display_name。",
+        "fields": [
+          {
+            "name": "displayName",
+            "type": "string",
+            "required": true,
+            "min_length": 1,
+            "max_length": 100
+          }
+        ],
+        "bindings": {
+          "endpoint": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "request": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "response": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "logic": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "access": [
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "errors": [
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "transaction": [
+            "CLAIM-5",
+            "CLAIM-6"
+          ],
+          "persistence": [
+            "CLAIM-1",
+            "CLAIM-4"
+          ]
+        },
+        "technical": [
+          "TECH-002",
+          "TECH-005",
+          "TECH-006"
+        ]
+      }
+    ],
+    "database": [
+      {
+        "id": "DB-1",
+        "name": "members",
+        "mode": "change",
+        "ac": [
+          "AC-1"
+        ],
+        "repo": "member",
+        "path": "schema.sql",
+        "symbol": "display_name",
+        "reason": "同步擴充 SQLite 的欄寬宣告與 CHECK，避免合法名稱寫入失敗。",
+        "before": "display_name VARCHAR(50) NOT NULL，長度限制 1 到 50。",
+        "after": "放寬欄寬和長度限制，拒絕純半形或全形空格。",
+        "keys": "id INTEGER PRIMARY KEY 維持原狀，無外鍵或新關聯。",
+        "indexes": "沿用主鍵索引，顯示名稱可重複。",
+        "migration": "範例直接新建表。既有庫部署指引為先備份，交易內重建，複製後核對全部主鍵與名稱，確認無差異才換表提交。",
+        "rollback": "先停用新寫入，檢查是否有超過 50 字的值。有則保留新表並另議處置，無則依舊約束重建。",
+        "fields": [
+          {
+            "name": "display_name",
+            "type": "string",
+            "required": true,
+            "min_length": 1,
+            "max_length": 100,
+            "storage": "VARCHAR(100)",
+            "nullable": false,
+            "default": "無"
+          }
+        ],
+        "bindings": {
+          "before": {
+            "context": "既有結構"
+          },
+          "after": [
+            "CLAIM-8"
+          ],
+          "keys": {
+            "context": "沿用主鍵"
+          },
+          "indexes": {
+            "context": "無索引異動"
+          },
+          "migration": {
+            "context": "既有庫部署在範圍外"
+          },
+          "rollback": {
+            "context": "既有庫復原指引"
+          }
+        },
+        "technical": [
+          "TECH-003",
+          "TECH-004"
+        ]
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-16",
+        "CASE-17",
+        "CASE-18"
+      ],
+      "when": "本人送出合法名稱",
+      "then": "200 且回傳完整名稱",
+      "forbidden": "截斷或改寫",
+      "risk": "write",
+      "method": "比對完整回應及寫入值"
+    },
+    {
+      "id": "CLAIM-2",
+      "ac": "AC-1",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-05",
+        "CASE-06",
+        "CASE-08",
+        "CASE-09",
+        "CASE-10",
+        "CASE-14",
+        "CASE-15",
+        "CASE-19"
+      ],
+      "when": "已授權但缺鍵、非字串、空值、純半形或全形空格或過長",
+      "then": "422 INVALID_NAME，兩筆不變",
+      "forbidden": "任何寫入",
+      "risk": "write",
+      "method": "比對回應、異動數及兩筆資料"
+    },
+    {
+      "id": "CLAIM-3",
+      "ac": "AC-1",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-07",
+        "CASE-11",
+        "CASE-12"
+      ],
+      "when": "未授權，包含空值或超長",
+      "then": "403 FORBIDDEN，兩筆不變",
+      "forbidden": "先驗長度或寫入",
+      "risk": "access",
+      "method": "比對身分優先、回應與異動數"
+    },
+    {
+      "id": "CLAIM-4",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-16",
+        "CASE-17",
+        "CASE-18"
+      ],
+      "when": "合法異動",
+      "then": "只修改本人一筆",
+      "forbidden": "修改其他會員",
+      "risk": "write",
+      "method": "核對兩位會員名稱與累計寫入差"
+    },
+    {
+      "id": "CLAIM-5",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-16",
+        "CASE-17",
+        "CASE-18"
+      ],
+      "when": "完成更新",
+      "then": "提交交易",
+      "forbidden": "交易懸置",
+      "risk": "transaction",
+      "method": "檢查交易狀態及資料"
+    },
+    {
+      "id": "CLAIM-6",
+      "ac": "AC-2",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-13"
+      ],
+      "when": "更新後觸發例外",
+      "then": "回滾且交易結束",
+      "forbidden": "任何名稱異動",
+      "risk": "transaction",
+      "method": "AFTER UPDATE 觸發 RAISE(FAIL)，驗證資料與交易狀態"
+    },
+    {
+      "id": "CLAIM-7",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-04"
+      ],
+      "when": "靜態表單編輯名稱",
+      "then": "可操作、必填、上限 100，POST /me/profile",
+      "forbidden": "停用或錯誤的欄名及送出目標",
+      "risk": "standard",
+      "method": "解析表單控制項及屬性"
+    },
+    {
+      "id": "CLAIM-8",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-09",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16",
+        "CASE-17",
+        "CASE-18",
+        "CASE-19"
+      ],
+      "when": "直接寫入資料表",
+      "then": "NOT NULL，長度 1 至 100 且不得只有半形或全形空格",
+      "forbidden": "寫入不合規值或截斷",
+      "risk": "write",
+      "method": "核對宣告、合法值回讀及錯誤時原值"
+    }
+  ],
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-1",
+      "quote": "會員顯示名稱必填",
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2",
+        "CLAIM-7",
+        "CLAIM-8"
+      ],
+      "when": "輸入名稱",
+      "then": "必須提供有效值",
+      "forbidden": "空值入庫"
+    },
+    {
+      "id": "RULE-02",
+      "source": "SRC-1",
+      "quote": "最多 100 字",
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2",
+        "CLAIM-4",
+        "CLAIM-5",
+        "CLAIM-7",
+        "CLAIM-8"
+      ],
+      "when": "名稱長度合法",
+      "then": "只更新本人並提交",
+      "forbidden": "截斷"
+    },
+    {
+      "id": "RULE-03",
+      "source": "SRC-2",
+      "quote": "空值或超長時拒絕",
+      "claims": [
+        "CLAIM-2",
+        "CLAIM-8"
+      ],
+      "when": "空值或超長",
+      "then": "拒絕並回覆 422",
+      "forbidden": "寫入"
+    },
+    {
+      "id": "RULE-04",
+      "source": "SRC-2",
+      "quote": "未授權",
+      "claims": [
+        "CLAIM-3"
+      ],
+      "when": "身分未確認",
+      "then": "先拒絕",
+      "forbidden": "寫入"
+    },
+    {
+      "id": "RULE-05",
+      "source": "SRC-2",
+      "quote": "不能改變資料",
+      "claims": [
+        "CLAIM-2",
+        "CLAIM-3"
+      ],
+      "when": "任何拒絕",
+      "then": "原值不變",
+      "forbidden": "任何寫入"
+    },
+    {
+      "id": "RULE-06",
+      "source": "sample/member.py",
+      "quote": "with db:",
+      "claims": [
+        "CLAIM-6"
+      ],
+      "when": "更新後例外",
+      "then": "交易回滾",
+      "forbidden": "殘留更新"
+    }
+  ],
+  "probes": [
+    {
+      "id": "PROBE-01",
+      "kind": "missing",
+      "rule": "RULE-01",
+      "case": "CASE-08",
+      "target": "AC-1/顯示名稱",
+      "arg": 1,
+      "control": "CASE-01"
+    },
+    {
+      "id": "PROBE-02",
+      "kind": "null",
+      "rule": "RULE-01",
+      "case": "CASE-09",
+      "target": "AC-1/顯示名稱",
+      "arg": 1,
+      "control": "CASE-01"
+    },
+    {
+      "id": "PROBE-03",
+      "kind": "empty",
+      "rule": "RULE-01",
+      "case": "CASE-06",
+      "target": "AC-1/顯示名稱",
+      "arg": 1,
+      "control": "CASE-01"
+    },
+    {
+      "id": "PROBE-04",
+      "kind": "space",
+      "rule": "RULE-03",
+      "case": "CASE-14",
+      "target": "AC-1/顯示名稱",
+      "arg": 1,
+      "control": "CASE-01"
+    },
+    {
+      "id": "PROBE-05",
+      "kind": "wide",
+      "rule": "RULE-03",
+      "case": "CASE-15",
+      "target": "AC-1/顯示名稱",
+      "arg": 1,
+      "control": "CASE-01"
+    },
+    {
+      "id": "PROBE-06",
+      "kind": "trim",
+      "rule": "RULE-02",
+      "case": "CASE-16",
+      "target": "AC-1/顯示名稱",
+      "arg": 1,
+      "control": "CASE-01"
+    },
+    {
+      "id": "PROBE-07",
+      "kind": "min_length",
+      "rule": "RULE-01",
+      "case": "CASE-01",
+      "target": "AC-1/顯示名稱",
+      "arg": 1,
+      "control": "CASE-06",
+      "cases": [
+        "CASE-06",
+        "CASE-01",
+        "CASE-17"
+      ]
+    },
+    {
+      "id": "PROBE-08",
+      "kind": "max_length",
+      "rule": "RULE-02",
+      "case": "CASE-04",
+      "target": "AC-1/顯示名稱",
+      "arg": 1,
+      "control": "CASE-05",
+      "cases": [
+        "CASE-18",
+        "CASE-04",
+        "CASE-05"
+      ]
+    },
+    {
+      "id": "PROBE-09",
+      "kind": "access",
+      "rule": "RULE-04",
+      "case": "CASE-11",
+      "control": "CASE-06"
+    },
+    {
+      "id": "PROBE-10",
+      "kind": "transaction",
+      "rule": "RULE-06",
+      "case": "CASE-13"
+    }
+  ],
+  "language": {
+    "base": "6f442ebca95c78852ec46644ba6ebfff123cb38dec32c2f0b7ca5e59fd139d29",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TERM-001",
+        "name": "顯示名稱",
+        "english": "Display Name",
+        "context": "會員管理",
+        "definition": "會員資料頁顯示並允許本人修改的名稱。",
+        "source": "project",
+        "distinct": [
+          "登入帳號",
+          "真實姓名"
+        ]
+      },
+      {
+        "id": "TERM-002",
+        "name": "會員",
+        "english": "Member",
+        "context": "會員管理",
+        "definition": "持有可登入帳戶並擁有個人資料的人。",
+        "source": "project"
+      },
+      {
+        "id": "TERM-003",
+        "name": "更新會員資料",
+        "english": "Update Profile",
+        "context": "會員管理",
+        "definition": "核對身分及欄位後，以單一交易更新登入者的資料。",
+        "source": "project"
+      },
+      {
+        "id": "ALIAS-001",
+        "term": "TERM-001",
+        "name": "暱稱",
+        "source": "project"
+      },
+      {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "displayName",
+        "role": "field",
+        "owner": "會員資料表單",
+        "source": "project"
+      },
+      {
+        "id": "TECH-002",
+        "term": "TERM-001",
+        "name": "displayName",
+        "role": "field",
+        "owner": "更新資料請求",
+        "source": "project"
+      },
+      {
+        "id": "TECH-003",
+        "term": "TERM-001",
+        "name": "display_name",
+        "role": "field",
+        "owner": "members",
+        "source": "project"
+      },
+      {
+        "id": "TECH-004",
+        "term": "TERM-002",
+        "name": "members",
+        "role": "table",
+        "owner": "會員資料庫",
+        "source": "project"
+      },
+      {
+        "id": "TECH-005",
+        "term": "TERM-003",
+        "name": "POST /me/profile",
+        "role": "api",
+        "owner": "會員服務",
+        "source": "project"
+      },
+      {
+        "id": "TECH-006",
+        "term": "TERM-003",
+        "name": "update_profile",
+        "role": "function",
+        "owner": "member.py",
+        "source": "project"
+      }
+    ]
+  }
+}

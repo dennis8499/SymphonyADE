@@ -1,0 +1,10 @@
+{
+  "AC-04": {
+    "subject": "4fc08e7273e02ad34e49579823ac06057f7595b78b6136b76eaecc2ec8e16a8e",
+    "file": "verification/evidence/CASE-21.md",
+    "sha256": "5273f0716ecf039c873a9eae42fb34c44a51516b750e781c8f6161d3e037967a",
+    "by": "Codex implementation agent · 2026-12-25",
+    "observed": "CLI 0.179.0 接受 multi_agent=false、V2=true、上限 2，唯讀回合完成並出現三個 child thread；CLI 0.136.0 在 strict-config 階段拒絕啟動參數。",
+    "result": "pass"
+  }
+}

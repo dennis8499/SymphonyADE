@@ -1,0 +1,891 @@
+{
+  "subject": "e1985be4134ed11b8841261a32c9d7e6620828f7e0105f48fc9fcae8c111ad20",
+  "by": "Codex independent plan reviewer",
+  "mode": "independent",
+  "verdict": "PASS",
+  "summary": "PASS：重新審查 e1985be4… revision 的 124 個必要 ID。Q-01/02/03 與固定案例、三層設計及任務映射一致；TEST-02/03 的 runtime channel 綁定具名測試和 CASE，TEST-02 現在明確驗證等待、審閱、整合；TEST-08 描述已與實際 Validate 入口一致。",
+  "derivation": "我從原始需求及核定決議重新推導：V2 預設 opt-in；啟用後只提示主 Agent 分派獨立、有界、非小型且無共享寫入／相依工作的任務，並等待、審閱、整合結果；一般設定的子 Agent 上限留白時沿用 CLI 預設且不改 SymphonyADE 任務並行。再核對官方設定差異、CLI strict-config/版本閘門、TOML 與 DOM 數值型別、子 thread event routing、Activity persistence/history、資料庫不遷移依據、TEST-01..08 對照和 C1-C3。新 revision 的 TEST-02 runtime predicate 對同一具名 CASE-10 測試量測獨立、有界、等待、審閱、整合提示；TEST-03 runtime predicate 對 CASE-19 量測 child route 後的可見開始狀態。",
+  "challenges": "我以 V2 預設打開、舊 multi_agent flag 被改寫、明確 agents.enabled=false 被靜默啟用、相依／共享寫入／小型／無界工作被分派、主 Agent 未等待或審閱、child events 被 primary filter 丟棄或未知事件冒充、事件不持久化／不顯示、DOM numeric rounding/type mismatch、unsupported CLI 靜默降級等反例挑戰設計。逐項對照 35 個 CASE、10+ mutations、TEST-01..08 與固定 runtime channel 規格；TEST-02/03 的 FQN 都列在其所屬 case_tests 並連到相應 CLAIM。",
+  "limits": "這輪是第 06 階段計畫審查；我沒有執行產品測試或 Codex CLI。TEST-02/03 的 runtime channel 是本版對未來同版測試收據的要求，這份計畫審查不冒充該收據。AC-04 仍是實作時的 strict-config 與 runtime 事件相容性閘門；目前 CASE-21 證據只列 CLI 0.179.0 為已核實版本，任何新增版本仍須先取得同版設定與事件證據。",
+  "coverage": {
+    "SRC-1": {
+      "judgment": "開發計畫是原始交付目標，來源句只授權規劃工作。",
+      "evidence": {
+        "file": "request.json",
+        "quote": "請幫我根據 Codex Multi-Agent V2 的官方最佳實踐來建立開發計畫書"
+      }
+    },
+    "SRC-2": {
+      "judgment": "成果範圍明確落在 SymphonyADE 對 Codex CLI V2 的支援。",
+      "evidence": {
+        "file": "request.json",
+        "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援"
+      }
+    },
+    "RULE-01": {
+      "judgment": "總規則把設定、提示派工和活動識別都納入 V2 支援。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援"
+      }
+    },
+    "RULE-02": {
+      "judgment": "預設值規則保留明確 opt-in，並能由 CASE-01 辨識。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "multi_agent_v2=false"
+      }
+    },
+    "RULE-03": {
+      "judgment": "派工規則要求獨立且有界，明確排除相依與共享寫入。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "避開相依／共享寫入並由主 Agent 整合"
+      }
+    },
+    "RULE-04": {
+      "judgment": "CLI 上限的留白語意是沿用 CLI 預設值。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "留白沿用 CLI 預設"
+      }
+    },
+    "RULE-05": {
+      "judgment": "UI 的空欄和數值轉型在 DOM 與 TOML 邊界另有規則。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "空欄移除目前設定 scope 的 override"
+      }
+    },
+    "PROBE-01": {
+      "judgment": "預設 probe 以 CASE-01 為錯誤控制並指向 opt-in。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "multi_agent_v2=false，並無本層 concurrency key。"
+      }
+    },
+    "PROBE-02": {
+      "judgment": "共享寫入 probe 用合格獨立工作作控制，避免只驗一側。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "兩項工作會寫入同一共享檔案。"
+      }
+    },
+    "PROBE-03": {
+      "judgment": "上限 probe 把合法單位值和零、負數、小數案例對照。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "CLI 上限為 2；SymphonyADE 任務並行值不變。"
+      }
+    },
+    "PROBE-04": {
+      "judgment": "thread filter probe 對照 child event 和主 thread 活動。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "不把它冒充成受支援的子 Agent 活動。"
+      }
+    },
+    "PROBE-05": {
+      "judgment": "missing-value 探測以 V2 未設定為預設控制。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "multi_agent_v2=false，並無本層 concurrency key。"
+      }
+    },
+    "PROBE-06": {
+      "judgment": "null 探測另測未提供 V2 欄位的預設結果。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "multi_agent_v2=false，並無本層 concurrency key。"
+      }
+    },
+    "PROBE-07": {
+      "judgment": "range probe 將正整數邊界和拒絕值放在同一組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "在執行前拒絕且不保存本次設定。"
+      }
+    },
+    "PROBE-08": {
+      "judgment": "UI type-boundary probe 覆蓋空欄與輸入型別邊界。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Keep the entered value visible and do not save the settings."
+      }
+    },
+    "Q-01": {
+      "judgment": "Q-01 的核定回答選擇完整開發模式預設關閉 V2。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 維持 opt-in，完整開發模式預設關閉。"
+      }
+    },
+    "Q-02": {
+      "judgment": "Q-02 的核定回答採安全且有界的主 Agent 派工規則。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 開啟後只對獨立有界工作分派"
+      }
+    },
+    "Q-03": {
+      "judgment": "Q-03 選一般設定欄位並保留 CLI default inheritance。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "一般設定新增子 Agent 上限欄位"
+      }
+    },
+    "DEC-01": {
+      "judgment": "第一項決議把完整開發範本 V2 預設值固定為關閉。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 維持 opt-in，完整開發模式預設關閉。"
+      }
+    },
+    "DEC-02": {
+      "judgment": "第二項決議連結分派條件、避免競寫與主 Agent 整合。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "避開相依／共享寫入並由主 Agent 整合"
+      }
+    },
+    "DEC-03": {
+      "judgment": "第三項決議要求一般設定欄位，空白交給 CLI 選預設值。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "留白沿用 CLI 預設"
+      }
+    },
+    "TERM-001": {
+      "judgment": "業務詞彙定義的是 Codex CLI 的 Multi-Agent V2 協作模式。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "Codex CLI Multi-Agent V2"
+      }
+    },
+    "ALIAS-001": {
+      "judgment": "preferences.js 顯示名稱 Multi-Agent v2 對應核定業務詞。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "Multi-Agent v2"
+      }
+    },
+    "ALIAS-002": {
+      "judgment": "使用者原話的 Codex Multi-Agent V2 已核定為同一詞彙。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "Codex Multi-Agent V2"
+      }
+    },
+    "TERM-002": {
+      "judgment": "並行上限只計單一 CLI 工作階段的 spawned subagent threads。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "Concurrent subagent thread limit"
+      }
+    },
+    "TECH-001": {
+      "judgment": "V2 的技術欄位名稱直接對應 features.multi_agent_v2。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "features.multi_agent_v2"
+      }
+    },
+    "TECH-002": {
+      "judgment": "thread cap 技術名稱使用 CLI 的 agents 設定 key。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "agents.max_concurrent_threads_per_session"
+      }
+    },
+    "TECH-003": {
+      "judgment": "一般設定控制項沿用已核定的 Multi-Agent v2 標籤。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "SymphonyADE preferences.js 一般設定控制項 field Multi-Agent v2"
+      }
+    },
+    "TECH-004": {
+      "judgment": "上限控制項命名落在使用者已核定的子 Agent 詞彙。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "子 Agent 並行上限"
+      }
+    },
+    "TECH-005": {
+      "judgment": "Codex CLI app-server adapter 技術名稱定位在 CodexSession。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "Codex CLI app-server adapter class CodexSession"
+      }
+    },
+    "TECH-006": {
+      "judgment": "工作流程提示函式名稱 Resolve 與 WorkflowLoader 對應。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "WorkflowLoader function Resolve"
+      }
+    },
+    "TECH-007": {
+      "judgment": "前端 numeric conversion helper 使用核定技術符號。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "normalizePositiveSafeInteger"
+      }
+    },
+    "REQ-1": {
+      "judgment": "總需求要求分離子 Agent thread cap 與 SymphonyADE task parallelism。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "子 Agent 並行控制與 SymphonyADE 主任務並行限制清楚區分"
+      }
+    },
+    "REQ-2": {
+      "judgment": "完整開發模式的 V2 開關需要使用者明確 opt-in。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "完整開發模式保持 V2 關閉"
+      }
+    },
+    "REQ-3": {
+      "judgment": "工作分派需求要求主 Agent 保留相依和共享寫入工作。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "避免相依或共享寫入，並由主 Agent 整合結果"
+      }
+    },
+    "REQ-4": {
+      "judgment": "上限介面需讓空白繼承 CLI default 且只接受正整數。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "留白沿用 Codex CLI 預設，填寫只接受正整數"
+      }
+    },
+    "AC-01": {
+      "judgment": "設定 AC 同時涵蓋預設值、上限拒絕及明確關閉 agent tools 的衝突。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2=true 且 agents.enabled=false 時，在啟動 CLI 前拒絕"
+      }
+    },
+    "CASE-01": {
+      "judgment": "CASE-01 把 V2 accidental-on 和空白寫出數值當反例。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 預設意外開啟或留白寫成固定數字"
+      }
+    },
+    "CASE-02": {
+      "judgment": "CASE-02 保證勾選 opt-in 不會被設定轉換吞掉。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "opt-in 勾選後被吞掉"
+      }
+    },
+    "CASE-03": {
+      "judgment": "CASE-03 檢查正整數 cap 原值會完整寫入。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "正整數值未被保留"
+      }
+    },
+    "CASE-04": {
+      "judgment": "CASE-04 將 CLI child cap 和 ADE task cap 分開驗證。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "兩種並行限制被錯誤綁定"
+      }
+    },
+    "CASE-05": {
+      "judgment": "CASE-05 拒絕零值而不把它序列化成可用 cap。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "零被序列化為有效上限"
+      }
+    },
+    "CASE-06": {
+      "judgment": "CASE-06 對負數設定採拒絕分支。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "負數被接受"
+      }
+    },
+    "CASE-07": {
+      "judgment": "CASE-07 把非整數送入 TOML/domain 的輸入邊界。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "文字數字被隱式轉換造成介面／TOML 差異"
+      }
+    },
+    "CASE-08": {
+      "judgment": "CASE-08 直接檢查一般設定沒有改動主任務並行數。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "一般設定意外改變主任務併行數"
+      }
+    },
+    "CASE-22": {
+      "judgment": "CASE-22 單獨拒絕 TOML/domain 的字串數字 coercion。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "stored setting contract requires an integer"
+      }
+    },
+    "CASE-35": {
+      "judgment": "CASE-35 固定 V2 true 與 agents.enabled false；模型判定語意仍 false，TEST-01 另驗 raw TOML byte equality。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "The product assertion separately compares the original Advanced TOML string before and after rejection and requires byte-for-byte equality."
+      }
+    },
+    "MUT-01": {
+      "judgment": "MUT-01 模擬未 opt-in 就打開 V2 的預設錯誤。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 未 opt-in 即開啟。"
+      }
+    },
+    "MUT-02": {
+      "judgment": "MUT-02 對合法正整數 cap 的拒絕提供邊界挑戰。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "拒絕合法正整數上限。"
+      }
+    },
+    "MUT-03": {
+      "judgment": "MUT-03 把零值與留白混同，會被 CASE-05 擊中。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "將 0 當成留白。"
+      }
+    },
+    "MUT-04": {
+      "judgment": "MUT-04 模擬字串數字被靜默轉成整數。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "將字串數字靜默轉型。"
+      }
+    },
+    "MUT-18": {
+      "judgment": "MUT-18 刪除對 agents.enabled=false 與 V2 衝突的拒絕。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 proceeds with agents.enabled=false instead of rejecting the incompatible settings."
+      }
+    },
+    "MUT-19": {
+      "judgment": "MUT-19 仍回報拒絕但把模型中的 agents.enabled 改成 true。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "changing the modeled agents.enabled value from false to true"
+      }
+    },
+    "AC-02": {
+      "judgment": "本版 AC-02 的 unsafe dispatch guard 不變，新增的 TEST-02 threshold 明確含 wait/review/integrate 並以 runtime predicate 對照 CASE-10。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "並須明確提示主 Agent 等待、審閱及整合委派結果。"
+      }
+    },
+    "CASE-09": {
+      "judgment": "關閉 V2 且未被明確要求時主 Agent 不會自動派工。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 關閉時意外主動派工"
+      }
+    },
+    "CASE-10": {
+      "judgment": "CASE-10 對合格工作的分派與主 Agent 後續責任由具名測試核對，runtime predicate 覆蓋等待、審閱及整合文字。",
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "可分派子 Agent，主任務等待並整合結果。"
+      }
+    },
+    "CASE-11": {
+      "judgment": "兩個工作共享寫入同一檔案時仍由主 Agent 協調。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "共享寫入競爭及檔案覆蓋"
+      }
+    },
+    "CASE-12": {
+      "judgment": "相依步驟須按順序處理而不平行啟動。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "相依步驟被同時啟動"
+      }
+    },
+    "CASE-13": {
+      "judgment": "短工作因協調成本不成比例而留在主 Agent。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "小型工作額外耗費 token 和協調時間"
+      }
+    },
+    "CASE-14": {
+      "judgment": "沒有清楚邊界的工作不符合分派條件。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "範圍不清的工作造成重疊探索"
+      }
+    },
+    "CASE-15": {
+      "judgment": "V2 off 時既有明確且安全的分工要求仍被保留。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 關閉時明確且安全的要求被忽略"
+      }
+    },
+    "CASE-16": {
+      "judgment": "明確要求不能讓共享寫入任務進入不安全併行。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "明確要求仍造成共享寫入競爭"
+      }
+    },
+    "MUT-05": {
+      "judgment": "MUT-05 放行共享檔案寫入，可由 CASE-11/16 區分。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "共享檔案仍被多個子 Agent 同時修改。"
+      }
+    },
+    "MUT-06": {
+      "judgment": "MUT-06 讓後續依賴步驟提前派工，對應 CASE-12。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "相依工作被並行分派。"
+      }
+    },
+    "MUT-07": {
+      "judgment": "MUT-07 移除 V2 off 的 explicit-only guard。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 關閉時主動分工。"
+      }
+    },
+    "MUT-08": {
+      "judgment": "MUT-08 把短任務的派工成本反轉成錯誤併行。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "短工作承受不必要派工成本。"
+      }
+    },
+    "AC-03": {
+      "judgment": "事件 AC 同時要求 child allowlist、安全忽略未知項和歷史顯示。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "即時及歷史顯示一致，不保存完整子 Agent 對話。"
+      }
+    },
+    "CASE-17": {
+      "judgment": "已辨識的 collabAgentToolCall child start 不應被主 thread filter 丟棄。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "collabAgentToolCall"
+      }
+    },
+    "CASE-18": {
+      "judgment": "subAgentActivity completion 要保留種類與完成狀態。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "subAgentActivity 完成事件"
+      }
+    },
+    "CASE-19": {
+      "judgment": "CASE-19 的 event-filter 情境由指定 FQN 覆蓋；新的 runtime channel確認 child thread route 後產生可見開始活動，unknown event 另有負向 assertion。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "不把它冒充成受支援的子 Agent 活動。"
+      }
+    },
+    "CASE-20": {
+      "judgment": "主 thread commandExecution 保持原有 primary activity route。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "主 thread 的一般 commandExecution"
+      }
+    },
+    "CASE-34": {
+      "judgment": "live stream 與重新開啟的 history 顯示同一精簡子 Agent 活動。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Show the same concise child-agent activity kind and status in the live stream and history replay."
+      }
+    },
+    "MUT-09": {
+      "judgment": "MUT-09 會在 child routing 前丟棄事件，CASE-34 一併檢查 history。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "child thread event 在 route 前被丟棄。"
+      }
+    },
+    "MUT-10": {
+      "judgment": "MUT-10 將未知事件冒充為 Agent 活動，破壞 allowlist。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "未知事件被冒充為子 Agent 活動。"
+      }
+    },
+    "AC-04": {
+      "judgment": "版本支援需同時具 strict-config 接受證據和 child lifecycle receipt。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "只有 strict-config 和實際子 Agent 生命週期事件都已證實的 CLI 版本才列為支援"
+      }
+    },
+    "CASE-21": {
+      "judgment": "CASE-21 有效收據目前只證明 0.179.0，並記錄 0.136.0 的拒絕。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "CLI 0.179.0 接受 multi_agent=false、V2=true"
+      }
+    },
+    "AC-05": {
+      "judgment": "前端 AC 把 raw input、valueAsNumber 與 numeric TOML integer 分開驗證。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "a positive safe integer matching the displayed numeric input"
+      }
+    },
+    "CASE-23": {
+      "judgment": "可見文字 2 必須儲存為 numeric integer 2 並讀回。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Save numeric integer 2 and read it back unchanged."
+      }
+    },
+    "CASE-24": {
+      "judgment": "空欄移除目前 scope override，不寫固定數值。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Remove this scope override and leave the CLI default in effect."
+      }
+    },
+    "CASE-25": {
+      "judgment": "零值保留在畫面並阻止 save。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Keep the entered text visible and do not save the settings."
+      }
+    },
+    "CASE-26": {
+      "judgment": "負值不能寫成子 Agent concurrency 設定。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "A negative child-agent limit is stored."
+      }
+    },
+    "CASE-27": {
+      "judgment": "valueAsNumber 0.5 不得被截斷成整數。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "The browser reports valueAsNumber as 0.5"
+      }
+    },
+    "CASE-28": {
+      "judgment": "正整數下界 1 是有效且可讀回的值。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "The smallest positive integer is rejected at the lower boundary."
+      }
+    },
+    "CASE-29": {
+      "judgment": "WebView mismatch fixture 以 input.value=2/valueAsNumber=1 驗證拒絕。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "The form value is 2 but the normalized integer supplied to save is 1."
+      }
+    },
+    "CASE-30": {
+      "judgment": "Number.MAX_SAFE_INTEGER 在正整數上界內需精確寫回。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "The largest JavaScript safe integer is incorrectly rejected."
+      }
+    },
+    "CASE-31": {
+      "judgment": "上界下一個整數超出安全範圍而不得保存。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Enter the first integer above Number.MAX_SAFE_INTEGER."
+      }
+    },
+    "CASE-32": {
+      "judgment": "2.0 的可見整數表示應正規化並讀回 2。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Enter 2.0 in the step-one child-agent limit control; valueAsNumber is 2."
+      }
+    },
+    "CASE-33": {
+      "judgment": "高精度小數雖四捨五入到 2.0，仍因 raw mismatch 拒絕。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "the browser reports valueAsNumber as 2.0 after numeric precision rounding"
+      }
+    },
+    "MUT-11": {
+      "judgment": "MUT-11 錯誤拒絕可見欄位的合法整數輸入。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Reject the valid integer typed into the visible number control."
+      }
+    },
+    "MUT-12": {
+      "judgment": "MUT-12 把 blank 當成固定上限而非移除 override。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Turn a blank UI value into a fixed child-agent limit."
+      }
+    },
+    "MUT-13": {
+      "judgment": "MUT-13 截斷 fractional UI number，違反正整數契約。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Silently truncate a fractional UI number into an integer."
+      }
+    },
+    "MUT-14": {
+      "judgment": "MUT-14 信任 parser 結果而忽略可見字串不匹配。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Persist a normalized integer that does not match the visible input text."
+      }
+    },
+    "MUT-15": {
+      "judgment": "MUT-15 接受安全整數上界之外的數值。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Accept a value beyond JavaScript safe-integer precision."
+      }
+    },
+    "MUT-16": {
+      "judgment": "MUT-16 錯把 browser-valid 2.0 表示視為無效。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Reject a browser-valid whole-number decimal representation such as 2.0."
+      }
+    },
+    "MUT-17": {
+      "judgment": "MUT-17 信任 IEEE-754 rounding 並存入不對應的 2。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "accept a high-precision fractional input as integer 2."
+      }
+    },
+    "CLAIM-01": {
+      "judgment": "V2 opt-in claim 同時要求衝突拒絕並避免靜默改 enabled。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "啟動 CLI 前拒絕且不改寫使用者設定"
+      }
+    },
+    "CLAIM-02": {
+      "judgment": "child limit claim 使用 CLI inheritance，且禁止改變 ADE task concurrency。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "改變 SymphonyADE task concurrency"
+      }
+    },
+    "CLAIM-03": {
+      "judgment": "V2 關閉保留明確要求才派工；V2 開啟的安全工作規則由 CASE-09..16 覆蓋，TEST-02 runtime predicate 綁定 CASE-10 prompt。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 可主動分派獨立有界且值得平行的工作"
+      }
+    },
+    "CLAIM-04": {
+      "judgment": "本版 TEST-02 具名測試與 runtime predicate 都要求主 Agent 等待子 Agent 完成、審閱結果並整合，補足前版缺少的等待／審閱斷言。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "主 Agent 等待必要結果、審閱並整合後再回覆"
+      }
+    },
+    "CLAIM-05": {
+      "judgment": "event claim 由解析／隱私／Store replay 與 WebView live-history 測試支援；TEST-03 runtime channel 量測 child route 的可見開始狀態。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "即時及歷史顯示一致，不保存完整子 Agent 對話。"
+      }
+    },
+    "CLAIM-06": {
+      "judgment": "CLI support claim 仍要求設定接受與 child event receipt；TEST-08 僅驗 Validate，Start wrapper 由 C4 核對。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "接受實際設定組合且產生可解讀的 child event receipt"
+      }
+    },
+    "CLAIM-07": {
+      "judgment": "UI claim 對 raw/valueAsNumber 對應、安全整數和數值 TOML 提出同一契約。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "persist as a numeric TOML integer"
+      }
+    },
+    "FE-01": {
+      "judgment": "FE design 把空欄、DOM text、valueAsNumber 和 safe integer 轉換列入資料流。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "normalizePositiveSafeInteger"
+      }
+    },
+    "BE-01": {
+      "judgment": "backend configuration design 對 conflict、strict-config 和 TOML 型別分開檢查。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2=true 且明確 agents.enabled=false 時在啟動 CLI 前拒絕"
+      }
+    },
+    "BE-02": {
+      "judgment": "WorkflowLoader prompt design 對 V2 on/off 分支都保留對應派工政策。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 開啟時允許主 Agent 主動分派獨立"
+      }
+    },
+    "BE-03": {
+      "judgment": "adapter event design allowlist lifecycle fields，且經既有 Activity persistence。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "經 Engine.Log → IStateStore.Log 寫入 Activity JSON"
+      }
+    },
+    "DB-01": {
+      "judgment": "不遷移理由是沿用 Activity kind/text 和 events.body JSON。",
+      "evidence": {
+        "file": "context.md",
+        "quote": "events.body"
+      }
+    },
+    "TASK-01": {
+      "judgment": "先以版本化 strict-config 和真實 child event 決定 CLI 支援矩陣。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "具 CLI 版本、公開設定對照、strict-config 結果、實際事件欄位及限制的相容性證據。"
+      }
+    },
+    "TASK-02": {
+      "judgment": "設定實作包含 valueAsNumber 正規化、scope inheritance 和無效值拒存。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "沿用 workspace/project scope，不改變 SymphonyADE 主任務並行欄位"
+      }
+    },
+    "TASK-03": {
+      "judgment": "TASK-03 仍在 TASK-01/02 後修改提示；其測試現對 CASE-10 的 wait/review/integrate 責任有具名斷言及 runtime channel。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "等待結果並由主 Agent 整合"
+      }
+    },
+    "TASK-04": {
+      "judgment": "事件路徑依 verified samples 串到既有 Activity 及 history。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "確認即時和歷史顯示同值，不保存完整子 Agent 對話。"
+      }
+    },
+    "TEST-01": {
+      "judgment": "unit plan maps every settings case including CASE-35; it separately requires enabled=false remain false and original TOML byte equality.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "Advanced TOML 拒絕前後 byte-for-byte 相同"
+      }
+    },
+    "TEST-02": {
+      "judgment": "TEST-02 對八個 delegation cases 有具名映射；CASE-10 的 FQN 輸出 v2_delegation_prompt_present=true，且測試及 threshold 現明列等待、審閱、整合。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "具名測試核對主 Agent 等待子 Agent 完成、審閱結果並整合的責任。"
+      }
+    },
+    "FAULT-03": {
+      "judgment": "the mutant changes the shared-write instruction and the named test checks that exact safety concept.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "不要分派小型、相依或涉及共享寫入的工作。"
+      }
+    },
+    "TEST-03": {
+      "judgment": "TEST-03 的 runtime schema 綁定 CASE-19 FQN 與布林預期 true；同項仍含 start/completion、unknown filter、primary route 和 Store replay cases。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "child_activity_routed"
+      }
+    },
+    "TEST-04": {
+      "judgment": "manual AC-04 scope requires each supported version to accept config and emit parseable lifecycle events.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "在隔離工作目錄中檢查既有 features.multi_agent、V2 flag、agents.max_concurrent_threads_per_session 的 TOML 組合"
+      }
+    },
+    "TEST-05": {
+      "judgment": "Desktop WebView suite covers all eleven raw/number cases and numeric TOML readback.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "numeric TOML integer"
+      }
+    },
+    "TEST-06": {
+      "judgment": "live and history rendering has its own DesktopTests FQN and CASE-34 mapping.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory"
+      }
+    },
+    "TEST-07": {
+      "judgment": "version diagnostic fixture has explicit allow/reject boundary at 0.179.0 and 0.180.0.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "unknown field 只回報欄位名；0.179.0 通過版本閘門、0.180.0 被拒絕。"
+      }
+    },
+    "TEST-08": {
+      "judgment": "TEST-08 現描述安裝 CLI 對公開 CodexSession.Validate 的 strict-config 驗證；實際 Start wrapper 由 C4 review，不宣稱此測試呼叫 wrapper。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "直接呼叫 CodexSession.Validate"
+      }
+    },
+    "ARCH-CASES": {
+      "judgment": "representative architecture cases include the explicit disabled-tools conflict and its rejection result.",
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "Advanced TOML explicitly sets features.multi_agent_v2=true and agents.enabled=false."
+      }
+    },
+    "ARCH-C1": {
+      "judgment": "system responsibility names settings, bounded prompts and rendered CLI activity as the target system scope.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "保存每個工作區／專案的 Codex CLI 設定，提供有界主任務提示"
+      }
+    },
+    "ARCH-C2": {
+      "judgment": "the container boundary includes the desktop application technologies and SQLite ownership.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": ".NET、WebView2、SQLite"
+      }
+    },
+    "ARCH-C3": {
+      "judgment": "C3 將提示與 CLI、事件 stream 與活動 receiver 建模為外部關係；TEST-02/03 現各有對應同版 runtime channel 規格。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "送出主任務及子 Agent 活動事件"
+      }
+    }
+  },
+  "resolutions": {},
+  "findings": [],
+  "reference_hashes": {
+    "request.json": "dc0b89becde7d8381fabd04a85be538544d02747407184a397e1e2b52c23d35d",
+    "verification/ledger.json": "b39d1c18332f9a4f4c96b7f35ed93146304fa2ab7917a0a2bf3b87e77819489f",
+    "GLOSSARY.md": "55f1444c7111f203e7d559c1b805fc17fb02c6e32589f5d5d21906005a555153",
+    "plan.json": "ee930ebe97e1e65c365e70447744e72c2236dc2e6d4a057e78320381130304c9",
+    "scenarios.json": "ef4b724adcfcd3e5f9bb0341e48bfbca6065ef01d3f50c59f0d48f78a2ec7874",
+    "verification/results.json": "d856cc32440dff3a9d07cfcbc1a5b710b09a48132cb2244061edae0dd09faa16",
+    "context.md": "e738ff972302e58a5b8bda42b826a680c8a30de03a23b9af716f014ef9358df4"
+  }
+}

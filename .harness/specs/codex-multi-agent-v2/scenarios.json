@@ -1,0 +1,2675 @@
+{
+  "version": 6,
+  "revision": "673b58ac5f7084881fc531e0c3a538980b33490291827835e124a44ddfafddec",
+  "subject": "4fc08e7273e02ad34e49579823ac06057f7595b78b6136b76eaecc2ec8e16a8e",
+  "scenarios": [
+    {
+      "id": "CASE-01",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-02",
+        "RULE-04"
+      ],
+      "probes": [
+        "PROBE-01",
+        "PROBE-03",
+        "PROBE-05",
+        "PROBE-06"
+      ],
+      "decisions": [
+        "DEC-01"
+      ],
+      "req": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "V2 預設意外開啟或留白寫成固定數字。",
+      "title": "檢查風險「V2 預設意外開啟或留白寫成固定數字。」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [
+        "MUT-01"
+      ],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "使用完整開發範本並留白子 Agent 上限。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "使用完整開發範本並留白子 Agent 上限。",
+      "then": "multi_agent_v2=false，並無本層 concurrency key。",
+      "args": [
+        null,
+        null
+      ],
+      "expect": [
+        "valid",
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "CASE-02",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-02"
+      ],
+      "probes": [
+        "PROBE-01",
+        "PROBE-05",
+        "PROBE-06"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "claims": [
+        "CLAIM-01"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "opt-in 勾選後被吞掉。",
+      "title": "檢查風險「opt-in 勾選後被吞掉。」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride",
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2PreservesTheExistingFeatureFlag"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "啟用 V2 並留白上限。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "啟用 V2 並留白上限。",
+      "then": "V2 設為 true，CLI 上限沿用預設。",
+      "args": [
+        true,
+        null
+      ],
+      "expect": [
+        "valid",
+        true,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "CASE-03",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-04"
+      ],
+      "probes": [
+        "PROBE-03",
+        "PROBE-07"
+      ],
+      "decisions": [
+        "DEC-03"
+      ],
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "正整數值未被保留。",
+      "title": "檢查風險「正整數值未被保留。」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [
+        "MUT-02"
+      ],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "啟用 V2 並輸入 2。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "啟用 V2 並輸入 2。",
+      "then": "CLI 上限為 2；SymphonyADE 任務並行值不變。",
+      "args": [
+        true,
+        2
+      ],
+      "expect": [
+        "valid",
+        true,
+        2,
+        null
+      ]
+    },
+    {
+      "id": "CASE-04",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-04"
+      ],
+      "probes": [
+        "PROBE-07"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "兩種並行限制被錯誤綁定。",
+      "title": "檢查風險「兩種並行限制被錯誤綁定。」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [
+        "MUT-02"
+      ],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "V2 關閉但填入 CLI 子 Agent 上限 1。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "V2 關閉但填入 CLI 子 Agent 上限 1。",
+      "then": "V2 保持關閉，子 Agent 上限獨立保留。",
+      "args": [
+        false,
+        1
+      ],
+      "expect": [
+        "valid",
+        false,
+        1,
+        null
+      ]
+    },
+    {
+      "id": "CASE-05",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-04"
+      ],
+      "probes": [
+        "PROBE-03",
+        "PROBE-07"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "零被序列化為有效上限。",
+      "title": "檢查風險「零被序列化為有效上限。」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [
+        "MUT-03"
+      ],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsZero"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "填入 0。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "填入 0。",
+      "then": "在執行前拒絕且不保存本次設定。",
+      "args": [
+        true,
+        0
+      ],
+      "expect": [
+        "reject",
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "CASE-06",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-04"
+      ],
+      "probes": [
+        "PROBE-03",
+        "PROBE-07"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "負數被接受。",
+      "title": "檢查風險「負數被接受。」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNegativeValues"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "填入 -1。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "填入 -1。",
+      "then": "在執行前拒絕且不保存本次設定。",
+      "args": [
+        true,
+        -1
+      ],
+      "expect": [
+        "reject",
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "CASE-07",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-04"
+      ],
+      "probes": [
+        "PROBE-03",
+        "PROBE-07"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "文字數字被隱式轉換造成介面／TOML 差異。",
+      "title": "檢查風險「文字數字被隱式轉換造成介面／TOML 差異。」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "直接送入非整數型別。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "直接送入非整數型別。",
+      "then": "拒絕輸入，無 TOML 寫入。",
+      "args": [
+        true,
+        0.5
+      ],
+      "expect": [
+        "reject",
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "CASE-08",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-04"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "一般設定意外改變主任務併行數。",
+      "title": "檢查風險「一般設定意外改變主任務併行數。」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "V2 關閉且 child limit 留白。"
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "V2 關閉且 child limit 留白。",
+      "then": "V2 關閉、CLI 上限沿用預設、SymphonyADE 主任務並行設定完全不變。",
+      "args": [
+        false,
+        null
+      ],
+      "expect": [
+        "valid",
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "CASE-22",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-04"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-02"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "A TOML/domain string may be silently coerced even though the stored setting contract requires an integer.",
+      "title": "檢查風險「A TOML/domain string may be silently coerced even though the stored setting contract requires an integer.」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [
+        "MUT-04"
+      ],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNumericStringInput"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "A string value \"2\" reaches settings parsing from TOML or a direct configuration caller."
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "A string value \"2\" reaches settings parsing from TOML or a direct configuration caller.",
+      "then": "Reject the value before CLI validation and do not persist this settings change.",
+      "args": [
+        true,
+        "2"
+      ],
+      "expect": [
+        "reject",
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "CASE-35",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-02"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "claims": [
+        "CLAIM-01"
+      ],
+      "development": [
+        "BE-01",
+        "BE-04",
+        "FE-01"
+      ],
+      "ac": "AC-01",
+      "risk": "V2 may silently override an explicit agents.enabled=false setting or start without usable child-agent tools.",
+      "title": "檢查風險「V2 may silently override an explicit agents.enabled=false setting or start without usable child-agent tools.」",
+      "role": "target",
+      "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ],
+      "detects": [
+        "MUT-18",
+        "MUT-19"
+      ],
+      "tests": {
+        "TEST-01": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2RejectsExplicitlyDisabledAgentTools"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Advanced TOML explicitly sets features.multi_agent_v2=true and agents.enabled=false."
+      ],
+      "given": "開發者開啟一般 Codex 執行環境設定。",
+      "when": "Advanced TOML explicitly sets features.multi_agent_v2=true and agents.enabled=false.",
+      "then": "Reject the incompatible configuration before CLI startup; agents.enabled remains false and child-agent tools are not automatically enabled. The product assertion separately compares the original Advanced TOML string before and after rejection and requires byte-for-byte equality.",
+      "args": [
+        true,
+        null,
+        false
+      ],
+      "expect": [
+        "reject",
+        false,
+        null,
+        false
+      ]
+    },
+    {
+      "id": "CASE-09",
+      "terms": [
+        "TERM-001"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-03"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "ac": "AC-02",
+      "risk": "V2 關閉時意外主動派工。",
+      "title": "檢查風險「V2 關閉時意外主動派工。」",
+      "role": "target",
+      "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+      "pending": false,
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "detects": [
+        "MUT-07"
+      ],
+      "tests": {
+        "TEST-02": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "工作適合平行但 V2 關閉且未明確要求。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "工作適合平行但 V2 關閉且未明確要求。",
+      "then": "主 Agent 自行完成。",
+      "args": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "expect": false
+    },
+    {
+      "id": "CASE-10",
+      "terms": [
+        "TERM-001"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-03"
+      ],
+      "probes": [
+        "PROBE-02"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "ac": "AC-02",
+      "risk": "合格的獨立工作未被分派。",
+      "title": "檢查風險「合格的獨立工作未被分派。」",
+      "role": "target",
+      "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+      "pending": false,
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-02": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "V2 開啟，兩項獨立有界工作。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "V2 開啟，兩項獨立有界工作。",
+      "then": "可分派子 Agent，主任務等待並整合結果。",
+      "args": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "expect": true
+    },
+    {
+      "id": "CASE-11",
+      "terms": [
+        "TERM-001"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-03"
+      ],
+      "probes": [
+        "PROBE-02"
+      ],
+      "decisions": [
+        "DEC-02"
+      ],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "ac": "AC-02",
+      "risk": "共享寫入競爭及檔案覆蓋。",
+      "title": "檢查風險「共享寫入競爭及檔案覆蓋。」",
+      "role": "target",
+      "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+      "pending": false,
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "detects": [
+        "MUT-05"
+      ],
+      "tests": {
+        "TEST-02": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "兩項工作會寫入同一共享檔案。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "兩項工作會寫入同一共享檔案。",
+      "then": "不分派，留給主 Agent 協調寫入。",
+      "args": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "expect": false
+    },
+    {
+      "id": "CASE-12",
+      "terms": [
+        "TERM-001"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-03"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "ac": "AC-02",
+      "risk": "相依步驟被同時啟動。",
+      "title": "檢查風險「相依步驟被同時啟動。」",
+      "role": "target",
+      "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+      "pending": false,
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "detects": [
+        "MUT-06"
+      ],
+      "tests": {
+        "TEST-02": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "後續工作需等待前項輸出。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "後續工作需等待前項輸出。",
+      "then": "按相依順序由主 Agent 處理。",
+      "args": [
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "expect": false
+    },
+    {
+      "id": "CASE-13",
+      "terms": [
+        "TERM-001"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-03"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "ac": "AC-02",
+      "risk": "小型工作額外耗費 token 和協調時間。",
+      "title": "檢查風險「小型工作額外耗費 token 和協調時間。」",
+      "role": "target",
+      "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+      "pending": false,
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "detects": [
+        "MUT-08"
+      ],
+      "tests": {
+        "TEST-02": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "工作很短且分派成本不成比例。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "工作很短且分派成本不成比例。",
+      "then": "由主 Agent 直接完成。",
+      "args": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "expect": false
+    },
+    {
+      "id": "CASE-14",
+      "terms": [
+        "TERM-001"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-03"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "ac": "AC-02",
+      "risk": "範圍不清的工作造成重疊探索。",
+      "title": "檢查風險「範圍不清的工作造成重疊探索。」",
+      "role": "target",
+      "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+      "pending": false,
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-02": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "子工作沒有清楚交付邊界。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "子工作沒有清楚交付邊界。",
+      "then": "不分派，先由主 Agent 澄清或拆界。",
+      "args": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "expect": false
+    },
+    {
+      "id": "CASE-15",
+      "terms": [
+        "TERM-001"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-03"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "ac": "AC-02",
+      "risk": "V2 關閉時明確且安全的要求被忽略。",
+      "title": "檢查風險「V2 關閉時明確且安全的要求被忽略。」",
+      "role": "target",
+      "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+      "pending": false,
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-02": [
+          "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "使用者明確要求對獨立唯讀工作分工但 V2 關閉。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "使用者明確要求對獨立唯讀工作分工但 V2 關閉。",
+      "then": "保留原明確要求分工行為。",
+      "args": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "expect": true
+    },
+    {
+      "id": "CASE-16",
+      "terms": [
+        "TERM-001"
+      ],
+      "rules": [
+        "RULE-01",
+        "RULE-03"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "ac": "AC-02",
+      "risk": "明確要求仍造成共享寫入競爭。",
+      "title": "檢查風險「明確要求仍造成共享寫入競爭。」",
+      "role": "target",
+      "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+      "pending": false,
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ],
+      "detects": [
+        "MUT-05"
+      ],
+      "tests": {
+        "TEST-02": [
+          "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "明確要求分工但子工作寫入同一檔案。"
+      ],
+      "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+      "when": "明確要求分工但子工作寫入同一檔案。",
+      "then": "維持主 Agent 協調，不平行寫入。",
+      "args": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "expect": false
+    },
+    {
+      "id": "CASE-17",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "development": [
+        "BE-03"
+      ],
+      "ac": "AC-03",
+      "risk": "child thread start event 被過濾。",
+      "title": "檢查風險「child thread start event 被過濾。」",
+      "role": "target",
+      "basis": "現行 CodexSession 已辨認兩種 item type，但 child-thread filter 在 switch 前；實際 payload 以 AC-04 手動證據核對。",
+      "pending": false,
+      "tasks": [
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-03"
+      ],
+      "detects": [
+        "MUT-09"
+      ],
+      "tests": {
+        "TEST-03": [
+          "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "收到子 Agent 呼叫開始事件。"
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "收到子 Agent 呼叫開始事件。",
+      "then": "工作活動顯示子 Agent 呼叫正在執行。",
+      "args": [
+        "collabAgentToolCall",
+        true
+      ],
+      "expect": [
+        "agent",
+        "collabAgentToolCall"
+      ]
+    },
+    {
+      "id": "CASE-18",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "development": [
+        "BE-03"
+      ],
+      "ac": "AC-03",
+      "risk": "子 Agent 完成狀態無法追查。",
+      "title": "檢查風險「子 Agent 完成狀態無法追查。」",
+      "role": "target",
+      "basis": "現行 CodexSession 已辨認兩種 item type，但 child-thread filter 在 switch 前；實際 payload 以 AC-04 手動證據核對。",
+      "pending": false,
+      "tasks": [
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-03"
+      ],
+      "detects": [
+        "MUT-09"
+      ],
+      "tests": {
+        "TEST-03": [
+          "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible",
+          "SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "收到 subAgentActivity 完成事件。"
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "收到 subAgentActivity 完成事件。",
+      "then": "工作活動顯示事件種類及完成狀態。",
+      "args": [
+        "subAgentActivity",
+        true
+      ],
+      "expect": [
+        "agent",
+        "subAgentActivity"
+      ]
+    },
+    {
+      "id": "CASE-19",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01"
+      ],
+      "probes": [
+        "PROBE-04"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "development": [
+        "BE-03"
+      ],
+      "ac": "AC-03",
+      "risk": "任意 child event 被誤顯示成已知活動。",
+      "title": "檢查風險「任意 child event 被誤顯示成已知活動。」",
+      "role": "target",
+      "basis": "現行 CodexSession 已辨認兩種 item type，但 child-thread filter 在 switch 前；實際 payload 以 AC-04 手動證據核對。",
+      "pending": false,
+      "tasks": [
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-03"
+      ],
+      "detects": [
+        "MUT-10"
+      ],
+      "tests": {
+        "TEST-03": [
+          "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "收到未核實的 child-thread event type。"
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "收到未核實的 child-thread event type。",
+      "then": "不把它冒充成受支援的子 Agent 活動。",
+      "args": [
+        "unknownChildEvent",
+        true
+      ],
+      "expect": [
+        "ignore"
+      ]
+    },
+    {
+      "id": "CASE-20",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01"
+      ],
+      "probes": [
+        "PROBE-04"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "development": [
+        "BE-03"
+      ],
+      "ac": "AC-03",
+      "risk": "既有主任務活動遭破壞。",
+      "title": "檢查風險「既有主任務活動遭破壞。」",
+      "role": "target",
+      "basis": "現行 CodexSession 已辨認兩種 item type，但 child-thread filter 在 switch 前；實際 payload 以 AC-04 手動證據核對。",
+      "pending": false,
+      "tasks": [
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-03"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-03": [
+          "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "收到主 thread 的一般 commandExecution。"
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "收到主 thread 的一般 commandExecution。",
+      "then": "沿用原本主任務活動處理。",
+      "args": [
+        "commandExecution",
+        false
+      ],
+      "expect": [
+        "primary",
+        "commandExecution"
+      ]
+    },
+    {
+      "id": "CASE-34",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "development": [
+        "BE-03"
+      ],
+      "ac": "AC-03",
+      "risk": "A child activity is persisted but omitted from the live workbench or differs after the history is reopened.",
+      "title": "檢查風險「A child activity is persisted but omitted from the live workbench or differs after the history is reopened.」",
+      "role": "target",
+      "basis": "現行 CodexSession 已辨認兩種 item type，但 child-thread filter 在 switch 前；實際 payload 以 AC-04 手動證據核對。",
+      "pending": false,
+      "tasks": [
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-06"
+      ],
+      "detects": [
+        "MUT-09"
+      ],
+      "tests": {
+        "TEST-06": [
+          "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Receive a verified subAgentActivity event for a child thread, then reopen the task history."
+      ],
+      "given": "Codex app-server 傳入帶 threadId 的通知。",
+      "when": "Receive a verified subAgentActivity event for a child thread, then reopen the task history.",
+      "then": "Show the same concise child-agent activity kind and status in the live stream and history replay.",
+      "args": [
+        "subAgentActivity",
+        true
+      ],
+      "expect": [
+        "agent",
+        "subAgentActivity"
+      ]
+    },
+    {
+      "id": "CASE-21",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-01"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-06"
+      ],
+      "development": [
+        "BE-01",
+        "BE-03",
+        "FE-01"
+      ],
+      "ac": "AC-04",
+      "risk": "standard",
+      "title": "檢查風險「standard」",
+      "role": "target",
+      "basis": "現行公開 Codex config reference 列 features.multi_agent（stable、預設開啟）、agents.enabled 與 agents.max_concurrent_threads_per_session，但未列本專案使用的 features.multi_agent_v2；V2 支援及 child event payload 需由每個實際 CLI 版本證明。",
+      "pending": false,
+      "tasks": [
+        "TASK-01",
+        "TASK-02",
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-04",
+        "TEST-07",
+        "TEST-08"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-07": [
+          "SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload"
+        ],
+        "TEST-08": [
+          "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "在宣告支援的 CLI 版本上檢查所有輸出的 multi-agent 設定（既有開關、V2 開關與子 Agent 上限），再觀測受控的獨立唯讀派工。"
+      ],
+      "given": "工作區安裝某一個宣告支援版本的 Codex CLI。",
+      "when": "在宣告支援的 CLI 版本上檢查所有輸出的 multi-agent 設定（既有開關、V2 開關與子 Agent 上限），再觀測受控的獨立唯讀派工。",
+      "then": "只有 strict-config 和實際子 Agent 生命週期事件都已證實的 CLI 版本才列為支援；若不支援，回報版本與拒絕原因且不可靜默降級。",
+      "manual": "每個宣告支援的 CLI 版本，確認 strict-config 接受及實際 app-server 子 Agent event payload；保存版本、隔離設定結果、開始／完成 JSON 和 threadId 對應，並核對不支援版本會明確阻擋。"
+    },
+    {
+      "id": "CASE-23",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "The visible number text is passed through as a string instead of an integer.",
+      "title": "檢查風險「The visible number text is passed through as a string instead of an integer.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-11"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 2 in the child-agent limit number control."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 2 in the child-agent limit number control.",
+      "then": "Save numeric integer 2 and read it back unchanged.",
+      "args": [
+        "2",
+        2
+      ],
+      "expect": [
+        "valid",
+        2
+      ]
+    },
+    {
+      "id": "CASE-24",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "Blank input becomes zero or a fixed limit instead of inheriting the CLI default.",
+      "title": "檢查風險「Blank input becomes zero or a fixed limit instead of inheriting the CLI default.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-12"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Clear the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Clear the child-agent limit field.",
+      "then": "Remove this scope override and leave the CLI default in effect.",
+      "args": [
+        "",
+        null
+      ],
+      "expect": [
+        "valid",
+        null
+      ]
+    },
+    {
+      "id": "CASE-25",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "Zero is stored as a usable limit.",
+      "title": "檢查風險「Zero is stored as a usable limit.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 0 in the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 0 in the child-agent limit field.",
+      "then": "Keep the entered text visible and do not save the settings.",
+      "args": [
+        "0",
+        0
+      ],
+      "expect": [
+        "reject",
+        null
+      ]
+    },
+    {
+      "id": "CASE-26",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "A negative child-agent limit is stored.",
+      "title": "檢查風險「A negative child-agent limit is stored.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter -1 in the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter -1 in the child-agent limit field.",
+      "then": "Keep the entered text visible and do not save the settings.",
+      "args": [
+        "-1",
+        -1
+      ],
+      "expect": [
+        "reject",
+        null
+      ]
+    },
+    {
+      "id": "CASE-27",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "A fractional UI number is rounded or truncated into a valid limit.",
+      "title": "檢查風險「A fractional UI number is rounded or truncated into a valid limit.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-13"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 0.5. The browser reports valueAsNumber as 0.5, which must not be truncated into an integer."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 0.5. The browser reports valueAsNumber as 0.5, which must not be truncated into an integer.",
+      "then": "Keep the entered value visible and do not save the settings.",
+      "args": [
+        "0.5",
+        0.5
+      ],
+      "expect": [
+        "reject",
+        null
+      ]
+    },
+    {
+      "id": "CASE-28",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "The smallest positive integer is rejected at the lower boundary.",
+      "title": "檢查風險「The smallest positive integer is rejected at the lower boundary.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-11"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 1 in the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 1 in the child-agent limit field.",
+      "then": "Save numeric integer 1 and read it back unchanged.",
+      "args": [
+        "1",
+        1
+      ],
+      "expect": [
+        "valid",
+        1
+      ]
+    },
+    {
+      "id": "CASE-29",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "A stale or incorrect parser result is saved even though it does not match the displayed numeric input.",
+      "title": "檢查風險「A stale or incorrect parser result is saved even though it does not match the displayed numeric input.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-14"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "The form value is 2 but the normalized integer supplied to save is 1."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "The form value is 2 but the normalized integer supplied to save is 1.",
+      "then": "Reject the mismatched value and leave the existing setting unchanged.",
+      "args": [
+        "2",
+        1
+      ],
+      "expect": [
+        "reject",
+        null
+      ]
+    },
+    {
+      "id": "CASE-30",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "The largest JavaScript safe integer is incorrectly rejected.",
+      "title": "檢查風險「The largest JavaScript safe integer is incorrectly rejected.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-11"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter Number.MAX_SAFE_INTEGER in the child-agent limit field."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter Number.MAX_SAFE_INTEGER in the child-agent limit field.",
+      "then": "Save the exact integer value and read it back unchanged.",
+      "args": [
+        "9007199254740991",
+        9007199254740991
+      ],
+      "expect": [
+        "valid",
+        9007199254740991
+      ]
+    },
+    {
+      "id": "CASE-31",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "A value beyond JavaScript safe-integer precision is rounded or stored inaccurately.",
+      "title": "檢查風險「A value beyond JavaScript safe-integer precision is rounded or stored inaccurately.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-14",
+        "MUT-15"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter the first integer above Number.MAX_SAFE_INTEGER."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter the first integer above Number.MAX_SAFE_INTEGER.",
+      "then": "Keep the entered value visible and do not save the settings.",
+      "args": [
+        "9007199254740992",
+        9007199254740992
+      ],
+      "expect": [
+        "reject",
+        null
+      ]
+    },
+    {
+      "id": "CASE-32",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "A browser-valid whole-number representation is rejected even though the normalized value is exactly 2.",
+      "title": "檢查風險「A browser-valid whole-number representation is rejected even though the normalized value is exactly 2.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-11",
+        "MUT-16"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 2.0 in the step-one child-agent limit control; valueAsNumber is 2."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 2.0 in the step-one child-agent limit control; valueAsNumber is 2.",
+      "then": "Save numeric integer 2 and read it back unchanged.",
+      "args": [
+        "2.0",
+        2.0
+      ],
+      "expect": [
+        "valid",
+        2
+      ]
+    },
+    {
+      "id": "CASE-33",
+      "terms": [
+        "TERM-002"
+      ],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [
+        "PROBE-08"
+      ],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-07"
+      ],
+      "development": [
+        "BE-01",
+        "FE-01"
+      ],
+      "ac": "AC-05",
+      "risk": "IEEE-754 rounds a fractional DOM lexeme to 2, so parsed-number-only validation can silently accept the wrong value.",
+      "title": "檢查風險「IEEE-754 rounds a fractional DOM lexeme to 2, so parsed-number-only validation can silently accept the wrong value.」",
+      "role": "target",
+      "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+      "pending": false,
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ],
+      "detects": [
+        "MUT-14",
+        "MUT-17"
+      ],
+      "tests": {
+        "TEST-05": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitRoundedFractionIsRejectedWithoutSaving"
+        ]
+      },
+      "feature": "Codex Multi-Agent V2 支援",
+      "steps": [
+        "Enter 2.0000000000000001; the browser reports valueAsNumber as 2.0 after numeric precision rounding."
+      ],
+      "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+      "when": "Enter 2.0000000000000001; the browser reports valueAsNumber as 2.0 after numeric precision rounding.",
+      "then": "Reject the exact text/value mismatch, preserve the previous setting, and do not save.",
+      "args": [
+        "2.0000000000000001",
+        2.0
+      ],
+      "expect": [
+        "reject",
+        null
+      ]
+    }
+  ],
+  "language": {
+    "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TERM-001",
+        "context": "Codex CLI 工作階段",
+        "name": "Codex CLI Multi-Agent V2",
+        "english": "Codex CLI Multi-Agent V2",
+        "definition": "Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+        "source": "request.json",
+        "quote": "Codex Multi-Agent V2"
+      },
+      {
+        "id": "ALIAS-001",
+        "term": "TERM-001",
+        "name": "Multi-Agent v2",
+        "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+        "quote": "Multi-Agent v2"
+      },
+      {
+        "id": "ALIAS-002",
+        "term": "TERM-001",
+        "name": "Codex Multi-Agent V2",
+        "source": "request.json",
+        "quote": "Codex Multi-Agent V2"
+      },
+      {
+        "id": "TERM-002",
+        "context": "Codex CLI 工作階段設定",
+        "name": "子 Agent 並行上限",
+        "english": "Concurrent subagent thread limit",
+        "definition": "Codex CLI 單一工作階段同時開啟的子 Agent thread 數量，不計主 thread；未設定時由 Codex 選預設值。",
+        "source": "context.md",
+        "quote": "agents.max_concurrent_threads_per_session"
+      },
+      {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "role": "field",
+        "owner": "Codex CLI features 設定",
+        "name": "features.multi_agent_v2",
+        "source": "../../../src/SymphonyADE.Core/RunSettings.cs",
+        "quote": "multi_agent_v2 = false"
+      },
+      {
+        "id": "TECH-002",
+        "term": "TERM-002",
+        "role": "field",
+        "owner": "Codex CLI agents 設定",
+        "name": "agents.max_concurrent_threads_per_session",
+        "source": "context.md",
+        "quote": "agents.max_concurrent_threads_per_session"
+      },
+      {
+        "id": "TECH-003",
+        "term": "TERM-001",
+        "role": "field",
+        "owner": "SymphonyADE preferences.js 一般設定控制項",
+        "name": "Multi-Agent v2",
+        "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+        "quote": "Multi-Agent v2"
+      },
+      {
+        "id": "TECH-004",
+        "term": "TERM-002",
+        "role": "field",
+        "owner": "SymphonyADE preferences.js 一般設定控制項",
+        "name": "子 Agent 並行上限",
+        "source": "FE-01",
+        "quote": "子 Agent 並行上限"
+      },
+      {
+        "id": "TECH-005",
+        "term": "TERM-001",
+        "role": "class",
+        "owner": "Codex CLI app-server adapter",
+        "name": "CodexSession",
+        "source": "../../../src/SymphonyADE.Agents.Codex/CodexConfiguration.cs",
+        "quote": "public sealed partial class CodexSession"
+      },
+      {
+        "id": "TECH-006",
+        "term": "TERM-001",
+        "role": "function",
+        "owner": "WorkflowLoader",
+        "name": "Resolve",
+        "source": "../../../src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+        "quote": "public static (Workflow Result, bool Repository) Resolve"
+      },
+      {
+        "id": "TECH-007",
+        "term": "TERM-002",
+        "role": "function",
+        "owner": "SymphonyADE preferences.js",
+        "name": "normalizePositiveSafeInteger",
+        "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+        "quote": "normalizePositiveSafeInteger"
+      },
+      {
+        "id": "TECH-008",
+        "term": "TERM-001",
+        "role": "class",
+        "owner": "SymphonyADE Core Codex 設定類別",
+        "name": "RunSettings",
+        "source": "../../../src/SymphonyADE.Core/RunSettings.cs",
+        "quote": "public sealed record RunSettings"
+      }
+    ]
+  },
+  "claims": {
+    "CLAIM-01": {
+      "id": "CLAIM-01",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-35"
+      ],
+      "when": "載入或編輯完整開發模式設定",
+      "then": "multi_agent_v2 預設 false 且只有明確啟用才設 true；若明確 agents.enabled=false 與 V2=true 衝突，啟動 CLI 前拒絕且不改寫使用者設定",
+      "forbidden": "範本預設啟用 V2，或靜默啟用明確停用的 agents.enabled",
+      "risk": "standard",
+      "method": "讀回設定 TOML 與一般設定控制項",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "development": [
+        "FE-01",
+        "BE-01",
+        "BE-04"
+      ],
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ]
+    },
+    "CLAIM-02": {
+      "id": "CLAIM-02",
+      "ac": "AC-01",
+      "req": [
+        "REQ-1",
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22"
+      ],
+      "when": "設定單一 Codex CLI 工作階段子 Agent 上限",
+      "then": "留白沿用 CLI default、正整數原值寫入",
+      "forbidden": "0、負數、非整數寫入；改變 SymphonyADE task concurrency",
+      "risk": "standard",
+      "method": "核對一般設定 draft/save、TOML 及 global/project task parallelism",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "development": [
+        "FE-01",
+        "BE-01",
+        "BE-04"
+      ],
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-01"
+      ]
+    },
+    "CLAIM-03": {
+      "id": "CLAIM-03",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16"
+      ],
+      "when": "主 Agent 判斷工作是否平行分派",
+      "then": "V2 可主動分派獨立有界且值得平行的工作；未開啟則不主動分派",
+      "forbidden": "派發相依或共享寫入工作",
+      "risk": "write",
+      "method": "讀取有效提示並以反例核對工作分派條件",
+      "terms": [
+        "TERM-001"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ]
+    },
+    "CLAIM-04": {
+      "id": "CLAIM-04",
+      "ac": "AC-02",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-10",
+        "CASE-15"
+      ],
+      "when": "子 Agent 已受派工作",
+      "then": "主 Agent 等待必要結果、審閱並整合後再回覆",
+      "forbidden": "把未整合的子 Agent 結果當成最終交付",
+      "risk": "standard",
+      "method": "提示內容斷言與多路任務完成流程",
+      "terms": [
+        "TERM-001"
+      ],
+      "development": [
+        "BE-02"
+      ],
+      "tasks": [
+        "TASK-03"
+      ],
+      "checks": [
+        "TEST-02"
+      ]
+    },
+    "CLAIM-05": {
+      "id": "CLAIM-05",
+      "ac": "AC-03",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-34"
+      ],
+      "when": "Codex CLI 傳送 app-server activity event",
+      "then": "核實 child event 可見且沿用 Activity JSON 持久化／重播",
+      "forbidden": "丟棄已核實 child event、誤標未知 child event或保存完整子 Agent 對話",
+      "risk": "standard",
+      "method": "事件 fixture、Store 回讀與工作台即時／歷史畫面",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "development": [
+        "BE-03"
+      ],
+      "tasks": [
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-03",
+        "TEST-06"
+      ]
+    },
+    "CLAIM-06": {
+      "id": "CLAIM-06",
+      "ac": "AC-04",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-21"
+      ],
+      "when": "宣告某 Codex CLI 版本支援 V2",
+      "then": "該版本接受實際設定組合且產生可解讀的 child event receipt，才列為支援；未知或拒絕的 key/payload 必須回報版本和原因，不得靜默降級。",
+      "forbidden": "在設定或事件不支援時靜默降級或宣稱成功",
+      "risk": "standard",
+      "method": "版本化 CLI 相容性矩陣與 sanitized runtime evidence",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ],
+      "development": [
+        "FE-01",
+        "BE-01",
+        "BE-03"
+      ],
+      "tasks": [
+        "TASK-01",
+        "TASK-02",
+        "TASK-04"
+      ],
+      "checks": [
+        "TEST-04",
+        "TEST-07",
+        "TEST-08"
+      ]
+    },
+    "CLAIM-07": {
+      "id": "CLAIM-07",
+      "ac": "AC-05",
+      "req": [
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33"
+      ],
+      "when": "開發者在 Codex 偏好設定編輯子 Agent 上限欄位",
+      "then": "Blank removes the current-scope override; the browser numeric value must correspond to the visible input, normalize to a positive safe integer, and persist as a numeric TOML integer. Mismatched, fractional or unsafe values are rejected while preserving the prior setting.",
+      "forbidden": "把 DOM 字串直接寫成 TOML 字串或在無效輸入時覆寫既有設定",
+      "risk": "standard",
+      "method": "以 DesktopTests 的真實 WebView 表單檢查 valueAsNumber、configurationSave 與設定讀回",
+      "terms": [
+        "TERM-002"
+      ],
+      "development": [
+        "FE-01",
+        "BE-01"
+      ],
+      "tasks": [
+        "TASK-02"
+      ],
+      "checks": [
+        "TEST-05"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-2",
+      "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援",
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-03",
+        "CLAIM-04",
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "when": "使用者以 SymphonyADE 執行 Codex CLI 工作",
+      "then": "可選擇啟用 V2、設定子 Agent 上限並辨識子 Agent 活動",
+      "forbidden": "混淆子 Agent 上限與主任務併行數"
+    },
+    {
+      "id": "RULE-02",
+      "source": "DEC-01",
+      "quote": "V2 維持 opt-in，完整開發模式預設關閉。",
+      "claims": [
+        "CLAIM-01"
+      ],
+      "when": "套用完整開發模式且未覆寫 V2",
+      "then": "multi_agent_v2=false",
+      "forbidden": "新工作區自動開啟 V2"
+    },
+    {
+      "id": "RULE-03",
+      "source": "DEC-02",
+      "quote": "V2 開啟後只對獨立有界工作分派，避開相依／共享寫入並由主 Agent 整合。",
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "when": "主 Agent 判斷分工條件",
+      "then": "只並行安全且有界的工作，主 Agent 整合子 Agent 結果",
+      "forbidden": "小型、相依或共享寫入工作平行分派"
+    },
+    {
+      "id": "RULE-04",
+      "source": "DEC-03",
+      "quote": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。",
+      "claims": [
+        "CLAIM-02"
+      ],
+      "when": "使用者留白或輸入子 Agent 上限",
+      "then": "留白省略 override、正整數設定原值",
+      "forbidden": "把主任務併行欄位當成子 Agent 上限"
+    },
+    {
+      "id": "RULE-05",
+      "source": "DEC-03",
+      "quote": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。",
+      "claims": [
+        "CLAIM-07"
+      ],
+      "when": "使用者在偏好設定表單編輯子 Agent 並行上限",
+      "then": "空欄移除目前設定 scope 的 override；非空值經 UI numeric normalization 後才交給 integer TOML 設定",
+      "forbidden": "把 HTML control 的字串直接保存成 TOML string，或把無效數值轉成另一個有效數值"
+    }
+  ],
+  "probes": [
+    {
+      "id": "PROBE-01",
+      "kind": "default",
+      "rule": "RULE-02",
+      "case": "CASE-01",
+      "target": "AC-01/V2 opt-in 預設",
+      "arg": 0,
+      "control": "CASE-02"
+    },
+    {
+      "id": "PROBE-02",
+      "kind": "sharing",
+      "rule": "RULE-03",
+      "case": "CASE-11",
+      "target": "AC-02/共享寫入分派",
+      "arg": 3,
+      "control": "CASE-10"
+    },
+    {
+      "id": "PROBE-03",
+      "kind": "max_length",
+      "rule": "RULE-04",
+      "case": "CASE-03",
+      "target": "AC-01/子 Agent 並行上限",
+      "arg": 1,
+      "control": "CASE-01",
+      "cases": [
+        "CASE-03",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07"
+      ]
+    },
+    {
+      "id": "PROBE-04",
+      "kind": "thread_filter",
+      "rule": "RULE-01",
+      "case": "CASE-19",
+      "target": "AC-03/child thread 過濾",
+      "arg": 1,
+      "control": "CASE-20"
+    },
+    {
+      "id": "PROBE-05",
+      "kind": "missing",
+      "rule": "RULE-02",
+      "case": "CASE-01",
+      "target": "AC-01/Codex CLI Multi-Agent V2",
+      "arg": 0,
+      "control": "CASE-02"
+    },
+    {
+      "id": "PROBE-06",
+      "kind": "null",
+      "rule": "RULE-02",
+      "case": "CASE-01",
+      "target": "AC-01/Codex CLI Multi-Agent V2",
+      "arg": 0,
+      "control": "CASE-02"
+    },
+    {
+      "id": "PROBE-07",
+      "kind": "range",
+      "rule": "RULE-04",
+      "case": "CASE-06",
+      "target": "AC-01/子 Agent 並行上限",
+      "arg": 1,
+      "control": "CASE-03",
+      "cases": [
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07"
+      ]
+    },
+    {
+      "id": "PROBE-08",
+      "kind": "ui_type_boundary",
+      "rule": "RULE-05",
+      "case": "CASE-27",
+      "target": "AC-05/子 Agent 並行上限",
+      "arg": 0,
+      "control": "CASE-23",
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-01",
+      "kind": "behavior",
+      "question": "Q-01",
+      "choice": "A",
+      "source": "Q-01 選 A",
+      "text": "V2 維持 opt-in，完整開發模式預設關閉。",
+      "reason": "保留既有預設與使用者對額外模型用量的選擇。",
+      "rule": "RULE-02",
+      "case": "CASE-01",
+      "expect": [
+        "valid",
+        false,
+        null,
+        null
+      ],
+      "args": [
+        null,
+        null
+      ],
+      "mutation": "MUT-01"
+    },
+    {
+      "id": "DEC-02",
+      "kind": "behavior",
+      "question": "Q-02",
+      "choice": "A",
+      "source": "Q-02 選 A",
+      "text": "V2 開啟後只對獨立有界工作分派，避開相依／共享寫入並由主 Agent 整合。",
+      "reason": "採用官方多代理任務分割建議並降低共享工作目錄寫入衝突。",
+      "rule": "RULE-03",
+      "case": "CASE-11",
+      "expect": false,
+      "args": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "mutation": "MUT-05",
+      "fault": "FAULT-03"
+    },
+    {
+      "id": "DEC-03",
+      "kind": "behavior",
+      "question": "Q-03",
+      "choice": "A",
+      "source": "Q-03 選 A",
+      "text": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。",
+      "reason": "讓使用者能限制單一 CLI 工作階段的子 Agent thread 數，並與主任務並行度分開。",
+      "rule": "RULE-04",
+      "case": "CASE-03",
+      "expect": [
+        "valid",
+        true,
+        2,
+        null
+      ],
+      "args": [
+        true,
+        2
+      ],
+      "mutation": "MUT-02"
+    }
+  ]
+}

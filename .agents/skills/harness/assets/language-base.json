@@ -1,0 +1,76 @@
+{
+  "version": 6,
+  "sample": "合成核定，限隔離練習使用，不代表使用者決議。",
+  "entries": [
+    {
+      "item": {
+        "id": "TERM-001",
+        "name": "調撥",
+        "english": "Transfer",
+        "context": "倉儲管理",
+        "definition": "從來源倉整筆移動指定數量到目的倉。",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TERM-001-298b1310",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "d50ee56f913cade635f28984b85bfd41eb75d1a7b42d4debdcd139c7da482f32"
+      }
+    },
+    {
+      "item": {
+        "id": "TERM-002",
+        "name": "庫存數量",
+        "english": "Stock Quantity",
+        "context": "倉儲管理",
+        "definition": "單一倉庫內品項的整件數量。",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TERM-002-bead3d10",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "54bae07e0c17baabfaff7408507248bf8191e8ff1cc3d10a520dc1fb7ac5fff9"
+      }
+    },
+    {
+      "item": {
+        "id": "ALIAS-001",
+        "term": "TERM-001",
+        "name": "移轉",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-ALIAS-001-1b181fed",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "9f73e48e91716ed3902a82fe3e588aff014c8911b2267c4890f9bb5f8d7f6157"
+      }
+    },
+    {
+      "item": {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "transfer",
+        "role": "function",
+        "owner": "stock.py",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TECH-001-e0cf9146",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "9a11cb898e5a0023a5173efc800b397217c3249da1d6e1da0037e383e56c926b"
+      }
+    }
+  ]
+}

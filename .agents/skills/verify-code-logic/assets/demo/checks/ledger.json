@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "adapters": {
+    "python": {
+      "argv": ["{python}", "bridge.py"]
+    },
+    "node": {
+      "argv": ["node", "bridge.mjs"]
+    },
+    "dotnet": {
+      "build": ["dotnet", "build", "Warehouse.csproj", "--nologo", "-p:OutputType=Exe", "-p:NuGetAudit=false", "--disable-build-servers"],
+      "argv": ["dotnet", "bin/Debug/net10.0/Warehouse.dll"]
+    }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "kind": "business",
+      "text": "同一收貨編號只入庫一次，不同編號分別計算。",
+      "basis": {
+        "path": "rules.md",
+        "quote": "同一收貨編號只入庫一次，不同編號分別計算。"
+      }
+    },
+    {
+      "id": "R2",
+      "kind": "business",
+      "text": "操作失敗時回滾，拒絕操作不得寫入。成功時只寫入一次。",
+      "basis": {
+        "path": "rules.md",
+        "quote": "操作失敗時回滾，拒絕操作不得寫入。成功時只寫入一次。"
+      }
+    },
+    {
+      "id": "R3",
+      "kind": "contract",
+      "text": "表單允許的 1 到 100 個英文字母都應成功寫入嗎？",
+      "basis": null
+    },
+    {
+      "id": "R4",
+      "kind": "transfer",
+      "text": "所有調撥由 a 轉到 b，餘額不足時保留原值且無分錄。",
+      "basis": {
+        "path": "rules.md",
+        "quote": "所有調撥由 a 轉到 b，餘額不足時保留原值且無分錄。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "receive",
+      "python_source": "stock.py",
+      "rule": "R1",
+      "adapter": "python",
+      "sources": [
+        {
+          "path": "stock.py",
+          "quote": "def receive("
+        }
+      ],
+      "tests": [
+        {
+          "path": "test_stock.py",
+          "quote": "self.assertEqual(receive"
+        }
+      ],
+      "cases": [
+        {
+          "args": [5, 3, 1, 1],
+          "expect": [8, 1]
+        },
+        {
+          "args": [5, 3, 1, 2],
+          "expect": [11, 2]
+        }
+      ],
+      "mutation": {
+        "path": "stock.py",
+        "before": "stock += units",
+        "after": "stock += units + 1",
+        "test": "test_stock.Warehouse.test_distinct",
+        "message": "wrong count",
+        "argv": ["{python}", "run_test.py", "test_distinct"]
+      }
+    },
+    {
+      "id": "update",
+      "python_source": "stock.py",
+      "rule": "R2",
+      "adapter": "python",
+      "sources": [
+        {
+          "path": "stock.py",
+          "quote": "def update("
+        }
+      ],
+      "tests": [
+        {
+          "path": "test_stock.py",
+          "quote": "self.assertEqual(update"
+        }
+      ],
+      "cases": [
+        {
+          "args": [5, 8, true, true],
+          "expect": [5, 0]
+        },
+        {
+          "args": [5, 8, true, false],
+          "expect": [8, 1]
+        },
+        {
+          "args": [5, 8, false, false],
+          "expect": [5, 0]
+        }
+      ],
+      "mutation": {
+        "path": "stock.py",
+        "before": "if not allowed or failure:",
+        "after": "if not allowed:",
+        "test": "test_stock.Warehouse.test_rollback",
+        "message": "rollback lost",
+        "argv": ["{python}", "run_test.py", "test_rollback"]
+      }
+    },
+    {
+      "id": "profile",
+      "rule": "R3",
+      "adapter": "node",
+      "sources": [
+        {
+          "path": "profile.ts",
+          "quote": "export function saveName"
+        }
+      ],
+      "tests": [
+        {
+          "path": "profile.test.ts",
+          "quote": "assert.deepEqual"
+        }
+      ],
+      "gap": "只測一個字母，未核對儲存上限。",
+      "cases": [
+        {
+          "args": ["A"],
+          "expect": [200, 1]
+        },
+        {
+          "args": [""],
+          "expect": [422, 0]
+        }
+      ],
+      "length_arg": 0,
+      "layers": [
+        {
+          "path": "form.html",
+          "quote": "maxlength=\"100\"",
+          "max_length": 100
+        },
+        {
+          "path": "profile.ts",
+          "quote": "name.length > 100",
+          "max_length": 100
+        },
+        {
+          "path": "schema.sql",
+          "quote": "BETWEEN 1 AND 50",
+          "max_length": 50
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "rule": "R4",
+      "adapter": "dotnet",
+      "sources": [
+        {
+          "path": "Stock.cs",
+          "quote": "const string destination"
+        }
+      ],
+      "tests": [],
+      "cases": [
+        {
+          "args": [
+            {
+              "pcs": {
+                "a": 5,
+                "b": 1,
+                "c": 0
+              }
+            },
+            2
+          ],
+          "expect": {
+            "balances": {
+              "pcs": {
+                "a": 3,
+                "b": 3,
+                "c": 0
+              }
+            },
+            "entries": [
+              ["T1", "pcs", "a", -2],
+              ["T1", "pcs", "b", 2]
+            ]
+          }
+        },
+        {
+          "args": [
+            {
+              "pcs": {
+                "a": 5,
+                "b": 1,
+                "c": 0
+              }
+            },
+            6
+          ],
+          "expect": {
+            "balances": {
+              "pcs": {
+                "a": 5,
+                "b": 1,
+                "c": 0
+              }
+            },
+            "entries": []
+          }
+        }
+      ]
+    }
+  ]
+}

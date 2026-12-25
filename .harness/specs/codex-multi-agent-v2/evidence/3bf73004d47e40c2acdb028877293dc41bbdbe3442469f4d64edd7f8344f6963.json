@@ -1,0 +1,110 @@
+{
+  "subject": "659f0ffb5e36f4f6c04aac8af4b7c580bf1975aeceb7bffecaf09f661c61abc9",
+  "id": "TEST-02",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "659f0ffb5e36f4f6c04aac8af4b7c580bf1975aeceb7bffecaf09f661c61abc9",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [],
+    "scope": 8,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "1f6714d68ec31085e7c579d3b64b07d874f69bcfa0c70544756df778bc1dc4be"
+  },
+  "exit": 0,
+  "output_sha256": "7d2ff0f30c351359e1082da19b293b8eb4e651af75c6d8a6239a00f592b4540d",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--filter",
+    "FullyQualifiedName~SettingsTests",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "UNVERIFIED",
+  "count": 31,
+  "passed": 31,
+  "success_match": true,
+  "report_sha256": "2f655dd376987bfa8c3f54a37361ec86aac2da30ef30b2c2ea44dff7ec4b88f9",
+  "case_results": {
+    "CASE-09": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled": "Passed"
+    },
+    "CASE-10": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation": "Passed"
+    },
+    "CASE-11": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites": "Passed"
+    },
+    "CASE-12": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks": "Passed"
+    },
+    "CASE-13": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent": "Passed"
+    },
+    "CASE-14": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork": "Passed"
+    },
+    "CASE-15": {
+      "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled": "Passed"
+    },
+    "CASE-16": {
+      "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+      "line": 85,
+      "sha256": "35034f56c2a7b218ddc0bf25fada5a9c3c118d9626b131cc41a88bfe0615ec64",
+      "quote_hash": "1e2be830bf08c0392b0568e63b42acbac2a0b64f2c166a74b57aa35344284dc8",
+      "tests": [
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ]
+    },
+    {
+      "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+      "line": 89,
+      "sha256": "35034f56c2a7b218ddc0bf25fada5a9c3c118d9626b131cc41a88bfe0615ec64",
+      "quote_hash": "c1c8b40f1a85a1e3f405bdf65ff0f92258070e5e4007341f8cad56f33fc24953",
+      "tests": [
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled"
+      ],
+      "claims": [
+        "CLAIM-04"
+      ]
+    }
+  ],
+  "fault_results": {},
+  "reason": "隔離環境的正確版本未通過相同測試"
+}

@@ -1,0 +1,3991 @@
+{
+  "inputs": "ec10b6005945960bedb16d190a6bf2dbfa45093d0766870057a9e6477d1a891b",
+  "input_hashes": {
+    "ledger.json": "20dd6ca5b4112a5fb48e9de7907eb3d4f19efd658947f496e3b9de876abf79c7",
+    "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
+    "skill/bootstrap.py": "72bc997dc3134c53ceb7696d0103c604558a4ea0ac86a46f803c9329c3680f23",
+    "skill/verify.py": "2d23e3ed0174e0c7a9e72098918c4dacb4d9284cc524f52fc594832923b806c6",
+    "skill/verify.py.lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4",
+    "skill/reconcile.py": "82bb377074b638419ef023760144f3ab5fff9cda3e3510ff8613405def11a118",
+    "skill/layout.py": "4b867994fc12f20dc807bacede5d20d7d9f6897d9d23f28da5f36481ee1ba7a5",
+    "skill/engines.py": "5d1c89d1e47dbb5e0876f19095daa104e90a1c8f8566b857c6de488422cc8243",
+    "skill/check_model.py": "3e248d32f053abe6f419401f07edbe9f651c08ca5cc4c021c394b5a29c4ef90e",
+    "skill/report.py": "a8030d9e6029dca4a30a604b4b57337f105ca820e39f5d2ae130d9361c308d09",
+    "skill/development.py": "a966595d56f599c533f6d3a8c12c800aeb3ec0255e8ca432f5b582d2e96e51df",
+    "skill/workspace.py": "b3be48c808c9001e2ac71e4d2dc5a4e4f250774ddf4ddcb3be18486d593f4b85",
+    "skill/intake.py": "c9a0892d0ab3890f94da46f94eb02b88462f7566b46b8b859ed765c1c8b2f682",
+    "skill/product_results.py": "4c97cdc1f5d4f15678627d1f9030afabbdac13a087330839348398d5543483bb",
+    "skill/runtime_evidence.py": "4563105c94b6088b656b5a28f7d03cd99cf3dafcfa1448ce8e85c69f0465338a",
+    "skill/claims.py": "6ff16f2dfac7c3ed05a63527a4a29c661cdce8f0e3bf25bb7ec56434c60e84e4",
+    "skill/semantics.py": "29e3f769531234556f3c1d7ffbb1494dc7489c39d882914fd4fc3e1d2e78e563",
+    "skill/source_units.py": "1a65a6c963a9473fb831b8efa81727af5f21ceaabff6286ca37283a45d9aa0b2",
+    "skill/inquiry.py": "6fce05c53bc40d9613aa906f528e5f230ef3375ed11c231a620669c51916c82e",
+    "skill/glossary.py": "e756dba0d73572eda4e6585ee5bc9f58b2317190bdf1d67bc3cd9aaa899394c0",
+    "skill/guards.py": "70c2050f2e802e51ae4cb59d6cec705fe918c4e4f4ea4ebd727159be3e2cf38f",
+    "skill/csharp.py": "04233833b0a6289240bd85f8617b3f8d6f8082dac31530ff15ad1d91c648a887",
+    "skill/csharp.py.lock": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "skill/static_checks.py": "074278efdb8a6b504377bf4f3302eb767c96554493a939da18bfbc9adfe796f8",
+    "skill/gate.py": "3a678cf2d3e9e2f68efc0188cb2d08ec5b30f8ce02425a2fcae70119ef74b29e",
+    "skill/architecture.py": "ca01d137d291e109302cbab0bc1cc0973bd93cdba5cb28cc7c42b0f0b6533797",
+    "plan.json": "ca153224b18c4331ec81959a264c7ddb0a312b15a0b5879e23e8cbdd6e7c8d08",
+    "verification/guards-base.json": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "verification/language-base.json": "d1c5f3a933405f84f294e8e5168788ae2bb59bd389e404f16536d93d4b9f6579",
+    "verification/answers.json": "b283c9afa3e69658e1e507281f82d375776cc1d68abaf0f784ec770c86e16056",
+    "constraints.py": "467b04df342619e5128af9e05e33ddb25312cab2fad0371a167d63c76a5f4034",
+    "model.py": "968cef55ba65648038252c3e4c7cf762b3cd1604c0781041a076b0af315d4b1a",
+    "mutants.py": "2c2f8a3d7d39c9d36ca2cf45f067660cc8fe0afa4b84c242d7ada5a269721df4",
+    "test_properties.py": "5001652f9efed3abac2ff0810f5c9e6bdebe91fca1ce8aa7b274a722b4b24b84",
+    "context.md": "d5729215254b3cbc4d9e1f07a5864c6caa8f2e09ea0055875c217f7bc8cd37c7",
+    "verification/results.json": "db334319d67f5ceb799db75123ae5477f442d10d6499ba60ca1609db6268ecb9",
+    "development-spec.md": "e7a8d3b5302985c8646edb904daed1a33fb0344a3185502653969c24323ca7de",
+    "verification/counterexamples.json": "c0f340d8976cf089bd3ddb5e03ab3a129ec3e144459beff7490662e8b48080c3",
+    "proofs": {},
+    "tool/architecture.py": "ca01d137d291e109302cbab0bc1cc0973bd93cdba5cb28cc7c42b0f0b6533797",
+    "tool/baseline.py": "fc4ad3408c15953d78a5a0dbe1c09e75c9b6dc2d6d79979e33b9da3bbec277b7",
+    "tool/bootstrap.py": "72bc997dc3134c53ceb7696d0103c604558a4ea0ac86a46f803c9329c3680f23",
+    "tool/challenges.py": "356ddbf9aa21d139ba4596d3b4163ab8c6fb2b55335c44808dbb6bc5d1cb7f6e",
+    "tool/changes.py": "434777fd1f8c58b3a8a2a1c9405624546007d7243b241c65fce40a2e57c5c4a8",
+    "tool/check_feature.py": "a7315fdf78eddee564e87ba19275f034f68944228397d54e90a14111b8786ef8",
+    "tool/check_model.py": "3e248d32f053abe6f419401f07edbe9f651c08ca5cc4c021c394b5a29c4ef90e",
+    "tool/claims.py": "6ff16f2dfac7c3ed05a63527a4a29c661cdce8f0e3bf25bb7ec56434c60e84e4",
+    "tool/code_map.py": "a9fdb679117eb6922e47a8ce3d234d1b3a071f73c35f6335745f30731ca32a2e",
+    "tool/csharp.py": "04233833b0a6289240bd85f8617b3f8d6f8082dac31530ff15ad1d91c648a887",
+    "tool/delivery.py": "dc13480bda1dc127440b648e5fa06310b237abd95dc0a0f5a0ca0abffe5270ca",
+    "tool/design_docs.py": "265be0deabd7f09a4be568a1005a2af5d36220c5c7cc1aa5ad7159d169fdf380",
+    "tool/development.py": "a966595d56f599c533f6d3a8c12c800aeb3ec0255e8ca432f5b582d2e96e51df",
+    "tool/diagnostics.py": "bdc1f9335201dfd44e4ae06c55748b7798954b0cc67511eb25d030f7d745eb44",
+    "tool/engines.py": "5d1c89d1e47dbb5e0876f19095daa104e90a1c8f8566b857c6de488422cc8243",
+    "tool/gate.py": "3a678cf2d3e9e2f68efc0188cb2d08ec5b30f8ce02425a2fcae70119ef74b29e",
+    "tool/glossary.py": "e756dba0d73572eda4e6585ee5bc9f58b2317190bdf1d67bc3cd9aaa899394c0",
+    "tool/guards.py": "70c2050f2e802e51ae4cb59d6cec705fe918c4e4f4ea4ebd727159be3e2cf38f",
+    "tool/handoff.py": "dca62b8bac87f7ee2d3995a426915b2b4acafe4c63b9c9d4aa04a5a6f3dad1ce",
+    "tool/inquiry.py": "6fce05c53bc40d9613aa906f528e5f230ef3375ed11c231a620669c51916c82e",
+    "tool/insights.py": "0ee4d5af805050db352854a29e76c578d77fa7e39bf6a9e37c3414437f3e25c2",
+    "tool/install.py": "0e093a26cfe796bd6de86afa25bf69e059b5c3f60ce9b8c6f4f02b44eda5599e",
+    "tool/intake.py": "c9a0892d0ab3890f94da46f94eb02b88462f7566b46b8b859ed765c1c8b2f682",
+    "tool/layout.py": "4b867994fc12f20dc807bacede5d20d7d9f6897d9d23f28da5f36481ee1ba7a5",
+    "tool/planning.py": "627b436800469e5fbe0e8a4f04f95ca56d1b3e48498219c083bc878ba3489db3",
+    "tool/preflight.py": "2e0276d8a61eebeb1cc98963cdd5d4eebf46ebc44b8c336e11a93b24e1c486e9",
+    "tool/product_results.py": "4c97cdc1f5d4f15678627d1f9030afabbdac13a087330839348398d5543483bb",
+    "tool/reconcile.py": "82bb377074b638419ef023760144f3ab5fff9cda3e3510ff8613405def11a118",
+    "tool/replan.py": "d1247b936212c1f40124b90ea818253a8145d87c7b15d44d277e88c3c66d4749",
+    "tool/report.py": "a8030d9e6029dca4a30a604b4b57337f105ca820e39f5d2ae130d9361c308d09",
+    "tool/reviewing.py": "e737b90026fb0f52659d1ba7404ce9d237bb1553a7f4896da421f7c9b5be7348",
+    "tool/runtime_evidence.py": "4563105c94b6088b656b5a28f7d03cd99cf3dafcfa1448ce8e85c69f0465338a",
+    "tool/scaffold.py": "7b1b7d2ba734bad7c528ce9b9f0b7acc1661ac8e513148af4f99f827930795c3",
+    "tool/semantics.py": "29e3f769531234556f3c1d7ffbb1494dc7489c39d882914fd4fc3e1d2e78e563",
+    "tool/source_units.py": "1a65a6c963a9473fb831b8efa81727af5f21ceaabff6286ca37283a45d9aa0b2",
+    "tool/static_checks.py": "074278efdb8a6b504377bf4f3302eb767c96554493a939da18bfbc9adfe796f8",
+    "tool/traceability.py": "82f5c019f9df769b84a95127983b961cbc50042c2d1124a0fd034380e5be8630",
+    "tool/tracing.py": "ac6ad6f555d6624535fe3abeb37740fe23e0a2e842d4a660f539445c9b4b0ff3",
+    "tool/verify.py": "2d23e3ed0174e0c7a9e72098918c4dacb4d9284cc524f52fc594832923b806c6",
+    "tool/workflow.py": "7b52d74725461ee76514dd258327d23380d981ad114eba5a6afdcdbdae35087a",
+    "tool/workspace.py": "b3be48c808c9001e2ac71e4d2dc5a4e4f250774ddf4ddcb3be18486d593f4b85"
+  },
+  "base": {
+    "app": {
+      ".agents/skills/html-presentation-design/SKILL.md": "37eaa111e25e5dd43c96c17ded3f7faf99450d08e37f60661c96db83c5a61cd9",
+      ".agents/skills/html-presentation-design/assets/deck-template.html": "d0259f21fa92889cdac8cf969db653238d9ea3122ee96709604d2c254738e025",
+      ".agents/skills/html-presentation-design/evals/benchmark.md": "cb230d59e10fff0df7f01e0f00d0a406afd17a82fa49b436929b6e97c9d4c23c",
+      ".agents/skills/html-presentation-design/references/layouts.md": "8380134752fdbecd3214cd6032a00dcd3b69fd6873ebc46228bb4b92d8ed41c6",
+      ".agents/skills/verify-code-logic/.gitattributes": "a18215461776453736aae06f58c302163cc038bb3a142b578d51380805ffbda5",
+      ".agents/skills/verify-code-logic/SKILL.md": "7c95b4cf1ae5e2b26ad026805934ef2f404ec454871ab674c5eeb1f819747a14",
+      ".agents/skills/verify-code-logic/agents/openai.yaml": "96a01b74f24d26a3441a8b1efbaf9c71d7a76295cca30af37d5c9151f3ba6b05",
+      ".agents/skills/verify-code-logic/assets/demo/checks/ledger.json": "0e9eb2e9d7f2b1d71c6d23da25d26a3a8ee0a6f426f125156d0c74750fc0d2a9",
+      ".agents/skills/verify-code-logic/assets/demo/checks/model.py": "8ecebe515b3f20ffc76d90995ceaffacf677055e92e2367b688768268db0149f",
+      ".agents/skills/verify-code-logic/assets/demo/checks/properties.py": "4fda887f87a1749e883bb30f0b40c086b147be675dfedf711399d54d9b3c692c",
+      ".agents/skills/verify-code-logic/assets/demo/checks/support/Program.cs": "a6cd049267bf95aa9b2687c647aa0b350145ebd8465b4cf2449ace28094b3b87",
+      ".agents/skills/verify-code-logic/assets/demo/checks/support/bridge.mjs": "46fc8edbb717a0eba1f966b50e45a9901a99336e2cf897e0fef1332890c9b5c8",
+      ".agents/skills/verify-code-logic/assets/demo/checks/support/bridge.py": "67aba9043e184ffb27d7064b8d029977654da0cebe8d9afbef4809131f901434",
+      ".agents/skills/verify-code-logic/assets/demo/checks/support/run_test.py": "5c34713a4728995bd2fb99d1b13a74206664ae12aad2d176c97518455e0b5261",
+      ".agents/skills/verify-code-logic/assets/demo/project/Stock.cs": "d1e2fd7c7adf923625752f40dd129a4c10a9de0bf88a90477a5174ecde8923b7",
+      ".agents/skills/verify-code-logic/assets/demo/project/Warehouse.csproj": "96263a671aedd51151a0c012fec38990e0b4913870eec76617fc118cd96c9698",
+      ".agents/skills/verify-code-logic/assets/demo/project/form.html": "a6e866b52f3b8856b68d88fa4df9785226bc30e0f643c468859dd6ed933ac89b",
+      ".agents/skills/verify-code-logic/assets/demo/project/profile.test.ts": "c6fed3c3a807e3ba2a2910c50a2a9573f326658294ef773304e33ae91f8d4935",
+      ".agents/skills/verify-code-logic/assets/demo/project/profile.ts": "73132e26dd3c2fa1adce5deb0e1a8c17fdc5f05ee7ef5209745bab75066cdbbf",
+      ".agents/skills/verify-code-logic/assets/demo/project/rules.md": "80731b4457d8b0668fef0d59293f79c26ab08064c98452b42fd0dabb105a887b",
+      ".agents/skills/verify-code-logic/assets/demo/project/schema.sql": "6b17747fcbd592a9a7f6318b9e77f7fae0f1b3f10eae8a22bbc569ad7824922e",
+      ".agents/skills/verify-code-logic/assets/demo/project/stock.py": "efaf1761d40a925f40651e961a43a3d3fc4cd687621d969604efbd76fe94feeb",
+      ".agents/skills/verify-code-logic/assets/demo/project/test_stock.py": "08fa9d886e47074d99f8c2ae9cb9ee6b4ade733ac33d53ffe92872aa9cb1a4e4",
+      ".agents/skills/verify-code-logic/assets/full/Credit.java": "9f5ecb76a44c5ae33c7a0eb47cf2741e2f0b5a31f68b11a440cda82b8bb3ecd7",
+      ".agents/skills/verify-code-logic/assets/full/Dispatch.cs": "131297bbd46cd9f2b429fc6f4c67ea4ca2cbc0e220b11b6fca8663888ba99e7d",
+      ".agents/skills/verify-code-logic/assets/full/form.ts": "2ad7cd83d0d69bdb19f57735e0a2b35c90983645279f08682f2bb964f63ab35d",
+      ".agents/skills/verify-code-logic/assets/full/order.py": "96fcfbac4c5b8f98119d8d29e7da4d685e2d2c635df557e546035a488c1bb451",
+      ".agents/skills/verify-code-logic/assets/full/state.js": "e04bc0b4ab7ed2822d03e233afd33cf957cffdcae83da551dc553c8f85729234",
+      ".agents/skills/verify-code-logic/assets/full/test_order.py": "0101741ae979556944361e8cd22db64d8b948674accc7fdb655b9f6e82883062",
+      ".agents/skills/verify-code-logic/assets/full/verify-logic.json": "233e63ab76347f19e91d7656bdb7d44d081c31680d8475767f6df13faf1dfeab",
+      ".agents/skills/verify-code-logic/references/execution.md": "6d668d6196472af1efc1740816ae5cfca948be1f2762c6d0f386342072e66958",
+      ".agents/skills/verify-code-logic/references/full.md": "6db0edd0fef387229cc3d99e6593f27ec25120e16d351a0d7cdb5234dc6c8062",
+      ".agents/skills/verify-code-logic/references/review.md": "6a053084ed9a717ac04063cee24259a463b4b7b4d4808cd6cdc637a4c5f55d17",
+      ".agents/skills/verify-code-logic/scripts/catalog.py": "9dffe0e0422f37e60d76b3384c6fe3e58012f2ea12e6f9100ab5da9410a58fe2",
+      ".agents/skills/verify-code-logic/scripts/complete.py": "cf5fd3b1bd72654cce85e897da086b0757f994b703bbb8b70c0c845e692f13db",
+      ".agents/skills/verify-code-logic/scripts/contracts.py": "0781d9ad74c8afaef52c36c211c6c98dbb87b9aa4c09a9ddd988d5106a91ed24",
+      ".agents/skills/verify-code-logic/scripts/coverage_report.py": "71e4e1fd31633e6c4e8fc1a9cb3e5161d18a39258871006fbdf3084f3ed0e5c1",
+      ".agents/skills/verify-code-logic/scripts/engines.py": "3aaf799bf3904a804754f98e07bf98766ad662cad7c942bb632b2407fa1a8129",
+      ".agents/skills/verify-code-logic/scripts/executor.py": "55c19eb5c0afaf177fb5732b5d1bc23d553f6793c002026b55fd9fad2408005a",
+      ".agents/skills/verify-code-logic/scripts/flow.py": "154f0edea97873eed02ce88cf53132a1c2d48690cfb7681e49cee1f510d55f49",
+      ".agents/skills/verify-code-logic/scripts/frontends.py": "254d79c418b13356ab3dd2524a9c1654da4bdad07f48023106ae98baf1a19d3f",
+      ".agents/skills/verify-code-logic/scripts/install.py": "3cd168d0293dab97ec5a4aaf888bc337e978258a69ba3f4c8b34a21da171adcf",
+      ".agents/skills/verify-code-logic/scripts/instrument.py": "4d5d5b064dd90cdd7f31724145423a0bbc4261be0993f5ab7f36ac7ba073d59c",
+      ".agents/skills/verify-code-logic/scripts/invariants.py": "78da95dd07278b73274d9454ad0c61777f459a5c6e8be00ca924c29b07de252c",
+      ".agents/skills/verify-code-logic/scripts/ledger.py": "b9ce6f2247700eaa955cb9703c89ae6e7d8b36b77873c4adc175389361bfacb3",
+      ".agents/skills/verify-code-logic/scripts/logic.py": "55161eff73190d1b03bf6b40165800de4ac30912e1a3b54ac1462ee24680fc42",
+      ".agents/skills/verify-code-logic/scripts/loopback.py": "8b9a9b3d4f68f11225c82483572a7cfd95fa4af833fce36767eac9e66c6a9525",
+      ".agents/skills/verify-code-logic/scripts/measure.py": "1951b3657c3de213f8481e67a9d5619638ffc3eeae802ed77f247122eee1ec83",
+      ".agents/skills/verify-code-logic/scripts/mutants.py": "2630c97e8a09d83d4fe7c3ecbf8ac7f14ebc14578054e3624884c70f175b149a",
+      ".agents/skills/verify-code-logic/scripts/native/Index.cs": "38769a302f6e4a7a2cd1ee6035aef1cbd45cdd90c66b95d76a356cb6647e6c18",
+      ".agents/skills/verify-code-logic/scripts/native/Index.java": "1f08ba6d7538e0bdbeab2e02e432bca4930298496e1dcd037e6e7a565ce158c4",
+      ".agents/skills/verify-code-logic/scripts/native/index.cjs": "76da43c3b83e97ddb93cd04fd20c255422ab71e03b868e7232389d4616657856",
+      ".agents/skills/verify-code-logic/scripts/paths.py": "e3951e02d90299297162cdfa754cb2114bf20cde392bfa69920280f40b008707",
+      ".agents/skills/verify-code-logic/scripts/probe.py": "91601ffaa48d5cf63ebe25917b07bf0a271918d9e41784266d1e42a6dbd43e00",
+      ".agents/skills/verify-code-logic/scripts/product.py": "99160b7795f9ac70bd0a21b61fcbfdb79cdbd90905a3c3cd628926df39cfc643",
+      ".agents/skills/verify-code-logic/scripts/report.py": "16a3d531b6223a059fc383a591fae37afe1d25f2b186a35b392f048153a043aa",
+      ".agents/skills/verify-code-logic/scripts/requirements.in": "0835fe814c43facd85ee3ff93dd5c808cb8ac982eb9ed7c2ed56a77a82a940c8",
+      ".agents/skills/verify-code-logic/scripts/requirements.lock": "12cadf3148491ce41e8760979cbfeec6f808ec8aa0740dcbf23fe91033157a34",
+      ".agents/skills/verify-code-logic/scripts/setup_env.py": "1151035f3a674ae53466c921049cf12dffa0c126144240e6ca0231c889c85c3d",
+      ".agents/skills/verify-code-logic/scripts/symbolic.py": "81799fc5563656d88592e040ff11356a7da43f1c1647e87afbfbb1669003429f",
+      ".gitignore": "8bb96016fdea9d5611e68ff2130239173874f0b25b77e2c3423c0aff23d9824e",
+      "Directory.Build.props": "2a661bfb302fc8e8dbc6fa1717fa04dc4de6a5593af973429b7a27ad2b498830",
+      "README.md": "ea374f235122daaa728bed6d4ab31d9a8136cbb290fa3110e401e092034f24e5",
+      "SymphonyADE.slnx": "2d2b9d3b09460256114164c092878226c3c4f84c4641cc45d83e3bfa7387adec",
+      "docs/Codex-Deployment.md": "a5f6356de109f92169c87bff1ad4e2b81ac72790ed40a8cfc26a61e6161e502c",
+      "docs/Codex.example.toml": "935b2fdab3e29d3358f5689a9d0c6c1997bf1d112ccb5aeafdccb01bf84991d5",
+      "docs/User-Guide.zh-TW.md": "a1eb3b0e114131b5707baca059582d2581725b5c4f91374da453c1e5fb42f8a4",
+      "docs/WORKFLOW.erp.example.md": "68ba0ba8d36122b342184a1ea2d2e81c1b10f4cb112b95b17bc78cbd433089a4",
+      "docs/WORKFLOW.example.md": "a2f8507512a107518761a363f5fb11450a07b2848c6db526d68eb9932a15f031",
+      "docs/WORKFLOW.override.example.md": "f7e7763d80cf3c45090d3569609bd266172add7af592cf74dcabe1f2684e58e7",
+      "docs/images/user-guide/advanced.png": "92a9fde33459e49e2c0477e235c821c0996c4866cc6e9fa62875c0fb5b48840e",
+      "docs/images/user-guide/deleted-issue.png": "9c5a9eaf7de92e6905e5794594229052f9014c9585d86bf362e356a87b76a7e9",
+      "docs/images/user-guide/diagnosis.png": "74e5c83219d9a93bd258120e3633ea182c9b74af3d8630aa63c3913f1fbfc4d0",
+      "docs/images/user-guide/diff.png": "0fd72c18c85cd66f6ee849a7677f033e5b199f0cd2e040f572c0bff51a921f8e",
+      "docs/images/user-guide/dispatch.png": "939a134e18f76eef9a507fef0682746383cf117742f292893deb8a7f2dd47faf",
+      "docs/images/user-guide/group-selection.png": "5694242f38fea17d5da04f099ac384f8be40e2fe5618dc1f25e536630073bdf1",
+      "docs/images/user-guide/login.png": "a3c12a6df3ba1eef027e8aaace6db4dc9da16176d6c1aa8827167316a3010232",
+      "docs/images/user-guide/overview.png": "0525cfa51754758593ff9463ab93b7799265369de92a865337daec9f7b5716c7",
+      "docs/images/user-guide/project-selection.png": "a660ca9757b9c247609532a0fb1cda78579b3d9f72c076cd27a46214b25e456c",
+      "docs/images/user-guide/review.png": "e7590d22ae6b3a7f3b5c63d8e62d2dc4ae133e6e652bee702f74c7dc7982c8a2",
+      "docs/images/user-guide/runtime.png": "821dd69e50628ff91a1fe1dec99ebd233a01bd69294723b4d4f85c1a6788d2c7",
+      "docs/images/user-guide/settings.png": "abdbdb312a31cb7a9556c15a94a2b37a784a8e7dccd507d17ee3059dc4b11972",
+      "docs/images/user-guide/studio.png": "20a248f561ee7b2365fcf099c12efa08466e78d085f462c410a9c462057a7282",
+      "docs/images/user-guide/template-rules.png": "56a2d06e5acf02d345d277d6a3d136dd03b7cfd80a028c0623459e769fa59331",
+      "docs/images/user-guide/templates.png": "6299607c081efd5164e28b5ff190c5b6c8625f9a20e3850d9c1170df486ccd72",
+      "docs/images/user-guide/tools.png": "81369120ec3331fc91c83802e34b4dc648bf7b50e773d91129db4a9ac7c458eb",
+      "docs/images/user-guide/waiting.png": "c6a99b3452f61e6ed364c33f9cea503d034ec5b91740310e4d4a27f3ffb8ed65",
+      "docs/images/user-guide/workflow.png": "490196db220a3c45b09ff3608cde3da990008c9581e2e44c4d94322a567686c0",
+      "docs/images/user-guide/working-diff.png": "392a74dcdef11f06354e08e962df2b5f89973c9006d039ac5d80c003cb739f3e",
+      "docs/images/user-guide/worktrees.png": "494000b24aa910aad66c1b4b8f13848fac87488d5c01ce1eb56f8468d3ccb2c8",
+      "docs/skills/erp-regression/SKILL.md": "2574880abe71ce44be3634637fe5084be98d7a996f38492ee73be30c18443927",
+      "docs/skills/verify-acceptance/SKILL.md": "33e563004069cd6a4e3522b5999dab6b9f0dfc3465f95daadac26361128d69e1",
+      "global.json": "14af9c28a62dc11ffe55c95dea01198b899cadb917b4714a1ecb4e4ef3153fe6",
+      "scripts/publish.ps1": "fd74bde9e1cd2bea783365e7d10126018f5e44392bec8bd4c383c1377862d648",
+      "scripts/test-gitlab.ps1": "5d9fff20c8f077e0ea8edebba80bebda4ef3dda521748efd83f468bde824e325",
+      "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs": "05ddbee3972d9900d2e8954b39b7f748398e870003d5f937c7242655660180e6",
+      "src/SymphonyADE.Agents.Codex/CodexEnvironmentService.cs": "921d0dcf4efa061d7a85753a4e82b6585767c03f43941abdc1aeb02580b42057",
+      "src/SymphonyADE.Agents.Codex/CodexPolicy.cs": "7e956017032df5ed8882fdc20e0e241feb4ae1583f966615ae24c1ebd674dde0",
+      "src/SymphonyADE.Agents.Codex/CodexRequests.cs": "2cccfe6f660067ae9ab7d65b252b5878280344e998d292a339c43b0d2768f481",
+      "src/SymphonyADE.Agents.Codex/CodexSession.cs": "ed17726997671b82083b7612e8ad9eba02d057dd5193a18a374d892a14f0ae3a",
+      "src/SymphonyADE.Agents.Codex/CodexSkills.cs": "0156c8e808da7bdfdf3f2c5f52c4e56fc3f3a699ef01bf0db0e1e0d208bf8cd9",
+      "src/SymphonyADE.Agents.Codex/CodexUsageMonitor.cs": "75d7dd92e97c55074cab365e5d092a4c772fe69ca1a4e1d632e91efb82dc5877",
+      "src/SymphonyADE.Agents.Codex/SymphonyADE.Agents.Codex.csproj": "6ae0d203cc00d225f9aadd334aff5b72810559ac40cdbb5fe93999384528ed83",
+      "src/SymphonyADE.Core/CodexBinary.cs": "d3c2f0f6c3ee6a07db8d97f883df66c0c5336ea0b283ef43311f54167cfd38a2",
+      "src/SymphonyADE.Core/CodexEnvironment.cs": "3d99b9d8d1f5e32abd54f2135448a7a882d740f1791c30cea569f261403cf461",
+      "src/SymphonyADE.Core/Contracts.cs": "c16ab850776a61f62d69d7bdc3b9bab1fdbabbc41162eafe88eb00c43c967431",
+      "src/SymphonyADE.Core/Domain.cs": "89b788712f932b77373a37092fc560efe9ec09b60fd7c0656918bcad4c911574",
+      "src/SymphonyADE.Core/Paths.cs": "26feab76e6e17ab7b4b7a2f011b78283df1b70213f4f88275d9e621e3436fa0a",
+      "src/SymphonyADE.Core/RunSettings.cs": "995b20c65fcb8d7603b497d5d783069d1b55a90c4db87f45e49492116eba63b7",
+      "src/SymphonyADE.Core/SymphonyADE.Core.csproj": "bd33e1b0cdeb4200833c28cb73b2c686e04340fe3f27b8453fd69dc5d2c7a536",
+      "src/SymphonyADE.Core/TextFileCodec.cs": "f7a0e7ac528434a6927eba7142a90de6e00022d8463e338b0345ae1c362132d5",
+      "src/SymphonyADE.Desktop/App.xaml": "273bbb08f4c4504612f4f69627a99ae00803dd219ea9affd86a9b26c5cd6c283",
+      "src/SymphonyADE.Desktop/App.xaml.cs": "d02a100cd3b778972b49d6a429d04b41c8502ebc3e49ef30cb53316f6298cb19",
+      "src/SymphonyADE.Desktop/Assets/SymphonyADE.ico": "ca1d4d0f4eead8e75c54a9d68fee39f2369c2731712c41719473575555d0043b",
+      "src/SymphonyADE.Desktop/Assets/SymphonyADE.svg": "f773d8511b4b6fadc46d9dabf9db2355fb151d6582a8b4ef6ff7c7e677ac45ef",
+      "src/SymphonyADE.Desktop/ConfigurationCommands.cs": "f734f2a163cec59521cf57322de0cc2541f4677f102533f3e9c6546f9a043615",
+      "src/SymphonyADE.Desktop/DesktopModel.cs": "a61a95758642b5281f9342d7671cf277f335e7b51c4c0c384bb061c2d0cfbf6b",
+      "src/SymphonyADE.Desktop/EditorCommands.cs": "46e4ee087555641260e2136d933b2f515783659c4f291bc9b5d1e243868c1125",
+      "src/SymphonyADE.Desktop/MainWindow.xaml": "38d0e03f2c5626fa73121fb306993930ed06392a1c87c332f27be1a09bd15b73",
+      "src/SymphonyADE.Desktop/MainWindow.xaml.cs": "1f3c68403ba0c4275ad986200e3e49901f8c62268e084e2463b7007a9e77055c",
+      "src/SymphonyADE.Desktop/PowerShellTerminal.cs": "06a2f1c6e0458a4a29657a501a0b5650d3ef465c85798a75c235df8fb2ff567b",
+      "src/SymphonyADE.Desktop/SymphonyADE.Desktop.csproj": "c80f8231790068b8e6192cb58c854c1e6bfae20e8710141bfa7497337fb22883",
+      "src/SymphonyADE.Desktop/TemplateCommands.cs": "d980dd3ca665f21d53c3b1187f0c522d14405981ecc21639ba052f1a28ca4e6e",
+      "src/SymphonyADE.Desktop/Web/build.mjs": "68536862cdc739dfe6a08db481faef856b3b4c70a0d6189427129e5e185f4fe7",
+      "src/SymphonyADE.Desktop/Web/editor.js": "51fc42d205ce82640564c18a095b35410a483377a4c537a63646e8a826466da5",
+      "src/SymphonyADE.Desktop/Web/gitPanel.js": "4bcab0deb2ecb941cf4fe25e348e83793d4bcbf18659794142d53a0ec65a0cb0",
+      "src/SymphonyADE.Desktop/Web/index.html": "b27b03c411d6a9b26f47fccf8d7de65ab286e0286d9b1c09ea6837c2036093ed",
+      "src/SymphonyADE.Desktop/Web/main.css": "e45c3c25d97f959e60fe482b0d64ce0c1135f298e10bf7df337b1f4b03498ed3",
+      "src/SymphonyADE.Desktop/Web/main.js": "b19f88becfc3da8ec43d94f9bf148fec09fff59c27dfc21f9ee6199426e25f0f",
+      "src/SymphonyADE.Desktop/Web/package-lock.json": "ac86a0ccc456ebb1a42fb5691fb4abc8b04d988f381b5be15ed3b9b90778cee5",
+      "src/SymphonyADE.Desktop/Web/package.json": "3140f5556d82faf57f42fa215082c4eeeb7fb99e66bff6ac2b627457fe915060",
+      "src/SymphonyADE.Desktop/Web/preferences.css": "9afbe3c923a77b186f5249e34b5e1c4ec00524e4c5d1c2de3b25e130a44193d9",
+      "src/SymphonyADE.Desktop/Web/preferences.js": "6aef9be7eb02025100b78ae319b67f4957c5465597f4e5e99cbca5374e6d6fe3",
+      "src/SymphonyADE.Desktop/Web/templates.css": "8322be578720d2f977b8d4737f0a6c00fcf68ed1687c8384afdbc48aae81c64b",
+      "src/SymphonyADE.Desktop/Web/templates.js": "493e8a16a4441fad1c3595414fcf46602860b29addefae74e2f6de9f0e946223",
+      "src/SymphonyADE.Git/Discard.cs": "c7ca0bd777092e810490441308c66bee55cc335c6bc9fcb5c9b87d99891c4609",
+      "src/SymphonyADE.Git/GitBlobs.cs": "86595da41d24912b39562d34dfe52d9fbf1eb35bbbd8dadbfb4d7fb365ad2f37",
+      "src/SymphonyADE.Git/GitProcess.cs": "fc67e78b32b4f44cd3e598ab9cc1e3f9835213b27e821575ff5dc4f2c67dc8de",
+      "src/SymphonyADE.Git/Review.cs": "8eb180e19a80a0228da22716dd98b4afd6e82d0db2ee7f60a2aa78d884c30b27",
+      "src/SymphonyADE.Git/SymphonyADE.Git.csproj": "5bcd20fc38d1d9a51d3cd314e10f0b5708fbe29f1de7c3069a67d2044dbbd0e8",
+      "src/SymphonyADE.Git/WorkingChanges.cs": "eddce6e209bc2b408bc60220ebb655d582bd995ce7c6b2cadbd6929c521009fa",
+      "src/SymphonyADE.Git/Worktrees.cs": "a8fb0d7a6c1a37a101b1f651b7a37783f99675eabc3685c03eea6afdb8eb76d7",
+      "src/SymphonyADE.GitLab/GitLabClient.cs": "808cdbf770e838cc7cc7458d715b4d5aa85e35b013eed6ee3bb5293d4764f295",
+      "src/SymphonyADE.GitLab/SymphonyADE.GitLab.csproj": "5bcd20fc38d1d9a51d3cd314e10f0b5708fbe29f1de7c3069a67d2044dbbd0e8",
+      "src/SymphonyADE.Infrastructure/PowerShellHost.cs": "01745ca3fd1c4cadd19eaa02a13152e7e600dcc7dae986a5e6d391e9f31ba015",
+      "src/SymphonyADE.Infrastructure/Store.cs": "a7e160933def1e561475ce7db147915058ba6661f66ea73e80dc89b5b1de7d85",
+      "src/SymphonyADE.Infrastructure/SymphonyADE.Infrastructure.csproj": "34c6c71c67b4d5c331c39446345622b7494e3a990aea7fa3bb7dd02d5c0f1c05",
+      "src/SymphonyADE.Infrastructure/TemplateDocument.cs": "b28b15a9fe76c5d2e63b58751d5318b557ac382a7180e1646d97f30b53e3940e",
+      "src/SymphonyADE.Infrastructure/TemplateExport.cs": "468f57403ab40b006ee016dcd52917d89e11b7f02880d9f1a7cefab81c9651c9",
+      "src/SymphonyADE.Infrastructure/TemplateLibrary.cs": "529015e3dbdef84d6a8dbc6f7581f0149326390086b2b5d35a428596f4d435d5",
+      "src/SymphonyADE.Infrastructure/WorkflowLoader.cs": "94a6d1859b82e9f2432173d272d33351a4542dad7838700af6f84d9efb67ca48",
+      "src/SymphonyADE.Infrastructure/WorkflowSettings.cs": "de7d821d0bad5811f15cc0c743525e4a3030a15746bcd92838a6add57842690a",
+      "src/SymphonyADE.Orchestration/Actions.cs": "178fc58fd8455493622dd39251d1b1cfab4b94f3736b1a49445dbaa5ff3d82d7",
+      "src/SymphonyADE.Orchestration/Cleanup.cs": "2634dea08c1b4e18c8ccf49ceee141822c09a019b3ceadfbcc5ec9d37414372f",
+      "src/SymphonyADE.Orchestration/CodexDispatch.cs": "9593a13cc6bdeacdcfe744176d2ded6a68902e10b1a8da7bd28633da43a0b10c",
+      "src/SymphonyADE.Orchestration/DeleteJob.cs": "03d8e27b718c38cf570aaf4a244d4cfb21526753607975a315f0cf9764357d7d",
+      "src/SymphonyADE.Orchestration/Engine.cs": "539e226953ce7d6f71185a867c80d637b926ac6aa14b529553831bc29e51973b",
+      "src/SymphonyADE.Orchestration/Polling.cs": "a110d85799db9ac309d3b2efda7ebda84e43d422b66be3b449ce6db948131d19",
+      "src/SymphonyADE.Orchestration/Publisher.cs": "022e0df5d0f40c72147efda857b758c0a5454542ecc4f070ec3ff42b77d70f96",
+      "src/SymphonyADE.Orchestration/Run.cs": "895d588ee326120fd0c1c6b36d85ae84e2e28530d9f95a500d991f4b47184f01",
+      "src/SymphonyADE.Orchestration/SymphonyADE.Orchestration.csproj": "3dd25f119c26b7def079c7da8f08e5ab466ad3e003e9af3aca774f0684e49a78",
+      "tests/SymphonyADE.DesktopTests/DesktopTests.cs": "c94ac3a8d926a56a462ed13824c86c9811b098cd65373c1e5929f841e7ec8c93",
+      "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj": "59c0a3a89d72a82c07f3f582d33afde4540820e84fe5b6d4deeaa8d49aad27ef",
+      "tests/SymphonyADE.IntegrationTests/CodexTests.cs": "3924c91c75cdc78f182ec649531c652bd586372a1e83f9df999832b3bc821d02",
+      "tests/SymphonyADE.IntegrationTests/GitLabTests.cs": "1fa558246555514923bc71a70cfe2995515967b63b9e6a64e5199546bfe8e931",
+      "tests/SymphonyADE.IntegrationTests/LiveChatGptTests.cs": "682a46c34cf6a34cd46d6ee6626c6de576f8aab77926ce6a1d115d623329fa66",
+      "tests/SymphonyADE.IntegrationTests/SymphonyADE.IntegrationTests.csproj": "b035b49e9212178f2e04cfccdef1dd94257d0ae32b900f976c5fc0dfcd7049f0",
+      "tests/SymphonyADE.IntegrationTests/WorktreeTests.cs": "55e3b62f7ae02120eec76905509d605a7ffc3ffe8dbaba95a4004f9162cc4ba4",
+      "tests/SymphonyADE.UnitTests/CodexBinaryTests.cs": "cb222fd139c5deb32473acda62e3881b4a00e41b57ef12a07c48c33670a19259",
+      "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs": "e065056871b3c77b8f7b7ec45e8e87283d247af603d0ae10a9a21860787b24c6",
+      "tests/SymphonyADE.UnitTests/EngineTests.cs": "013201dd479aee71cea2895415c94610b5d8a1653ee3b44ce27defeb219b17f9",
+      "tests/SymphonyADE.UnitTests/RulesTests.cs": "04d64d6bae99f07414547e2fe33654803d588af83fcb408a76c4ee38cfa5f5c7",
+      "tests/SymphonyADE.UnitTests/SettingsTests.cs": "b79e4c8229d046109538c4180ebd5a2d8a776b9e1c8b433d31438020fec9c0bd",
+      "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj": "d9262eee0612149db3912d6e444fd07d61d62813465df74d485bd20bf995d491",
+      "tests/SymphonyADE.UnitTests/TemplateTests.cs": "97878bdc7c0e3fca71c3396760656e65be53e38b5985edcfa4023d4519176fe0",
+      "tests/SymphonyADE.UnitTests/TextEncodingTests.cs": "c4023f876a902357ae3aff320ad7f3ee155728c86b9333b62a87f70d898cc1f7"
+    }
+  },
+  "snapshot_version": 2,
+  "origin": {
+    "app": {
+      ".agents/skills/html-presentation-design/SKILL.md": "37eaa111e25e5dd43c96c17ded3f7faf99450d08e37f60661c96db83c5a61cd9",
+      ".agents/skills/html-presentation-design/assets/deck-template.html": "d0259f21fa92889cdac8cf969db653238d9ea3122ee96709604d2c254738e025",
+      ".agents/skills/html-presentation-design/evals/benchmark.md": "cb230d59e10fff0df7f01e0f00d0a406afd17a82fa49b436929b6e97c9d4c23c",
+      ".agents/skills/html-presentation-design/references/layouts.md": "8380134752fdbecd3214cd6032a00dcd3b69fd6873ebc46228bb4b92d8ed41c6",
+      ".agents/skills/verify-code-logic/.gitattributes": "a18215461776453736aae06f58c302163cc038bb3a142b578d51380805ffbda5",
+      ".agents/skills/verify-code-logic/SKILL.md": "7c95b4cf1ae5e2b26ad026805934ef2f404ec454871ab674c5eeb1f819747a14",
+      ".agents/skills/verify-code-logic/agents/openai.yaml": "96a01b74f24d26a3441a8b1efbaf9c71d7a76295cca30af37d5c9151f3ba6b05",
+      ".agents/skills/verify-code-logic/assets/demo/checks/ledger.json": "0e9eb2e9d7f2b1d71c6d23da25d26a3a8ee0a6f426f125156d0c74750fc0d2a9",
+      ".agents/skills/verify-code-logic/assets/demo/checks/model.py": "8ecebe515b3f20ffc76d90995ceaffacf677055e92e2367b688768268db0149f",
+      ".agents/skills/verify-code-logic/assets/demo/checks/properties.py": "4fda887f87a1749e883bb30f0b40c086b147be675dfedf711399d54d9b3c692c",
+      ".agents/skills/verify-code-logic/assets/demo/checks/support/Program.cs": "a6cd049267bf95aa9b2687c647aa0b350145ebd8465b4cf2449ace28094b3b87",
+      ".agents/skills/verify-code-logic/assets/demo/checks/support/bridge.mjs": "46fc8edbb717a0eba1f966b50e45a9901a99336e2cf897e0fef1332890c9b5c8",
+      ".agents/skills/verify-code-logic/assets/demo/checks/support/bridge.py": "67aba9043e184ffb27d7064b8d029977654da0cebe8d9afbef4809131f901434",
+      ".agents/skills/verify-code-logic/assets/demo/checks/support/run_test.py": "5c34713a4728995bd2fb99d1b13a74206664ae12aad2d176c97518455e0b5261",
+      ".agents/skills/verify-code-logic/assets/demo/project/Stock.cs": "d1e2fd7c7adf923625752f40dd129a4c10a9de0bf88a90477a5174ecde8923b7",
+      ".agents/skills/verify-code-logic/assets/demo/project/Warehouse.csproj": "96263a671aedd51151a0c012fec38990e0b4913870eec76617fc118cd96c9698",
+      ".agents/skills/verify-code-logic/assets/demo/project/form.html": "a6e866b52f3b8856b68d88fa4df9785226bc30e0f643c468859dd6ed933ac89b",
+      ".agents/skills/verify-code-logic/assets/demo/project/profile.test.ts": "c6fed3c3a807e3ba2a2910c50a2a9573f326658294ef773304e33ae91f8d4935",
+      ".agents/skills/verify-code-logic/assets/demo/project/profile.ts": "73132e26dd3c2fa1adce5deb0e1a8c17fdc5f05ee7ef5209745bab75066cdbbf",
+      ".agents/skills/verify-code-logic/assets/demo/project/rules.md": "80731b4457d8b0668fef0d59293f79c26ab08064c98452b42fd0dabb105a887b",
+      ".agents/skills/verify-code-logic/assets/demo/project/schema.sql": "6b17747fcbd592a9a7f6318b9e77f7fae0f1b3f10eae8a22bbc569ad7824922e",
+      ".agents/skills/verify-code-logic/assets/demo/project/stock.py": "efaf1761d40a925f40651e961a43a3d3fc4cd687621d969604efbd76fe94feeb",
+      ".agents/skills/verify-code-logic/assets/demo/project/test_stock.py": "08fa9d886e47074d99f8c2ae9cb9ee6b4ade733ac33d53ffe92872aa9cb1a4e4",
+      ".agents/skills/verify-code-logic/assets/full/Credit.java": "9f5ecb76a44c5ae33c7a0eb47cf2741e2f0b5a31f68b11a440cda82b8bb3ecd7",
+      ".agents/skills/verify-code-logic/assets/full/Dispatch.cs": "131297bbd46cd9f2b429fc6f4c67ea4ca2cbc0e220b11b6fca8663888ba99e7d",
+      ".agents/skills/verify-code-logic/assets/full/form.ts": "2ad7cd83d0d69bdb19f57735e0a2b35c90983645279f08682f2bb964f63ab35d",
+      ".agents/skills/verify-code-logic/assets/full/order.py": "96fcfbac4c5b8f98119d8d29e7da4d685e2d2c635df557e546035a488c1bb451",
+      ".agents/skills/verify-code-logic/assets/full/state.js": "e04bc0b4ab7ed2822d03e233afd33cf957cffdcae83da551dc553c8f85729234",
+      ".agents/skills/verify-code-logic/assets/full/test_order.py": "0101741ae979556944361e8cd22db64d8b948674accc7fdb655b9f6e82883062",
+      ".agents/skills/verify-code-logic/assets/full/verify-logic.json": "233e63ab76347f19e91d7656bdb7d44d081c31680d8475767f6df13faf1dfeab",
+      ".agents/skills/verify-code-logic/references/execution.md": "6d668d6196472af1efc1740816ae5cfca948be1f2762c6d0f386342072e66958",
+      ".agents/skills/verify-code-logic/references/full.md": "6db0edd0fef387229cc3d99e6593f27ec25120e16d351a0d7cdb5234dc6c8062",
+      ".agents/skills/verify-code-logic/references/review.md": "6a053084ed9a717ac04063cee24259a463b4b7b4d4808cd6cdc637a4c5f55d17",
+      ".agents/skills/verify-code-logic/scripts/catalog.py": "9dffe0e0422f37e60d76b3384c6fe3e58012f2ea12e6f9100ab5da9410a58fe2",
+      ".agents/skills/verify-code-logic/scripts/complete.py": "cf5fd3b1bd72654cce85e897da086b0757f994b703bbb8b70c0c845e692f13db",
+      ".agents/skills/verify-code-logic/scripts/contracts.py": "0781d9ad74c8afaef52c36c211c6c98dbb87b9aa4c09a9ddd988d5106a91ed24",
+      ".agents/skills/verify-code-logic/scripts/coverage_report.py": "71e4e1fd31633e6c4e8fc1a9cb3e5161d18a39258871006fbdf3084f3ed0e5c1",
+      ".agents/skills/verify-code-logic/scripts/engines.py": "3aaf799bf3904a804754f98e07bf98766ad662cad7c942bb632b2407fa1a8129",
+      ".agents/skills/verify-code-logic/scripts/executor.py": "55c19eb5c0afaf177fb5732b5d1bc23d553f6793c002026b55fd9fad2408005a",
+      ".agents/skills/verify-code-logic/scripts/flow.py": "154f0edea97873eed02ce88cf53132a1c2d48690cfb7681e49cee1f510d55f49",
+      ".agents/skills/verify-code-logic/scripts/frontends.py": "254d79c418b13356ab3dd2524a9c1654da4bdad07f48023106ae98baf1a19d3f",
+      ".agents/skills/verify-code-logic/scripts/install.py": "3cd168d0293dab97ec5a4aaf888bc337e978258a69ba3f4c8b34a21da171adcf",
+      ".agents/skills/verify-code-logic/scripts/instrument.py": "4d5d5b064dd90cdd7f31724145423a0bbc4261be0993f5ab7f36ac7ba073d59c",
+      ".agents/skills/verify-code-logic/scripts/invariants.py": "78da95dd07278b73274d9454ad0c61777f459a5c6e8be00ca924c29b07de252c",
+      ".agents/skills/verify-code-logic/scripts/ledger.py": "b9ce6f2247700eaa955cb9703c89ae6e7d8b36b77873c4adc175389361bfacb3",
+      ".agents/skills/verify-code-logic/scripts/logic.py": "55161eff73190d1b03bf6b40165800de4ac30912e1a3b54ac1462ee24680fc42",
+      ".agents/skills/verify-code-logic/scripts/loopback.py": "8b9a9b3d4f68f11225c82483572a7cfd95fa4af833fce36767eac9e66c6a9525",
+      ".agents/skills/verify-code-logic/scripts/measure.py": "1951b3657c3de213f8481e67a9d5619638ffc3eeae802ed77f247122eee1ec83",
+      ".agents/skills/verify-code-logic/scripts/mutants.py": "2630c97e8a09d83d4fe7c3ecbf8ac7f14ebc14578054e3624884c70f175b149a",
+      ".agents/skills/verify-code-logic/scripts/native/Index.cs": "38769a302f6e4a7a2cd1ee6035aef1cbd45cdd90c66b95d76a356cb6647e6c18",
+      ".agents/skills/verify-code-logic/scripts/native/Index.java": "1f08ba6d7538e0bdbeab2e02e432bca4930298496e1dcd037e6e7a565ce158c4",
+      ".agents/skills/verify-code-logic/scripts/native/index.cjs": "76da43c3b83e97ddb93cd04fd20c255422ab71e03b868e7232389d4616657856",
+      ".agents/skills/verify-code-logic/scripts/paths.py": "e3951e02d90299297162cdfa754cb2114bf20cde392bfa69920280f40b008707",
+      ".agents/skills/verify-code-logic/scripts/probe.py": "91601ffaa48d5cf63ebe25917b07bf0a271918d9e41784266d1e42a6dbd43e00",
+      ".agents/skills/verify-code-logic/scripts/product.py": "99160b7795f9ac70bd0a21b61fcbfdb79cdbd90905a3c3cd628926df39cfc643",
+      ".agents/skills/verify-code-logic/scripts/report.py": "16a3d531b6223a059fc383a591fae37afe1d25f2b186a35b392f048153a043aa",
+      ".agents/skills/verify-code-logic/scripts/requirements.in": "0835fe814c43facd85ee3ff93dd5c808cb8ac982eb9ed7c2ed56a77a82a940c8",
+      ".agents/skills/verify-code-logic/scripts/requirements.lock": "12cadf3148491ce41e8760979cbfeec6f808ec8aa0740dcbf23fe91033157a34",
+      ".agents/skills/verify-code-logic/scripts/setup_env.py": "1151035f3a674ae53466c921049cf12dffa0c126144240e6ca0231c889c85c3d",
+      ".agents/skills/verify-code-logic/scripts/symbolic.py": "81799fc5563656d88592e040ff11356a7da43f1c1647e87afbfbb1669003429f",
+      ".gitignore": "8bb96016fdea9d5611e68ff2130239173874f0b25b77e2c3423c0aff23d9824e",
+      "Directory.Build.props": "2a661bfb302fc8e8dbc6fa1717fa04dc4de6a5593af973429b7a27ad2b498830",
+      "README.md": "ea374f235122daaa728bed6d4ab31d9a8136cbb290fa3110e401e092034f24e5",
+      "SymphonyADE.slnx": "2d2b9d3b09460256114164c092878226c3c4f84c4641cc45d83e3bfa7387adec",
+      "docs/Codex-Deployment.md": "a5f6356de109f92169c87bff1ad4e2b81ac72790ed40a8cfc26a61e6161e502c",
+      "docs/Codex.example.toml": "935b2fdab3e29d3358f5689a9d0c6c1997bf1d112ccb5aeafdccb01bf84991d5",
+      "docs/User-Guide.zh-TW.md": "a1eb3b0e114131b5707baca059582d2581725b5c4f91374da453c1e5fb42f8a4",
+      "docs/WORKFLOW.erp.example.md": "68ba0ba8d36122b342184a1ea2d2e81c1b10f4cb112b95b17bc78cbd433089a4",
+      "docs/WORKFLOW.example.md": "a2f8507512a107518761a363f5fb11450a07b2848c6db526d68eb9932a15f031",
+      "docs/WORKFLOW.override.example.md": "f7e7763d80cf3c45090d3569609bd266172add7af592cf74dcabe1f2684e58e7",
+      "docs/images/user-guide/advanced.png": "92a9fde33459e49e2c0477e235c821c0996c4866cc6e9fa62875c0fb5b48840e",
+      "docs/images/user-guide/deleted-issue.png": "9c5a9eaf7de92e6905e5794594229052f9014c9585d86bf362e356a87b76a7e9",
+      "docs/images/user-guide/diagnosis.png": "74e5c83219d9a93bd258120e3633ea182c9b74af3d8630aa63c3913f1fbfc4d0",
+      "docs/images/user-guide/diff.png": "0fd72c18c85cd66f6ee849a7677f033e5b199f0cd2e040f572c0bff51a921f8e",
+      "docs/images/user-guide/dispatch.png": "939a134e18f76eef9a507fef0682746383cf117742f292893deb8a7f2dd47faf",
+      "docs/images/user-guide/group-selection.png": "5694242f38fea17d5da04f099ac384f8be40e2fe5618dc1f25e536630073bdf1",
+      "docs/images/user-guide/login.png": "a3c12a6df3ba1eef027e8aaace6db4dc9da16176d6c1aa8827167316a3010232",
+      "docs/images/user-guide/overview.png": "0525cfa51754758593ff9463ab93b7799265369de92a865337daec9f7b5716c7",
+      "docs/images/user-guide/project-selection.png": "a660ca9757b9c247609532a0fb1cda78579b3d9f72c076cd27a46214b25e456c",
+      "docs/images/user-guide/review.png": "e7590d22ae6b3a7f3b5c63d8e62d2dc4ae133e6e652bee702f74c7dc7982c8a2",
+      "docs/images/user-guide/runtime.png": "821dd69e50628ff91a1fe1dec99ebd233a01bd69294723b4d4f85c1a6788d2c7",
+      "docs/images/user-guide/settings.png": "abdbdb312a31cb7a9556c15a94a2b37a784a8e7dccd507d17ee3059dc4b11972",
+      "docs/images/user-guide/studio.png": "20a248f561ee7b2365fcf099c12efa08466e78d085f462c410a9c462057a7282",
+      "docs/images/user-guide/template-rules.png": "56a2d06e5acf02d345d277d6a3d136dd03b7cfd80a028c0623459e769fa59331",
+      "docs/images/user-guide/templates.png": "6299607c081efd5164e28b5ff190c5b6c8625f9a20e3850d9c1170df486ccd72",
+      "docs/images/user-guide/tools.png": "81369120ec3331fc91c83802e34b4dc648bf7b50e773d91129db4a9ac7c458eb",
+      "docs/images/user-guide/waiting.png": "c6a99b3452f61e6ed364c33f9cea503d034ec5b91740310e4d4a27f3ffb8ed65",
+      "docs/images/user-guide/workflow.png": "490196db220a3c45b09ff3608cde3da990008c9581e2e44c4d94322a567686c0",
+      "docs/images/user-guide/working-diff.png": "392a74dcdef11f06354e08e962df2b5f89973c9006d039ac5d80c003cb739f3e",
+      "docs/images/user-guide/worktrees.png": "494000b24aa910aad66c1b4b8f13848fac87488d5c01ce1eb56f8468d3ccb2c8",
+      "docs/skills/erp-regression/SKILL.md": "2574880abe71ce44be3634637fe5084be98d7a996f38492ee73be30c18443927",
+      "docs/skills/verify-acceptance/SKILL.md": "33e563004069cd6a4e3522b5999dab6b9f0dfc3465f95daadac26361128d69e1",
+      "global.json": "14af9c28a62dc11ffe55c95dea01198b899cadb917b4714a1ecb4e4ef3153fe6",
+      "scripts/publish.ps1": "fd74bde9e1cd2bea783365e7d10126018f5e44392bec8bd4c383c1377862d648",
+      "scripts/test-gitlab.ps1": "5d9fff20c8f077e0ea8edebba80bebda4ef3dda521748efd83f468bde824e325",
+      "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs": "05ddbee3972d9900d2e8954b39b7f748398e870003d5f937c7242655660180e6",
+      "src/SymphonyADE.Agents.Codex/CodexEnvironmentService.cs": "921d0dcf4efa061d7a85753a4e82b6585767c03f43941abdc1aeb02580b42057",
+      "src/SymphonyADE.Agents.Codex/CodexPolicy.cs": "7e956017032df5ed8882fdc20e0e241feb4ae1583f966615ae24c1ebd674dde0",
+      "src/SymphonyADE.Agents.Codex/CodexRequests.cs": "2cccfe6f660067ae9ab7d65b252b5878280344e998d292a339c43b0d2768f481",
+      "src/SymphonyADE.Agents.Codex/CodexSession.cs": "ed17726997671b82083b7612e8ad9eba02d057dd5193a18a374d892a14f0ae3a",
+      "src/SymphonyADE.Agents.Codex/CodexSkills.cs": "0156c8e808da7bdfdf3f2c5f52c4e56fc3f3a699ef01bf0db0e1e0d208bf8cd9",
+      "src/SymphonyADE.Agents.Codex/CodexUsageMonitor.cs": "75d7dd92e97c55074cab365e5d092a4c772fe69ca1a4e1d632e91efb82dc5877",
+      "src/SymphonyADE.Agents.Codex/SymphonyADE.Agents.Codex.csproj": "6ae0d203cc00d225f9aadd334aff5b72810559ac40cdbb5fe93999384528ed83",
+      "src/SymphonyADE.Core/CodexBinary.cs": "d3c2f0f6c3ee6a07db8d97f883df66c0c5336ea0b283ef43311f54167cfd38a2",
+      "src/SymphonyADE.Core/CodexEnvironment.cs": "3d99b9d8d1f5e32abd54f2135448a7a882d740f1791c30cea569f261403cf461",
+      "src/SymphonyADE.Core/Contracts.cs": "c16ab850776a61f62d69d7bdc3b9bab1fdbabbc41162eafe88eb00c43c967431",
+      "src/SymphonyADE.Core/Domain.cs": "89b788712f932b77373a37092fc560efe9ec09b60fd7c0656918bcad4c911574",
+      "src/SymphonyADE.Core/Paths.cs": "26feab76e6e17ab7b4b7a2f011b78283df1b70213f4f88275d9e621e3436fa0a",
+      "src/SymphonyADE.Core/RunSettings.cs": "995b20c65fcb8d7603b497d5d783069d1b55a90c4db87f45e49492116eba63b7",
+      "src/SymphonyADE.Core/SymphonyADE.Core.csproj": "bd33e1b0cdeb4200833c28cb73b2c686e04340fe3f27b8453fd69dc5d2c7a536",
+      "src/SymphonyADE.Core/TextFileCodec.cs": "f7a0e7ac528434a6927eba7142a90de6e00022d8463e338b0345ae1c362132d5",
+      "src/SymphonyADE.Desktop/App.xaml": "273bbb08f4c4504612f4f69627a99ae00803dd219ea9affd86a9b26c5cd6c283",
+      "src/SymphonyADE.Desktop/App.xaml.cs": "d02a100cd3b778972b49d6a429d04b41c8502ebc3e49ef30cb53316f6298cb19",
+      "src/SymphonyADE.Desktop/Assets/SymphonyADE.ico": "ca1d4d0f4eead8e75c54a9d68fee39f2369c2731712c41719473575555d0043b",
+      "src/SymphonyADE.Desktop/Assets/SymphonyADE.svg": "f773d8511b4b6fadc46d9dabf9db2355fb151d6582a8b4ef6ff7c7e677ac45ef",
+      "src/SymphonyADE.Desktop/ConfigurationCommands.cs": "f734f2a163cec59521cf57322de0cc2541f4677f102533f3e9c6546f9a043615",
+      "src/SymphonyADE.Desktop/DesktopModel.cs": "a61a95758642b5281f9342d7671cf277f335e7b51c4c0c384bb061c2d0cfbf6b",
+      "src/SymphonyADE.Desktop/EditorCommands.cs": "46e4ee087555641260e2136d933b2f515783659c4f291bc9b5d1e243868c1125",
+      "src/SymphonyADE.Desktop/MainWindow.xaml": "38d0e03f2c5626fa73121fb306993930ed06392a1c87c332f27be1a09bd15b73",
+      "src/SymphonyADE.Desktop/MainWindow.xaml.cs": "1f3c68403ba0c4275ad986200e3e49901f8c62268e084e2463b7007a9e77055c",
+      "src/SymphonyADE.Desktop/PowerShellTerminal.cs": "06a2f1c6e0458a4a29657a501a0b5650d3ef465c85798a75c235df8fb2ff567b",
+      "src/SymphonyADE.Desktop/SymphonyADE.Desktop.csproj": "c80f8231790068b8e6192cb58c854c1e6bfae20e8710141bfa7497337fb22883",
+      "src/SymphonyADE.Desktop/TemplateCommands.cs": "d980dd3ca665f21d53c3b1187f0c522d14405981ecc21639ba052f1a28ca4e6e",
+      "src/SymphonyADE.Desktop/Web/build.mjs": "68536862cdc739dfe6a08db481faef856b3b4c70a0d6189427129e5e185f4fe7",
+      "src/SymphonyADE.Desktop/Web/editor.js": "51fc42d205ce82640564c18a095b35410a483377a4c537a63646e8a826466da5",
+      "src/SymphonyADE.Desktop/Web/gitPanel.js": "4bcab0deb2ecb941cf4fe25e348e83793d4bcbf18659794142d53a0ec65a0cb0",
+      "src/SymphonyADE.Desktop/Web/index.html": "b27b03c411d6a9b26f47fccf8d7de65ab286e0286d9b1c09ea6837c2036093ed",
+      "src/SymphonyADE.Desktop/Web/main.css": "e45c3c25d97f959e60fe482b0d64ce0c1135f298e10bf7df337b1f4b03498ed3",
+      "src/SymphonyADE.Desktop/Web/main.js": "b19f88becfc3da8ec43d94f9bf148fec09fff59c27dfc21f9ee6199426e25f0f",
+      "src/SymphonyADE.Desktop/Web/package-lock.json": "ac86a0ccc456ebb1a42fb5691fb4abc8b04d988f381b5be15ed3b9b90778cee5",
+      "src/SymphonyADE.Desktop/Web/package.json": "3140f5556d82faf57f42fa215082c4eeeb7fb99e66bff6ac2b627457fe915060",
+      "src/SymphonyADE.Desktop/Web/preferences.css": "9afbe3c923a77b186f5249e34b5e1c4ec00524e4c5d1c2de3b25e130a44193d9",
+      "src/SymphonyADE.Desktop/Web/preferences.js": "6aef9be7eb02025100b78ae319b67f4957c5465597f4e5e99cbca5374e6d6fe3",
+      "src/SymphonyADE.Desktop/Web/templates.css": "8322be578720d2f977b8d4737f0a6c00fcf68ed1687c8384afdbc48aae81c64b",
+      "src/SymphonyADE.Desktop/Web/templates.js": "493e8a16a4441fad1c3595414fcf46602860b29addefae74e2f6de9f0e946223",
+      "src/SymphonyADE.Git/Discard.cs": "c7ca0bd777092e810490441308c66bee55cc335c6bc9fcb5c9b87d99891c4609",
+      "src/SymphonyADE.Git/GitBlobs.cs": "86595da41d24912b39562d34dfe52d9fbf1eb35bbbd8dadbfb4d7fb365ad2f37",
+      "src/SymphonyADE.Git/GitProcess.cs": "fc67e78b32b4f44cd3e598ab9cc1e3f9835213b27e821575ff5dc4f2c67dc8de",
+      "src/SymphonyADE.Git/Review.cs": "8eb180e19a80a0228da22716dd98b4afd6e82d0db2ee7f60a2aa78d884c30b27",
+      "src/SymphonyADE.Git/SymphonyADE.Git.csproj": "5bcd20fc38d1d9a51d3cd314e10f0b5708fbe29f1de7c3069a67d2044dbbd0e8",
+      "src/SymphonyADE.Git/WorkingChanges.cs": "eddce6e209bc2b408bc60220ebb655d582bd995ce7c6b2cadbd6929c521009fa",
+      "src/SymphonyADE.Git/Worktrees.cs": "a8fb0d7a6c1a37a101b1f651b7a37783f99675eabc3685c03eea6afdb8eb76d7",
+      "src/SymphonyADE.GitLab/GitLabClient.cs": "808cdbf770e838cc7cc7458d715b4d5aa85e35b013eed6ee3bb5293d4764f295",
+      "src/SymphonyADE.GitLab/SymphonyADE.GitLab.csproj": "5bcd20fc38d1d9a51d3cd314e10f0b5708fbe29f1de7c3069a67d2044dbbd0e8",
+      "src/SymphonyADE.Infrastructure/PowerShellHost.cs": "01745ca3fd1c4cadd19eaa02a13152e7e600dcc7dae986a5e6d391e9f31ba015",
+      "src/SymphonyADE.Infrastructure/Store.cs": "a7e160933def1e561475ce7db147915058ba6661f66ea73e80dc89b5b1de7d85",
+      "src/SymphonyADE.Infrastructure/SymphonyADE.Infrastructure.csproj": "34c6c71c67b4d5c331c39446345622b7494e3a990aea7fa3bb7dd02d5c0f1c05",
+      "src/SymphonyADE.Infrastructure/TemplateDocument.cs": "b28b15a9fe76c5d2e63b58751d5318b557ac382a7180e1646d97f30b53e3940e",
+      "src/SymphonyADE.Infrastructure/TemplateExport.cs": "468f57403ab40b006ee016dcd52917d89e11b7f02880d9f1a7cefab81c9651c9",
+      "src/SymphonyADE.Infrastructure/TemplateLibrary.cs": "529015e3dbdef84d6a8dbc6f7581f0149326390086b2b5d35a428596f4d435d5",
+      "src/SymphonyADE.Infrastructure/WorkflowLoader.cs": "94a6d1859b82e9f2432173d272d33351a4542dad7838700af6f84d9efb67ca48",
+      "src/SymphonyADE.Infrastructure/WorkflowSettings.cs": "de7d821d0bad5811f15cc0c743525e4a3030a15746bcd92838a6add57842690a",
+      "src/SymphonyADE.Orchestration/Actions.cs": "178fc58fd8455493622dd39251d1b1cfab4b94f3736b1a49445dbaa5ff3d82d7",
+      "src/SymphonyADE.Orchestration/Cleanup.cs": "2634dea08c1b4e18c8ccf49ceee141822c09a019b3ceadfbcc5ec9d37414372f",
+      "src/SymphonyADE.Orchestration/CodexDispatch.cs": "9593a13cc6bdeacdcfe744176d2ded6a68902e10b1a8da7bd28633da43a0b10c",
+      "src/SymphonyADE.Orchestration/DeleteJob.cs": "03d8e27b718c38cf570aaf4a244d4cfb21526753607975a315f0cf9764357d7d",
+      "src/SymphonyADE.Orchestration/Engine.cs": "539e226953ce7d6f71185a867c80d637b926ac6aa14b529553831bc29e51973b",
+      "src/SymphonyADE.Orchestration/Polling.cs": "a110d85799db9ac309d3b2efda7ebda84e43d422b66be3b449ce6db948131d19",
+      "src/SymphonyADE.Orchestration/Publisher.cs": "022e0df5d0f40c72147efda857b758c0a5454542ecc4f070ec3ff42b77d70f96",
+      "src/SymphonyADE.Orchestration/Run.cs": "895d588ee326120fd0c1c6b36d85ae84e2e28530d9f95a500d991f4b47184f01",
+      "src/SymphonyADE.Orchestration/SymphonyADE.Orchestration.csproj": "3dd25f119c26b7def079c7da8f08e5ab466ad3e003e9af3aca774f0684e49a78",
+      "tests/SymphonyADE.DesktopTests/DesktopTests.cs": "c94ac3a8d926a56a462ed13824c86c9811b098cd65373c1e5929f841e7ec8c93",
+      "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj": "59c0a3a89d72a82c07f3f582d33afde4540820e84fe5b6d4deeaa8d49aad27ef",
+      "tests/SymphonyADE.IntegrationTests/CodexTests.cs": "3924c91c75cdc78f182ec649531c652bd586372a1e83f9df999832b3bc821d02",
+      "tests/SymphonyADE.IntegrationTests/GitLabTests.cs": "1fa558246555514923bc71a70cfe2995515967b63b9e6a64e5199546bfe8e931",
+      "tests/SymphonyADE.IntegrationTests/LiveChatGptTests.cs": "682a46c34cf6a34cd46d6ee6626c6de576f8aab77926ce6a1d115d623329fa66",
+      "tests/SymphonyADE.IntegrationTests/SymphonyADE.IntegrationTests.csproj": "b035b49e9212178f2e04cfccdef1dd94257d0ae32b900f976c5fc0dfcd7049f0",
+      "tests/SymphonyADE.IntegrationTests/WorktreeTests.cs": "55e3b62f7ae02120eec76905509d605a7ffc3ffe8dbaba95a4004f9162cc4ba4",
+      "tests/SymphonyADE.UnitTests/CodexBinaryTests.cs": "cb222fd139c5deb32473acda62e3881b4a00e41b57ef12a07c48c33670a19259",
+      "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs": "e065056871b3c77b8f7b7ec45e8e87283d247af603d0ae10a9a21860787b24c6",
+      "tests/SymphonyADE.UnitTests/EngineTests.cs": "013201dd479aee71cea2895415c94610b5d8a1653ee3b44ce27defeb219b17f9",
+      "tests/SymphonyADE.UnitTests/RulesTests.cs": "04d64d6bae99f07414547e2fe33654803d588af83fcb408a76c4ee38cfa5f5c7",
+      "tests/SymphonyADE.UnitTests/SettingsTests.cs": "b79e4c8229d046109538c4180ebd5a2d8a776b9e1c8b433d31438020fec9c0bd",
+      "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj": "d9262eee0612149db3912d6e444fd07d61d62813465df74d485bd20bf995d491",
+      "tests/SymphonyADE.UnitTests/TemplateTests.cs": "97878bdc7c0e3fca71c3396760656e65be53e38b5985edcfa4023d4519176fe0",
+      "tests/SymphonyADE.UnitTests/TextEncodingTests.cs": "c4023f876a902357ae3aff320ad7f3ee155728c86b9333b62a87f70d898cc1f7"
+    }
+  },
+  "guards": {
+    "matches": [],
+    "gaps": [],
+    "rules": []
+  },
+  "plan": {
+    "version": 6,
+    "request": "請幫我根據 Codex Multi-Agent V2 的官方最佳實踐來建立開發計畫書\n在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援\n",
+    "source_map": [
+      {
+        "id": "SRC-1",
+        "quote": "請幫我根據 Codex Multi-Agent V2 的官方最佳實踐來建立開發計畫書\n",
+        "context": "授權範圍是建立開發計畫書，未授權產品實作。"
+      },
+      {
+        "id": "SRC-2",
+        "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援\n",
+        "req": [
+          "REQ-1"
+        ]
+      }
+    ],
+    "audience": "在 SymphonyADE 使用 Codex CLI 的開發者。",
+    "outcome": "開發者可明確啟用 Codex CLI Multi-Agent V2、設定每個 CLI 工作階段的子 Agent 並行上限，並在工作活動中辨識子 Agent 進度。完整開發範本仍預設關閉 V2。",
+    "non_goals": "不由 SymphonyADE 直接建立或排程子 Agent；不移植 Responses API 多代理協定；不保存子 Agent 完整對話；不改動 GitLab 派工、主任務並行限制或發佈契約。",
+    "interfaces": "沿用 WebView2 preferences.js → ConfigurationCommands → Codex CLI TOML；WorkflowLoader 組成主任務提示；Codex app-server 事件由 CodexSession 轉成 Activity，沿用 Engine、SQLite events.body 和工作台即時／歷史顯示。",
+    "risks": "官方現行公開設定參考未列 features.multi_agent_v2；CLI 版本可能拒絕此鍵或改變 app-server 事件形狀。CLI 子 Agent 共用工作目錄，平行寫入可能互相覆蓋；額外 Agent 增加 token 用量。",
+    "rollback": "若 CLI 相容性閘門不通過，保留 V2 opt-in 並顯示不支援診斷；可撤回新增的普通設定欄位和提示規則，保留 advanced TOML、原有活動 JSON 及主任務併行控制。SQLite schema 不變。",
+    "repos": [
+      {
+        "id": "app",
+        "path": ".",
+        "mode": "change",
+        "impact": "一般設定、工作提示、Codex CLI 子 Agent 事件及既有活動顯示。",
+        "baseline": {
+          "kind": "record",
+          "file": "evidence/baseline-app.md",
+          "revision": "26e7f5493287dff89b9bb2ff8496655c3cb6d09f4a689843c96ebb032edc2c6c",
+          "sha256": "a6a545b5b5cd26030a394ed0e20a593ca4027bd4d27d06a7a596dffe945d5e8c",
+          "method": "以同一工作區快照逐段查核 RunSettings、一般設定、CodexConfiguration、CodexSession、Activity/Store 與使用指南；本次不執行產品測試。",
+          "observed": "完整開發模式的 multi_agent_v2=false；UI 有 V2 開關、尚無子 Agent 上限欄位；adapter 尚無上限 key 對映；child-thread notification 先經主 thread filter；Activity JSON/SQLite history 可沿用。",
+          "reason": "本次授權是建立計畫且沒有同版 Codex CLI V2 runtime receipt；此基準只記錄來源可見現況，CLI strict-config 與實際 child event 仍由 AC-04 閘門取得。"
+        }
+      }
+    ],
+    "summary_cases": [
+      "CASE-01",
+      "CASE-02",
+      "CASE-03",
+      "CASE-04",
+      "CASE-05",
+      "CASE-06",
+      "CASE-07",
+      "CASE-08",
+      "CASE-09",
+      "CASE-10",
+      "CASE-11",
+      "CASE-12",
+      "CASE-13",
+      "CASE-14",
+      "CASE-15",
+      "CASE-16",
+      "CASE-17",
+      "CASE-18",
+      "CASE-19",
+      "CASE-20",
+      "CASE-21",
+      "CASE-22",
+      "CASE-23",
+      "CASE-24",
+      "CASE-25",
+      "CASE-26",
+      "CASE-27",
+      "CASE-28",
+      "CASE-29",
+      "CASE-30",
+      "CASE-31",
+      "CASE-32"
+    ],
+    "architecture": {
+      "system": {
+        "name": "SymphonyADE Codex CLI 工作階段支援",
+        "responsibility": "保存每個工作區／專案的 Codex CLI 設定，提供有界主任務提示，並將 CLI 活動呈現給開發者。"
+      },
+      "actors": [
+        {
+          "id": "ACT-01",
+          "kind": "person",
+          "name": "SymphonyADE 開發者",
+          "responsibility": "調整 Codex 執行環境設定並檢視工作進度。"
+        },
+        {
+          "id": "ACT-02",
+          "kind": "external",
+          "name": "Codex CLI app-server",
+          "responsibility": "驗證設定、執行主 Agent、派生子 Agent 並送出活動事件。"
+        }
+      ],
+      "containers": [
+        {
+          "id": "CTR-01",
+          "name": "SymphonyADE 桌面應用程式",
+          "technology": ".NET、WebView2、SQLite",
+          "responsibility": "呈現設定與工作活動，產生主任務提示並保存活動紀錄。"
+        }
+      ],
+      "components": [
+        {
+          "id": "CMP-01",
+          "container": "CTR-01",
+          "name": "執行環境設定",
+          "responsibility": "編輯 V2 opt-in 與可留白的正整數子 Agent 上限，並將 UI 數字轉成設定型別。",
+          "designs": [
+            "FE-01",
+            "BE-01"
+          ]
+        },
+        {
+          "id": "CMP-02",
+          "container": "CTR-01",
+          "name": "工作提示組成器",
+          "responsibility": "依 V2 設定加入符合官方建議的分工規則。",
+          "designs": [
+            "BE-02"
+          ]
+        },
+        {
+          "id": "CMP-04",
+          "container": "CTR-01",
+          "name": "Codex 活動接收器與工作台",
+          "responsibility": "保留辨識到的子 Agent 生命週期事件並即時／歷史顯示。",
+          "designs": [
+            "BE-03"
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "LINK-01",
+          "from": "ACT-01",
+          "to": "CMP-01",
+          "label": "讀取、編輯及儲存 Codex 執行環境設定",
+          "protocol": "WebView2 preferences.js / configurationDraft, configurationSave",
+          "claims": [
+            "CLAIM-01",
+            "CLAIM-02",
+            "CLAIM-07"
+          ],
+          "purpose": "開發者維護這個工作區或專案的 Codex CLI 設定"
+        },
+        {
+          "id": "LINK-02",
+          "from": "CMP-01",
+          "to": "ACT-02",
+          "label": "傳送作用域合併後的 TOML 設定並要求嚴格驗證",
+          "protocol": "codex app-server --strict-config",
+          "claims": [
+            "CLAIM-01",
+            "CLAIM-02",
+            "CLAIM-06",
+            "CLAIM-07"
+          ],
+          "purpose": "設定 CLI V2 與 CLI 工作階段子 Agent 上限"
+        },
+        {
+          "id": "LINK-03",
+          "from": "CMP-02",
+          "to": "ACT-02",
+          "label": "傳送依設定分流的主任務提示",
+          "protocol": "Codex CLI turn/start prompt",
+          "claims": [
+            "CLAIM-03",
+            "CLAIM-04"
+          ],
+          "dynamic": true,
+          "purpose": "交付經 scope 合併與 CLI 驗證的主任務提示"
+        },
+        {
+          "id": "LINK-04",
+          "from": "ACT-02",
+          "to": "CMP-04",
+          "label": "送出主任務及子 Agent 活動事件",
+          "protocol": "app-server JSON-RPC notification stream",
+          "claims": [
+            "CLAIM-05",
+            "CLAIM-06"
+          ],
+          "purpose": "讓主任務活動可識別 CLI 子 Agent 生命週期",
+          "dynamic": true
+        }
+      ]
+    },
+    "tasks": [
+      {
+        "id": "TASK-01",
+        "repo": "app",
+        "action": "先針對預定支援的 Codex CLI 版本建立相容矩陣：分別以 V2 關閉／開啟、子 Agent 上限留白／正整數執行 strict-config；再用兩項獨立唯讀工作取得去識別化的 app-server 子 Agent 開始／完成事件樣本。若設定鍵或事件不受支援，先停止宣稱支援並記錄可辨識錯誤，不做靜默降級。",
+        "deliverable": "具版本、strict-config 結果、事件欄位及限制的相容性證據。",
+        "paths": [
+          "tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+          "docs/User-Guide.zh-TW.md"
+        ],
+        "depends": [],
+        "ac": [
+          "AC-04"
+        ],
+        "claims": [
+          "CLAIM-06"
+        ]
+      },
+      {
+        "id": "TASK-02",
+        "repo": "app",
+        "action": "在一般 Codex 執行環境偏好設定增加 V2 opt-in 與 agents.max_concurrent_threads_per_session 整數欄位；將 number input 的 valueAsNumber 正規化為數值 TOML，留白移除本層覆寫，只接受正 safe integer；無效值保留畫面輸入且拒絕儲存。沿用 workspace/project scope，不改變 SymphonyADE 主任務並行欄位；未支援 CLI 版本須明確回報。",
+        "deliverable": "可持久化、經 UI/設定回歸驗證並由 CLI strict-config 閘門核對的設定介面。",
+        "paths": [
+          "src/SymphonyADE.Core/RunSettings.cs",
+          "src/SymphonyADE.Desktop/ConfigurationCommands.cs",
+          "src/SymphonyADE.Desktop/Web/preferences.js",
+          "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs",
+          "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+          "tests/SymphonyADE.DesktopTests/DesktopTests.cs"
+        ],
+        "depends": [
+          "TASK-01"
+        ],
+        "ac": [
+          "AC-01",
+          "AC-04",
+          "AC-05"
+        ],
+        "claims": [
+          "CLAIM-01",
+          "CLAIM-02",
+          "CLAIM-06",
+          "CLAIM-07"
+        ]
+      },
+      {
+        "id": "TASK-03",
+        "repo": "app",
+        "action": "依有效 V2 設定調整 WorkflowLoader 的內建主任務提示。V2 關閉時保留明確要求才派工；V2 開啟時只提示主 Agent 將獨立、有界的工作分派給 CLI 子 Agent，避開小型、相依和共享寫入，等待結果並由主 Agent 整合。",
+        "deliverable": "可由設定控制且有明確安全界線的提示及單元回歸。",
+        "paths": [
+          "src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+          "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "docs/User-Guide.zh-TW.md"
+        ],
+        "depends": [
+          "TASK-01",
+          "TASK-02"
+        ],
+        "ac": [
+          "AC-02"
+        ],
+        "claims": [
+          "CLAIM-03",
+          "CLAIM-04"
+        ]
+      },
+      {
+        "id": "TASK-04",
+        "repo": "app",
+        "action": "依已驗證事件樣本解析 collabAgentToolCall 和 subAgentActivity；調整 child thread 過濾順序，保留可取得的子 Agent 名稱、活動種類與開始／完成狀態，送入既有 Activity kind/text。確認即時和歷史顯示同值，不保存完整子 Agent 對話。",
+        "deliverable": "不遺失 child thread 事件、可重播的精簡活動紀錄，且不需 SQLite schema migration。",
+        "paths": [
+          "src/SymphonyADE.Agents.Codex/CodexSession.cs",
+          "src/SymphonyADE.Orchestration/Engine.cs",
+          "src/SymphonyADE.Infrastructure/Store.cs",
+          "src/SymphonyADE.Desktop/Web/main.js",
+          "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+          "tests/SymphonyADE.UnitTests/EngineTests.cs",
+          "tests/SymphonyADE.DesktopTests/DesktopTests.cs"
+        ],
+        "depends": [
+          "TASK-01",
+          "TASK-02"
+        ],
+        "ac": [
+          "AC-03",
+          "AC-04"
+        ],
+        "claims": [
+          "CLAIM-05",
+          "CLAIM-06"
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "id": "TEST-01",
+        "repo": "app",
+        "ac": [
+          "AC-01"
+        ],
+        "cases": [
+          "CASE-01",
+          "CASE-02",
+          "CASE-03",
+          "CASE-04",
+          "CASE-05",
+          "CASE-06",
+          "CASE-07",
+          "CASE-08",
+          "CASE-22"
+        ],
+        "kind": "auto",
+        "method": "執行設定單元與 CLI strict-config 整合測試；逐例檢查預設、opt-in、留白、正整數、零／負數／非整數與 TOML 字串型別拒絕，以及主任務併行設定不變。",
+        "threshold": "所有列名案例通過；TOML/domain 的字串型別在啟動工作前拒絕，無效設定不改寫 CLI 預設。",
+        "evidence": "SettingsTests TRX 與具體 TOML read-back / rejection 結果。",
+        "argv": [
+          "dotnet",
+          "test",
+          "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+          "--results-directory",
+          "{results}",
+          "--logger",
+          "trx"
+        ],
+        "report": "trx",
+        "minimum": 1,
+        "count": "Total tests: (\\d+)",
+        "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+        "case_tests": {
+          "CASE-01": [
+            "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2DefaultsToOptIn"
+          ],
+          "CASE-02": [
+            "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride"
+          ],
+          "CASE-03": [
+            "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers"
+          ],
+          "CASE-04": [
+            "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled"
+          ],
+          "CASE-05": [
+            "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsZero"
+          ],
+          "CASE-06": [
+            "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNegativeValues"
+          ],
+          "CASE-07": [
+            "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput"
+          ],
+          "CASE-08": [
+            "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism"
+          ],
+          "CASE-22": [
+            "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNumericStringInput"
+          ]
+        },
+        "assertions": [
+          {
+            "claims": [
+              "CLAIM-01"
+            ],
+            "tests": [
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2DefaultsToOptIn",
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride"
+            ],
+            "observe": "完整開發模式預設 features.multi_agent_v2=false，勾選後只改 V2 欄位；受限模式仍關閉。",
+            "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+            "quote": "MultiAgentV2DefaultsToOptIn"
+          },
+          {
+            "claims": [
+              "CLAIM-02"
+            ],
+            "tests": [
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2DefaultsToOptIn",
+              "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers",
+              "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled",
+              "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsZero",
+              "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNegativeValues",
+              "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput",
+              "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism",
+              "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNumericStringInput"
+            ],
+            "observe": "TOML 留白時無本層 key 覆寫；正整數原值 round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+            "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+            "quote": "ChildAgentLimitAcceptsPositiveIntegers"
+          }
+        ],
+        "faults": []
+      },
+      {
+        "id": "TEST-02",
+        "repo": "app",
+        "ac": [
+          "AC-02"
+        ],
+        "cases": [
+          "CASE-09",
+          "CASE-10",
+          "CASE-11",
+          "CASE-12",
+          "CASE-13",
+          "CASE-14",
+          "CASE-15",
+          "CASE-16"
+        ],
+        "kind": "auto",
+        "method": "檢查 WorkflowLoader 產生提示內容與有效設定的組合；同時確認主 Agent 等待／整合界線。",
+        "threshold": "全部列名案例通過；V2 開啟也不得提示派發小型、相依或共享寫入工作。",
+        "evidence": "SettingsTests 工作提示測試的具名輸出及對應提示片段。",
+        "argv": [
+          "dotnet",
+          "test",
+          "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+          "--filter",
+          "FullyQualifiedName~SettingsTests",
+          "--results-directory",
+          "{results}",
+          "--logger",
+          "trx"
+        ],
+        "report": "trx",
+        "minimum": 1,
+        "count": "Total tests: (\\d+)",
+        "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+        "case_tests": {
+          "CASE-09": [
+            "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled"
+          ],
+          "CASE-10": [
+            "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation"
+          ],
+          "CASE-11": [
+            "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2AvoidsSharedWrites"
+          ],
+          "CASE-12": [
+            "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2AvoidsDependentTasks"
+          ],
+          "CASE-13": [
+            "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent"
+          ],
+          "CASE-14": [
+            "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2RequiresBoundedWork"
+          ],
+          "CASE-15": [
+            "SymphonyADE.UnitTests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled"
+          ],
+          "CASE-16": [
+            "SymphonyADE.UnitTests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent"
+          ]
+        },
+        "assertions": [
+          {
+            "claims": [
+              "CLAIM-03"
+            ],
+            "tests": [
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2AvoidsDependentTasks",
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent",
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2RequiresBoundedWork",
+              "SymphonyADE.UnitTests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled",
+              "SymphonyADE.UnitTests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent"
+            ],
+            "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+            "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+            "quote": "MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+            "failure": "shared-write work must stay on the main agent"
+          },
+          {
+            "claims": [
+              "CLAIM-04"
+            ],
+            "tests": [
+              "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+              "SymphonyADE.UnitTests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled"
+            ],
+            "observe": "主 Agent 等待合格子 Agent 結果、審閱並整合後才回覆。",
+            "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+            "quote": "MultiAgentV2PromptsIndependentBoundedDelegation"
+          }
+        ],
+        "faults": [
+          {
+            "id": "FAULT-03",
+            "claim": "CLAIM-03",
+            "test": "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+            "path": "src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+            "old": "只有在使用者、AGENTS.md 或適用的技能明確要求時才啟動子 Agent。",
+            "new": "所有多步工作都應平行交給子 Agent。",
+            "message": "shared-write work must stay on the main agent"
+          }
+        ]
+      },
+      {
+        "id": "TEST-03",
+        "repo": "app",
+        "ac": [
+          "AC-03"
+        ],
+        "cases": [
+          "CASE-17",
+          "CASE-18",
+          "CASE-19",
+          "CASE-20"
+        ],
+        "kind": "auto",
+        "method": "以實際 CLI event fixture 驗證 child thread 篩選、事件文字、SQLite 保存／重播及工作台呈現。",
+        "threshold": "開始與完成事件均可辨識；歷史與即時顯示一致；未知 child event 忽略；無 SQLite schema migration。",
+        "evidence": "Codex compatibility、Engine persistence 及 Desktop 測試的逐例 TRX 與 sanitized app-server event fixture。",
+        "argv": [
+          "dotnet",
+          "test",
+          "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+          "--results-directory",
+          "{results}",
+          "--logger",
+          "trx"
+        ],
+        "report": "trx",
+        "minimum": 1,
+        "count": "Total tests: (\\d+)",
+        "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+        "case_tests": {
+          "CASE-17": [
+            "SymphonyADE.UnitTests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible"
+          ],
+          "CASE-18": [
+            "SymphonyADE.UnitTests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible"
+          ],
+          "CASE-19": [
+            "SymphonyADE.UnitTests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter"
+          ],
+          "CASE-20": [
+            "SymphonyADE.UnitTests.EngineTests.ChildAgentActivityPersistsAndReplays"
+          ]
+        },
+        "assertions": [
+          {
+            "claims": [
+              "CLAIM-05"
+            ],
+            "tests": [
+              "SymphonyADE.UnitTests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible",
+              "SymphonyADE.UnitTests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible",
+              "SymphonyADE.UnitTests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter"
+            ],
+            "observe": "child thread 子 Agent 開始／完成事件不被過濾，Activity text 保留已核實名稱／種類與狀態。",
+            "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+            "quote": "V2ChildThreadEventsSurvivePrimaryThreadFilter"
+          },
+          {
+            "claims": [
+              "CLAIM-05"
+            ],
+            "tests": [
+              "SymphonyADE.UnitTests.EngineTests.ChildAgentActivityPersistsAndReplays"
+            ],
+            "observe": "同一 Activity JSON 經 Store 寫入和歷史讀回後文字、種類一致。",
+            "path": "tests/SymphonyADE.UnitTests/EngineTests.cs",
+            "quote": "ChildAgentActivityPersistsAndReplays"
+          }
+        ],
+        "faults": []
+      },
+      {
+        "id": "TEST-04",
+        "repo": "app",
+        "ac": [
+          "AC-04"
+        ],
+        "cases": [
+          "CASE-21"
+        ],
+        "kind": "human",
+        "method": "在每個宣告支援的 codex --version 上，以隔離工作目錄檢查 V2 關閉／開啟和 child limit 留白／正整數的 codex app-server --strict-config；再執行一個含兩個獨立唯讀分工的受控工作，保存開始與完成 event 的 sanitized 原始 JSON、threadId 關聯及 CLI 版本。若任何鍵或事件被拒絕，應出現明確版本診斷且主任務不得被標為 V2 已驗證。",
+        "threshold": "每個宣告支援版本均接受預期 TOML 並產生可解讀的子 Agent 生命週期事件；至少一個明確不支援版本被阻擋且不靜默移除設定。",
+        "evidence": "verification/evidence/CASE-21.md：CLI 版本、strict-config 結果、去識別化事件、實際觀察和測試人員。",
+        "argv": [],
+        "assertions": [
+          {
+            "claims": [
+              "CLAIM-06"
+            ],
+            "tests": [
+              "CASE-21"
+            ],
+            "observe": "CLI version、V2 flag 與 concurrency key 的接受結果、child event 欄位、失敗時阻擋行為。"
+          }
+        ],
+        "faults": []
+      },
+      {
+        "id": "TEST-05",
+        "repo": "app",
+        "ac": [
+          "AC-05"
+        ],
+        "cases": [
+          "CASE-23",
+          "CASE-24",
+          "CASE-25",
+          "CASE-26",
+          "CASE-27",
+          "CASE-28",
+          "CASE-29",
+          "CASE-30",
+          "CASE-31",
+          "CASE-32"
+        ],
+        "kind": "auto",
+        "method": "以 DesktopTests 的 WebView 偏好設定表單輸入數字，核對 DOM 字串和值的正規化、configurationSave、TOML integer 型別與讀回；涵蓋空白、零、負數、小數、錯誤解析配對及安全整數上界。",
+        "threshold": "輸入 2 及最大安全整數後以相同 numeric integer 讀回；空白移除本層 key；0、負數、小數、不配對或超出安全上界的數值不能儲存且原設定不變。",
+        "evidence": "DesktopTests TRX、configurationSave numeric 值及設定 TOML 讀回。",
+        "argv": [
+          "dotnet",
+          "test",
+          "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj",
+          "--filter",
+          "FullyQualifiedName~SubAgentLimit",
+          "--results-directory",
+          "{results}",
+          "--logger",
+          "trx"
+        ],
+        "report": "trx",
+        "minimum": 10,
+        "count": "Total tests: (\\d+)",
+        "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+        "case_tests": {
+          "CASE-23": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger"
+          ],
+          "CASE-24": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride"
+          ],
+          "CASE-25": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving"
+          ],
+          "CASE-26": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving"
+          ],
+          "CASE-27": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving"
+          ],
+          "CASE-28": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted"
+          ],
+          "CASE-29": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected"
+          ],
+          "CASE-30": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted"
+          ],
+          "CASE-31": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected"
+          ],
+          "CASE-32": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted"
+          ]
+        },
+        "assertions": [
+          {
+            "claims": [
+              "CLAIM-07"
+            ],
+            "tests": [
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected",
+              "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted"
+            ],
+            "observe": "Desktop WebView 以 valueAsNumber / safe-integer 驗證；輸入 2.0 產生數值 2，configurationSave 後以 numeric TOML integer 讀回。測試同時核對 UI 原值、設定草稿與拒絕後保留行為。",
+            "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+            "quote": "SubAgentLimitInputConvertsToInteger"
+          }
+        ],
+        "faults": []
+      }
+    ],
+    "guard_version": 1,
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee"
+  },
+  "ledger": {
+    "version": 6,
+    "kind": "feature",
+    "title": "Codex Multi-Agent V2 支援",
+    "goal": "讓使用者在 SymphonyADE 中 opt-in 使用 Codex CLI Multi-Agent V2，透過可視設定正確設定單一 CLI 工作階段子 Agent 上限，並辨識子 Agent 活動。",
+    "current": "完整開發範本預設 multi_agent=true、multi_agent_v2=false。一般設定已有兩個 feature checkbox，但無子 Agent 數值欄位。CodexSession 已辨識 collabAgentToolCall、subAgentActivity，卻先略過非主 thread；Activity JSON 已由 Store 持久化並供工作台重播。 HTML number input 的 DOM value 是文字；UI 必須明確正規化後才寫入 TOML integer。",
+    "scope": "以 CLI 原生設定控制 V2 與每回合子 Agent 上限；V2 開啟後只提示主 Agent分派獨立、有界工作；把已核實的子 Agent 生命週期事件送入既有 Activity 顯示和儲存流程。",
+    "design": "維持 V2 opt-in；普通設定新增可留白的 CLI 原生正整數上限；提示政策條件式依 V2 設定；對 app-server child event 調整 thread 過濾和 Activity 格式。 UI numeric control 的 DOM string、valueAsNumber 和後端 TOML integer 為不同型別邊界；空欄先映射為無 override。",
+    "limits": "features.multi_agent_v2 未列於現行公開 Codex 設定參考。實作前須驗證每個支援 CLI 版本的 strict-config 與實際事件 payload；未支援時明確阻擋，不自動映射或靜默移除。事件只保留必要名稱、類型和狀態，不保存子 Agent 完整對話。 AC-05 覆蓋前端數字欄位正規化；實際 CLI key/payload 仍只由 AC-04 的版本化 runtime 證據決定。",
+    "language": {
+      "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+      "reviewed": true,
+      "items": [
+        {
+          "id": "TERM-001",
+          "context": "Codex CLI 工作階段",
+          "name": "Codex CLI Multi-Agent V2",
+          "english": "Codex CLI Multi-Agent V2",
+          "definition": "Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "source": "request.json",
+          "quote": "Codex Multi-Agent V2"
+        },
+        {
+          "id": "ALIAS-001",
+          "term": "TERM-001",
+          "name": "Multi-Agent v2",
+          "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+          "quote": "Multi-Agent v2"
+        },
+        {
+          "id": "ALIAS-002",
+          "term": "TERM-001",
+          "name": "Codex Multi-Agent V2",
+          "source": "request.json",
+          "quote": "Codex Multi-Agent V2"
+        },
+        {
+          "id": "TERM-002",
+          "context": "Codex CLI 工作階段設定",
+          "name": "子 Agent 並行上限",
+          "english": "Concurrent subagent thread limit",
+          "definition": "Codex CLI 單一工作階段同時開啟的子 Agent thread 數量，不計主 thread；未設定時由 Codex 選預設值。",
+          "source": "context.md",
+          "quote": "agents.max_concurrent_threads_per_session"
+        },
+        {
+          "id": "TECH-001",
+          "term": "TERM-001",
+          "role": "field",
+          "owner": "Codex CLI features 設定",
+          "name": "features.multi_agent_v2",
+          "source": "../../../src/SymphonyADE.Core/RunSettings.cs",
+          "quote": "multi_agent_v2 = false"
+        },
+        {
+          "id": "TECH-002",
+          "term": "TERM-002",
+          "role": "field",
+          "owner": "Codex CLI agents 設定",
+          "name": "agents.max_concurrent_threads_per_session",
+          "source": "context.md",
+          "quote": "agents.max_concurrent_threads_per_session"
+        },
+        {
+          "id": "TECH-003",
+          "term": "TERM-001",
+          "role": "field",
+          "owner": "SymphonyADE preferences.js 一般設定控制項",
+          "name": "Multi-Agent v2",
+          "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+          "quote": "Multi-Agent v2"
+        },
+        {
+          "id": "TECH-004",
+          "term": "TERM-002",
+          "role": "field",
+          "owner": "SymphonyADE preferences.js 一般設定控制項",
+          "name": "子 Agent 並行上限",
+          "source": "FE-01",
+          "quote": "子 Agent 並行上限"
+        },
+        {
+          "id": "TECH-005",
+          "term": "TERM-001",
+          "role": "class",
+          "owner": "Codex CLI app-server adapter",
+          "name": "CodexSession",
+          "source": "../../../src/SymphonyADE.Agents.Codex/CodexConfiguration.cs",
+          "quote": "public sealed partial class CodexSession"
+        },
+        {
+          "id": "TECH-006",
+          "term": "TERM-001",
+          "role": "function",
+          "owner": "WorkflowLoader",
+          "name": "Resolve",
+          "source": "../../../src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+          "quote": "public static (Workflow Result, bool Repository) Resolve"
+        }
+      ]
+    },
+    "sources": [
+      "request.json",
+      "context.md",
+      "../../../README.md",
+      "../../../docs/User-Guide.zh-TW.md",
+      "../../../docs/Codex.example.toml",
+      "../../../src/SymphonyADE.Core/RunSettings.cs",
+      "../../../src/SymphonyADE.Core/Contracts.cs",
+      "../../../src/SymphonyADE.Agents.Codex/CodexConfiguration.cs",
+      "../../../src/SymphonyADE.Agents.Codex/CodexSession.cs",
+      "../../../src/SymphonyADE.Orchestration/Engine.cs",
+      "../../../src/SymphonyADE.Infrastructure/Store.cs",
+      "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+      "../../../src/SymphonyADE.Desktop/Web/main.js",
+      "../../../tests/SymphonyADE.UnitTests/SettingsTests.cs",
+      "../../../tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+      "../../../tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+      "../../../tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+      "../../../src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+      "evidence/baseline-app.md"
+    ],
+    "decisions": [
+      {
+        "id": "DEC-01",
+        "kind": "behavior",
+        "question": "Q-01",
+        "choice": "A",
+        "source": "Q-01 選 A",
+        "text": "V2 維持 opt-in，完整開發模式預設關閉。",
+        "reason": "保留既有預設與使用者對額外模型用量的選擇。",
+        "rule": "RULE-02",
+        "case": "CASE-01",
+        "expect": [
+          "valid",
+          false,
+          null
+        ],
+        "args": [
+          null,
+          null
+        ],
+        "mutation": "MUT-01"
+      },
+      {
+        "id": "DEC-02",
+        "kind": "behavior",
+        "question": "Q-02",
+        "choice": "A",
+        "source": "Q-02 選 A",
+        "text": "V2 開啟後只對獨立有界工作分派，避開相依／共享寫入並由主 Agent 整合。",
+        "reason": "採用官方多代理任務分割建議並降低共享工作目錄寫入衝突。",
+        "rule": "RULE-03",
+        "case": "CASE-11",
+        "expect": false,
+        "args": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "mutation": "MUT-05",
+        "fault": "FAULT-03"
+      },
+      {
+        "id": "DEC-03",
+        "kind": "behavior",
+        "question": "Q-03",
+        "choice": "A",
+        "source": "Q-03 選 A",
+        "text": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。",
+        "reason": "讓使用者能限制單一 CLI 工作階段的子 Agent thread 數，並與主任務並行度分開。",
+        "rule": "RULE-04",
+        "case": "CASE-03",
+        "expect": [
+          "valid",
+          true,
+          2
+        ],
+        "args": [
+          true,
+          2
+        ],
+        "mutation": "MUT-02"
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q-01",
+        "kind": "behavior",
+        "source": "SRC-2",
+        "prompt": "完整開發模式應如何預設 Codex CLI Multi-Agent V2？",
+        "scenario": "使用者新建工作區或套用完整開發模式，尚未另外覆寫 features.multi_agent_v2。",
+        "observed": "目前完整開發模式開啟 features.multi_agent，關閉 features.multi_agent_v2；尚未啟動產品回合。",
+        "impact": "決定新工作區與套用範本後是否可能由 V2 派生子 Agent，並影響額外模型用量。",
+        "options": {
+          "A": "維持 V2 關閉，使用者到 Codex 執行環境設定主動開啟。",
+          "B": "完整開發模式預設開啟 V2；受限模式仍關閉。"
+        },
+        "recommend": "A",
+        "reason": "保留既有預設與使用者對額外模型用量的選擇。"
+      },
+      {
+        "id": "Q-02",
+        "kind": "behavior",
+        "source": "SRC-2",
+        "prompt": "開啟 V2 後，SymphonyADE 應如何指引 Codex 派分子 Agent？",
+        "scenario": "使用者已在完整開發模式啟用 V2，交付一項有數個子任務的 Issue。",
+        "observed": "使用者手冊目前要求使用者、AGENTS.md 或適用 Skill 明確要求後才啟動子 Agent；未取得產品回合實測。",
+        "impact": "決定 V2 僅解鎖能力，或也改變預設任務提示及是否主動平行分工。",
+        "options": {
+          "A": "V2 開啟後，遇到獨立且有界的工作可主動分派；小型、相依或共用可變檔案工作留在主 Agent，交付前由主 Agent整合。",
+          "B": "保留現行明確要求才分派的規則；V2 只提供能力和活動資訊。"
+        },
+        "recommend": "A",
+        "reason": "採用官方多代理建議，同時避開短任務、相依步驟與共用寫入衝突。"
+      },
+      {
+        "id": "Q-03",
+        "kind": "behavior",
+        "source": "SRC-2",
+        "prompt": "是否將每工作階段的子 Agent 並行上限提供於一般設定介面？",
+        "scenario": "使用者啟用 V2，並希望限制單一 Codex CLI 工作階段內同時開啟的子 Agent thread 數。",
+        "observed": "目前 CLI TOML 可在進階設定中輸入設定；SymphonyADE 的全域和每專案並行數限制的是主任務。",
+        "impact": "決定是否增加獨立數值控制，並避免混淆主任務與子 Agent 的併行上限。",
+        "options": {
+          "A": "增加工作區／專案設定；留空時沿用 Codex CLI 預設，填寫時只接受 CLI 支援的正整數。",
+          "B": "保持只在進階 TOML 設定，不增加一般設定欄位。"
+        },
+        "recommend": "A",
+        "reason": "讓使用者可直接調整單一回合的用量與併行度，並與 SymphonyADE 主任務上限分開。"
+      }
+    ],
+    "rules": [
+      {
+        "id": "RULE-01",
+        "source": "SRC-2",
+        "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援",
+        "claims": [
+          "CLAIM-01",
+          "CLAIM-02",
+          "CLAIM-03",
+          "CLAIM-04",
+          "CLAIM-05",
+          "CLAIM-06"
+        ],
+        "when": "使用者以 SymphonyADE 執行 Codex CLI 工作",
+        "then": "可選擇啟用 V2、設定子 Agent 上限並辨識子 Agent 活動",
+        "forbidden": "混淆子 Agent 上限與主任務併行數"
+      },
+      {
+        "id": "RULE-02",
+        "source": "DEC-01",
+        "quote": "V2 維持 opt-in，完整開發模式預設關閉。",
+        "claims": [
+          "CLAIM-01"
+        ],
+        "when": "套用完整開發模式且未覆寫 V2",
+        "then": "multi_agent_v2=false",
+        "forbidden": "新工作區自動開啟 V2"
+      },
+      {
+        "id": "RULE-03",
+        "source": "DEC-02",
+        "quote": "V2 開啟後只對獨立有界工作分派，避開相依／共享寫入並由主 Agent 整合。",
+        "claims": [
+          "CLAIM-03",
+          "CLAIM-04"
+        ],
+        "when": "主 Agent 判斷分工條件",
+        "then": "只並行安全且有界的工作，主 Agent 整合子 Agent 結果",
+        "forbidden": "小型、相依或共享寫入工作平行分派"
+      },
+      {
+        "id": "RULE-04",
+        "source": "DEC-03",
+        "quote": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。",
+        "claims": [
+          "CLAIM-02"
+        ],
+        "when": "使用者留白或輸入子 Agent 上限",
+        "then": "留白省略 override、正整數設定原值",
+        "forbidden": "把主任務併行欄位當成子 Agent 上限"
+      },
+      {
+        "id": "RULE-05",
+        "source": "DEC-03",
+        "quote": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。",
+        "claims": [
+          "CLAIM-07"
+        ],
+        "when": "使用者在偏好設定表單編輯子 Agent 並行上限",
+        "then": "空欄移除目前設定 scope 的 override；非空值經 UI numeric normalization 後才交給 integer TOML 設定",
+        "forbidden": "把 HTML control 的字串直接保存成 TOML string，或把無效數值轉成另一個有效數值"
+      }
+    ],
+    "probes": [
+      {
+        "id": "PROBE-01",
+        "kind": "default",
+        "rule": "RULE-02",
+        "case": "CASE-01",
+        "target": "AC-01/V2 opt-in 預設",
+        "arg": 0,
+        "control": "CASE-02"
+      },
+      {
+        "id": "PROBE-02",
+        "kind": "sharing",
+        "rule": "RULE-03",
+        "case": "CASE-11",
+        "target": "AC-02/共享寫入分派",
+        "arg": 3,
+        "control": "CASE-10"
+      },
+      {
+        "id": "PROBE-03",
+        "kind": "max_length",
+        "rule": "RULE-04",
+        "case": "CASE-03",
+        "target": "AC-01/子 Agent 並行上限",
+        "arg": 1,
+        "control": "CASE-01",
+        "cases": [
+          "CASE-03",
+          "CASE-05",
+          "CASE-06",
+          "CASE-07"
+        ]
+      },
+      {
+        "id": "PROBE-04",
+        "kind": "thread_filter",
+        "rule": "RULE-01",
+        "case": "CASE-19",
+        "target": "AC-03/child thread 過濾",
+        "arg": 1,
+        "control": "CASE-20"
+      },
+      {
+        "id": "PROBE-05",
+        "kind": "missing",
+        "rule": "RULE-02",
+        "case": "CASE-01",
+        "target": "AC-01/Codex CLI Multi-Agent V2",
+        "arg": 0,
+        "control": "CASE-02"
+      },
+      {
+        "id": "PROBE-06",
+        "kind": "null",
+        "rule": "RULE-02",
+        "case": "CASE-01",
+        "target": "AC-01/Codex CLI Multi-Agent V2",
+        "arg": 0,
+        "control": "CASE-02"
+      },
+      {
+        "id": "PROBE-07",
+        "kind": "range",
+        "rule": "RULE-04",
+        "case": "CASE-06",
+        "target": "AC-01/子 Agent 並行上限",
+        "arg": 1,
+        "control": "CASE-03",
+        "cases": [
+          "CASE-03",
+          "CASE-04",
+          "CASE-05",
+          "CASE-06",
+          "CASE-07"
+        ]
+      },
+      {
+        "id": "PROBE-08",
+        "kind": "ui_type_boundary",
+        "rule": "RULE-05",
+        "case": "CASE-27",
+        "target": "AC-05/子 Agent 並行上限",
+        "arg": 0,
+        "control": "CASE-23",
+        "cases": [
+          "CASE-23",
+          "CASE-24",
+          "CASE-25",
+          "CASE-26",
+          "CASE-27",
+          "CASE-28",
+          "CASE-29",
+          "CASE-30",
+          "CASE-31",
+          "CASE-32"
+        ]
+      }
+    ],
+    "requirements": [
+      {
+        "id": "REQ-1",
+        "text": "SymphonyADE 完善 Codex CLI Multi-Agent V2 支援，並將子 Agent 並行控制與 SymphonyADE 主任務並行限制清楚區分。",
+        "source": "SRC-2",
+        "terms": [
+          "TERM-001",
+          "TERM-002"
+        ]
+      },
+      {
+        "id": "REQ-2",
+        "text": "完整開發模式保持 V2 關閉，使用者明確 opt-in 後才啟用 V2。",
+        "source": "DEC-01",
+        "terms": [
+          "TERM-001"
+        ]
+      },
+      {
+        "id": "REQ-3",
+        "text": "V2 開啟後，只提示主 Agent 分派獨立、有界且非小型工作；避免相依或共享寫入，並由主 Agent 整合結果。",
+        "source": "DEC-02",
+        "terms": [
+          "TERM-001"
+        ]
+      },
+      {
+        "id": "REQ-4",
+        "text": "一般設定提供子 Agent 並行上限；留白沿用 Codex CLI 預設，填寫只接受正整數。",
+        "source": "DEC-03",
+        "terms": [
+          "TERM-002"
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "AC-01",
+        "req": [
+          "REQ-1",
+          "REQ-2",
+          "REQ-4"
+        ],
+        "role": "target",
+        "check": "settings",
+        "transfer": false,
+        "given": "開發者開啟一般 Codex 執行環境設定。",
+        "when": "未覆寫 V2 或子 Agent 上限、明確啟用 V2、留白或輸入上限值。",
+        "then": "V2 預設關閉且可 opt-in；上限留白時不寫入此層 key，正整數原值寫入，零、負數及非整數拒絕；SymphonyADE 主任務並行值不變。",
+        "basis": "已核定 Q-01、Q-03；CLI config reference 對 agents.max_concurrent_threads_per_session 的未設定語意與不含 primary thread 說明。V2 flag 需另做 CLI 相容閘門。",
+        "contracts": [
+          {
+            "name": "Codex CLI Multi-Agent V2",
+            "basis": "完整開發範本 multi_agent_v2=false；Q-01 A。",
+            "type": "boolean",
+            "required": true,
+            "default": false,
+            "targets": {
+              "FE-01": "Multi-Agent v2",
+              "BE-01": "features.multi_agent_v2"
+            },
+            "term": "TERM-001"
+          },
+          {
+            "name": "子 Agent 並行上限",
+            "basis": "Codex CLI config reference；Q-03 A。",
+            "type": "integer",
+            "required": false,
+            "min": 1,
+            "targets": {
+              "FE-01": "子 Agent 並行上限",
+              "BE-01": "agents.max_concurrent_threads_per_session"
+            },
+            "term": "TERM-002"
+          }
+        ],
+        "examples": [
+          {
+            "id": "CASE-01",
+            "args": [
+              null,
+              null
+            ],
+            "expect": [
+              "valid",
+              false,
+              null
+            ],
+            "risk": "V2 預設意外開啟或留白寫成固定數字。",
+            "when": "使用完整開發範本並留白子 Agent 上限。",
+            "then": "multi_agent_v2=false，並無本層 concurrency key。"
+          },
+          {
+            "id": "CASE-02",
+            "args": [
+              true,
+              null
+            ],
+            "expect": [
+              "valid",
+              true,
+              null
+            ],
+            "risk": "opt-in 勾選後被吞掉。",
+            "when": "啟用 V2 並留白上限。",
+            "then": "V2 設為 true，CLI 上限沿用預設。"
+          },
+          {
+            "id": "CASE-03",
+            "args": [
+              true,
+              2
+            ],
+            "expect": [
+              "valid",
+              true,
+              2
+            ],
+            "risk": "正整數值未被保留。",
+            "when": "啟用 V2 並輸入 2。",
+            "then": "CLI 上限為 2；SymphonyADE 任務並行值不變。"
+          },
+          {
+            "id": "CASE-04",
+            "args": [
+              false,
+              1
+            ],
+            "expect": [
+              "valid",
+              false,
+              1
+            ],
+            "risk": "兩種並行限制被錯誤綁定。",
+            "when": "V2 關閉但填入 CLI 子 Agent 上限 1。",
+            "then": "V2 保持關閉，子 Agent 上限獨立保留。"
+          },
+          {
+            "id": "CASE-05",
+            "args": [
+              true,
+              0
+            ],
+            "expect": [
+              "reject",
+              false,
+              null
+            ],
+            "risk": "零被序列化為有效上限。",
+            "when": "填入 0。",
+            "then": "在執行前拒絕且不保存本次設定。"
+          },
+          {
+            "id": "CASE-06",
+            "args": [
+              true,
+              -1
+            ],
+            "expect": [
+              "reject",
+              false,
+              null
+            ],
+            "risk": "負數被接受。",
+            "when": "填入 -1。",
+            "then": "在執行前拒絕且不保存本次設定。"
+          },
+          {
+            "id": "CASE-07",
+            "args": [
+              true,
+              0.5
+            ],
+            "expect": [
+              "reject",
+              false,
+              null
+            ],
+            "risk": "文字數字被隱式轉換造成介面／TOML 差異。",
+            "when": "直接送入非整數型別。",
+            "then": "拒絕輸入，無 TOML 寫入。"
+          },
+          {
+            "id": "CASE-08",
+            "args": [
+              false,
+              null
+            ],
+            "expect": [
+              "valid",
+              false,
+              null
+            ],
+            "risk": "一般設定意外改變主任務併行數。",
+            "when": "V2 關閉且 child limit 留白。",
+            "then": "V2 關閉、CLI 上限沿用預設、SymphonyADE 主任務並行設定完全不變。"
+          },
+          {
+            "id": "CASE-22",
+            "args": [
+              true,
+              "2"
+            ],
+            "expect": [
+              "reject",
+              false,
+              null
+            ],
+            "risk": "A TOML/domain string may be silently coerced even though the stored setting contract requires an integer.",
+            "when": "A string value \"2\" reaches settings parsing from TOML or a direct configuration caller.",
+            "then": "Reject the value before CLI validation and do not persist this settings change."
+          }
+        ],
+        "mutations": [
+          {
+            "id": "MUT-01",
+            "function": "default_on",
+            "risk": "V2 未 opt-in 即開啟。"
+          },
+          {
+            "id": "MUT-02",
+            "function": "reject_positive",
+            "risk": "拒絕合法正整數上限。"
+          },
+          {
+            "id": "MUT-03",
+            "function": "zero_as_unset",
+            "risk": "將 0 當成留白。"
+          },
+          {
+            "id": "MUT-04",
+            "function": "accept_numeric_text",
+            "risk": "將字串數字靜默轉型。"
+          }
+        ]
+      },
+      {
+        "id": "AC-02",
+        "req": [
+          "REQ-3"
+        ],
+        "role": "target",
+        "check": "delegation",
+        "transfer": false,
+        "given": "主任務已接收工作，已有 V2 開關與是否明確要求分工的資訊。",
+        "when": "主 Agent 判斷任務是否交給 Codex CLI 子 Agent。",
+        "then": "V2 開啟且工作獨立、有界、非小型、無相依且無共享寫入時可分派；不合條件時主 Agent 自行處理；分派後主 Agent 等待並整合結果。V2 關閉時維持明確要求才分工。",
+        "basis": "已核定 Q-02 A；Codex Subagents guide 的獨立 read-heavy 工作、謹慎平行寫入及清楚分工／等待／摘要建議。",
+        "no_fields": "決策是提示與工作分派政策，沒有跨層欄位。",
+        "examples": [
+          {
+            "id": "CASE-09",
+            "args": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            "expect": false,
+            "risk": "V2 關閉時意外主動派工。",
+            "when": "工作適合平行但 V2 關閉且未明確要求。",
+            "then": "主 Agent 自行完成。"
+          },
+          {
+            "id": "CASE-10",
+            "args": [
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            "expect": true,
+            "risk": "合格的獨立工作未被分派。",
+            "when": "V2 開啟，兩項獨立有界工作。",
+            "then": "可分派子 Agent，主任務等待並整合結果。"
+          },
+          {
+            "id": "CASE-11",
+            "args": [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              false
+            ],
+            "expect": false,
+            "risk": "共享寫入競爭及檔案覆蓋。",
+            "when": "兩項工作會寫入同一共享檔案。",
+            "then": "不分派，留給主 Agent 協調寫入。"
+          },
+          {
+            "id": "CASE-12",
+            "args": [
+              true,
+              true,
+              true,
+              false,
+              true,
+              false,
+              false
+            ],
+            "expect": false,
+            "risk": "相依步驟被同時啟動。",
+            "when": "後續工作需等待前項輸出。",
+            "then": "按相依順序由主 Agent 處理。"
+          },
+          {
+            "id": "CASE-13",
+            "args": [
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            "expect": false,
+            "risk": "小型工作額外耗費 token 和協調時間。",
+            "when": "工作很短且分派成本不成比例。",
+            "then": "由主 Agent 直接完成。"
+          },
+          {
+            "id": "CASE-14",
+            "args": [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "expect": false,
+            "risk": "範圍不清的工作造成重疊探索。",
+            "when": "子工作沒有清楚交付邊界。",
+            "then": "不分派，先由主 Agent 澄清或拆界。"
+          },
+          {
+            "id": "CASE-15",
+            "args": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              true
+            ],
+            "expect": true,
+            "risk": "V2 關閉時明確且安全的要求被忽略。",
+            "when": "使用者明確要求對獨立唯讀工作分工但 V2 關閉。",
+            "then": "保留原明確要求分工行為。"
+          },
+          {
+            "id": "CASE-16",
+            "args": [
+              false,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true
+            ],
+            "expect": false,
+            "risk": "明確要求仍造成共享寫入競爭。",
+            "when": "明確要求分工但子工作寫入同一檔案。",
+            "then": "維持主 Agent 協調，不平行寫入。"
+          }
+        ],
+        "mutations": [
+          {
+            "id": "MUT-05",
+            "function": "allow_shared_writes",
+            "risk": "共享檔案仍被多個子 Agent 同時修改。"
+          },
+          {
+            "id": "MUT-06",
+            "function": "allow_dependencies",
+            "risk": "相依工作被並行分派。"
+          },
+          {
+            "id": "MUT-07",
+            "function": "dispatch_when_disabled",
+            "risk": "V2 關閉時主動分工。"
+          },
+          {
+            "id": "MUT-08",
+            "function": "dispatch_small",
+            "risk": "短工作承受不必要派工成本。"
+          }
+        ]
+      },
+      {
+        "id": "AC-03",
+        "req": [
+          "REQ-1"
+        ],
+        "role": "target",
+        "check": "event_route",
+        "transfer": false,
+        "given": "Codex app-server 傳入帶 threadId 的通知。",
+        "when": "事件為已核實的子 Agent 類型，或是未知 child-thread 事件。",
+        "then": "已核實的 collabAgentToolCall 與 subAgentActivity 不因非主 thread 被略過；名稱／種類及開始或完成狀態可用時進入 Activity；未知 child event 不洩漏為主 Agent 活動。即時及歷史顯示一致，不保存完整子 Agent 對話。",
+        "basis": "現行 CodexSession 已辨認兩種 item type，但 child-thread filter 在 switch 前；實際 payload 以 AC-04 手動證據核對。",
+        "no_fields": "沿用 AgentEvent/Activity kind、text 及 events.body，不新增資料欄位。",
+        "examples": [
+          {
+            "id": "CASE-17",
+            "args": [
+              "collabAgentToolCall",
+              true
+            ],
+            "expect": [
+              "agent",
+              "collabAgentToolCall"
+            ],
+            "risk": "child thread start event 被過濾。",
+            "when": "收到子 Agent 呼叫開始事件。",
+            "then": "工作活動顯示子 Agent 呼叫正在執行。"
+          },
+          {
+            "id": "CASE-18",
+            "args": [
+              "subAgentActivity",
+              true
+            ],
+            "expect": [
+              "agent",
+              "subAgentActivity"
+            ],
+            "risk": "子 Agent 完成狀態無法追查。",
+            "when": "收到 subAgentActivity 完成事件。",
+            "then": "工作活動顯示事件種類及完成狀態。"
+          },
+          {
+            "id": "CASE-19",
+            "args": [
+              "unknownChildEvent",
+              true
+            ],
+            "expect": [
+              "ignore"
+            ],
+            "risk": "任意 child event 被誤顯示成已知活動。",
+            "when": "收到未核實的 child-thread event type。",
+            "then": "不把它冒充成受支援的子 Agent 活動。"
+          },
+          {
+            "id": "CASE-20",
+            "args": [
+              "commandExecution",
+              false
+            ],
+            "expect": [
+              "primary",
+              "commandExecution"
+            ],
+            "risk": "既有主任務活動遭破壞。",
+            "when": "收到主 thread 的一般 commandExecution。",
+            "then": "沿用原本主任務活動處理。"
+          }
+        ],
+        "mutations": [
+          {
+            "id": "MUT-09",
+            "function": "drop_child_events",
+            "risk": "child thread event 在 route 前被丟棄。"
+          },
+          {
+            "id": "MUT-10",
+            "function": "label_every_child_event",
+            "risk": "未知事件被冒充為子 Agent 活動。"
+          }
+        ]
+      },
+      {
+        "id": "AC-04",
+        "req": [
+          "REQ-1"
+        ],
+        "role": "target",
+        "manual": "每個宣告支援的 CLI 版本，確認 strict-config 接受及實際 app-server 子 Agent event payload；保存版本、隔離設定結果、開始／完成 JSON 和 threadId 對應，並核對不支援版本會明確阻擋。",
+        "given": "工作區安裝某一個宣告支援版本的 Codex CLI。",
+        "when": "驗證 V2 toggle、子 Agent 上限及一項兩路獨立唯讀任務。",
+        "then": "只有 strict-config 和實際子 Agent 生命週期事件都已證實的 CLI 版本才列為支援；若不支援，回報版本與拒絕原因且不可靜默降級。",
+        "basis": "現行公開 config reference 未列 features.multi_agent_v2；目前沒有本機 app-server payload 收據。",
+        "no_fields": "此驗收需要真實 CLI 版本與 runtime receipt，不能由純函式模型代替。",
+        "case_id": "CASE-21",
+        "risk": "standard",
+        "transfer": false,
+        "after_implementation": true
+      },
+      {
+        "id": "AC-05",
+        "req": [
+          "REQ-4"
+        ],
+        "role": "target",
+        "check": "ui_limit",
+        "transfer": false,
+        "given": "The developer edits the child-agent limit in the visible Codex preferences form.",
+        "when": "The HTML number control is blank or contains a positive integer, zero, a negative number, or a fraction.",
+        "then": "An empty control removes the current-scope override; a positive safe integer matching the displayed numeric input is saved as a numeric TOML value; mismatched, fractional or unsafe values remain visible and are rejected without saving.",
+        "basis": "Q-03 A establishes the visible blank-or-positive-integer field. HTMLInputElement.valueAsNumber can be a number or NaN; the UI model independently checks that the numeric value corresponds to the visible text, is a positive safe integer, and is persisted as a TOML integer.",
+        "examples": [
+          {
+            "id": "CASE-23",
+            "args": [
+              "2",
+              2
+            ],
+            "expect": [
+              "valid",
+              2
+            ],
+            "risk": "The visible number text is passed through as a string instead of an integer.",
+            "when": "Enter 2 in the child-agent limit number control.",
+            "then": "Save numeric integer 2 and read it back unchanged."
+          },
+          {
+            "id": "CASE-24",
+            "args": [
+              "",
+              null
+            ],
+            "expect": [
+              "valid",
+              null
+            ],
+            "risk": "Blank input becomes zero or a fixed limit instead of inheriting the CLI default.",
+            "when": "Clear the child-agent limit field.",
+            "then": "Remove this scope override and leave the CLI default in effect."
+          },
+          {
+            "id": "CASE-25",
+            "args": [
+              "0",
+              0
+            ],
+            "expect": [
+              "reject",
+              null
+            ],
+            "risk": "Zero is stored as a usable limit.",
+            "when": "Enter 0 in the child-agent limit field.",
+            "then": "Keep the entered text visible and do not save the settings."
+          },
+          {
+            "id": "CASE-26",
+            "args": [
+              "-1",
+              -1
+            ],
+            "expect": [
+              "reject",
+              null
+            ],
+            "risk": "A negative child-agent limit is stored.",
+            "when": "Enter -1 in the child-agent limit field.",
+            "then": "Keep the entered text visible and do not save the settings."
+          },
+          {
+            "id": "CASE-27",
+            "args": [
+              "0.5",
+              0.5
+            ],
+            "expect": [
+              "reject",
+              null
+            ],
+            "risk": "A fractional UI number is rounded or truncated into a valid limit.",
+            "when": "Enter 0.5. The browser reports valueAsNumber as 0.5, which must not be truncated into an integer.",
+            "then": "Keep the entered value visible and do not save the settings."
+          },
+          {
+            "id": "CASE-28",
+            "args": [
+              "1",
+              1
+            ],
+            "expect": [
+              "valid",
+              1
+            ],
+            "risk": "The smallest positive integer is rejected at the lower boundary.",
+            "when": "Enter 1 in the child-agent limit field.",
+            "then": "Save numeric integer 1 and read it back unchanged."
+          },
+          {
+            "id": "CASE-29",
+            "args": [
+              "2",
+              1
+            ],
+            "expect": [
+              "reject",
+              null
+            ],
+            "risk": "A stale or incorrect parser result is saved even though it does not match the displayed numeric input.",
+            "when": "The form value is 2 but the normalized integer supplied to save is 1.",
+            "then": "Reject the mismatched value and leave the existing setting unchanged."
+          },
+          {
+            "id": "CASE-30",
+            "args": [
+              "9007199254740991",
+              9007199254740991
+            ],
+            "expect": [
+              "valid",
+              9007199254740991
+            ],
+            "risk": "The largest JavaScript safe integer is incorrectly rejected.",
+            "when": "Enter Number.MAX_SAFE_INTEGER in the child-agent limit field.",
+            "then": "Save the exact integer value and read it back unchanged."
+          },
+          {
+            "id": "CASE-31",
+            "args": [
+              "9007199254740992",
+              9007199254740992
+            ],
+            "expect": [
+              "reject",
+              null
+            ],
+            "risk": "A value beyond JavaScript safe-integer precision is rounded or stored inaccurately.",
+            "when": "Enter the first integer above Number.MAX_SAFE_INTEGER.",
+            "then": "Keep the entered value visible and do not save the settings."
+          },
+          {
+            "id": "CASE-32",
+            "args": [
+              "2.0",
+              2.0
+            ],
+            "expect": [
+              "valid",
+              2
+            ],
+            "risk": "A browser-valid whole-number representation is rejected even though the normalized value is exactly 2.",
+            "when": "Enter 2.0 in the step-one child-agent limit control; valueAsNumber is 2.",
+            "then": "Save numeric integer 2 and read it back unchanged."
+          }
+        ],
+        "mutations": [
+          {
+            "id": "MUT-11",
+            "function": "reject_ui_integer_text",
+            "risk": "Reject the valid integer typed into the visible number control."
+          },
+          {
+            "id": "MUT-12",
+            "function": "blank_ui_as_one",
+            "risk": "Turn a blank UI value into a fixed child-agent limit."
+          },
+          {
+            "id": "MUT-13",
+            "function": "truncate_ui_fraction",
+            "risk": "Silently truncate a fractional UI number into an integer."
+          },
+          {
+            "id": "MUT-14",
+            "function": "trust_ui_parsed_value",
+            "risk": "Persist a normalized integer that does not match the visible input text."
+          },
+          {
+            "id": "MUT-15",
+            "function": "accept_unsafe_ui_integer",
+            "risk": "Accept a value beyond JavaScript safe-integer precision."
+          },
+          {
+            "id": "MUT-16",
+            "function": "reject_integral_decimal_ui",
+            "risk": "Reject a browser-valid whole-number decimal representation such as 2.0."
+          }
+        ],
+        "no_fields": "AC-05 verifies conversion at the HTML form boundary. The persisted TOML integer field and its range contract are defined in AC-01."
+      }
+    ],
+    "claims": [
+      {
+        "id": "CLAIM-01",
+        "ac": "AC-01",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "cases": [
+          "CASE-01",
+          "CASE-02"
+        ],
+        "when": "載入或編輯完整開發模式設定",
+        "then": "multi_agent_v2 預設 false 且只有明確啟用才設 true",
+        "forbidden": "範本預設啟用 V2",
+        "risk": "standard",
+        "method": "讀回設定 TOML 與一般設定控制項"
+      },
+      {
+        "id": "CLAIM-02",
+        "ac": "AC-01",
+        "req": [
+          "REQ-1",
+          "REQ-4"
+        ],
+        "cases": [
+          "CASE-01",
+          "CASE-03",
+          "CASE-04",
+          "CASE-05",
+          "CASE-06",
+          "CASE-07",
+          "CASE-08",
+          "CASE-22"
+        ],
+        "when": "設定單一 Codex CLI 工作階段子 Agent 上限",
+        "then": "留白沿用 CLI default、正整數原值寫入",
+        "forbidden": "0、負數、非整數寫入；改變 SymphonyADE task concurrency",
+        "risk": "standard",
+        "method": "核對一般設定 draft/save、TOML 及 global/project task parallelism"
+      },
+      {
+        "id": "CLAIM-03",
+        "ac": "AC-02",
+        "req": [
+          "REQ-3"
+        ],
+        "cases": [
+          "CASE-09",
+          "CASE-10",
+          "CASE-11",
+          "CASE-12",
+          "CASE-13",
+          "CASE-14",
+          "CASE-15",
+          "CASE-16"
+        ],
+        "when": "主 Agent 判斷工作是否平行分派",
+        "then": "V2 可主動分派獨立有界且值得平行的工作；未開啟則不主動分派",
+        "forbidden": "派發相依或共享寫入工作",
+        "risk": "write",
+        "method": "讀取有效提示並以反例核對工作分派條件"
+      },
+      {
+        "id": "CLAIM-04",
+        "ac": "AC-02",
+        "req": [
+          "REQ-3"
+        ],
+        "cases": [
+          "CASE-10",
+          "CASE-15"
+        ],
+        "when": "子 Agent 已受派工作",
+        "then": "主 Agent 等待必要結果、審閱並整合後再回覆",
+        "forbidden": "把未整合的子 Agent 結果當成最終交付",
+        "risk": "standard",
+        "method": "提示內容斷言與多路任務完成流程"
+      },
+      {
+        "id": "CLAIM-05",
+        "ac": "AC-03",
+        "req": [
+          "REQ-1"
+        ],
+        "cases": [
+          "CASE-17",
+          "CASE-18",
+          "CASE-19",
+          "CASE-20"
+        ],
+        "when": "Codex CLI 傳送 app-server activity event",
+        "then": "核實 child event 可見且沿用 Activity JSON 持久化／重播",
+        "forbidden": "丟棄已核實 child event、誤標未知 child event或保存完整子 Agent 對話",
+        "risk": "standard",
+        "method": "事件 fixture、Store 回讀與工作台即時／歷史畫面"
+      },
+      {
+        "id": "CLAIM-06",
+        "ac": "AC-04",
+        "req": [
+          "REQ-1"
+        ],
+        "cases": [
+          "CASE-21"
+        ],
+        "when": "宣告某 Codex CLI 版本支援 V2",
+        "then": "strict-config 和實際 child event receipt 都成立",
+        "forbidden": "在設定或事件不支援時靜默降級或宣稱成功",
+        "risk": "standard",
+        "method": "版本化 CLI 相容性矩陣與 sanitized runtime evidence"
+      },
+      {
+        "id": "CLAIM-07",
+        "ac": "AC-05",
+        "req": [
+          "REQ-4"
+        ],
+        "cases": [
+          "CASE-23",
+          "CASE-24",
+          "CASE-25",
+          "CASE-26",
+          "CASE-27",
+          "CASE-28",
+          "CASE-29",
+          "CASE-30",
+          "CASE-31",
+          "CASE-32"
+        ],
+        "when": "開發者在 Codex 偏好設定編輯子 Agent 上限欄位",
+        "then": "Blank removes the current-scope override; the browser numeric value must correspond to the visible input, normalize to a positive safe integer, and persist as a numeric TOML integer. Mismatched, fractional or unsafe values are rejected while preserving the prior setting.",
+        "forbidden": "把 DOM 字串直接寫成 TOML 字串或在無效輸入時覆寫既有設定",
+        "risk": "standard",
+        "method": "以 DesktopTests 的真實 WebView 表單檢查 valueAsNumber、configurationSave 與設定讀回"
+      }
+    ],
+    "development": {
+      "frontend": [
+        {
+          "id": "FE-01",
+          "name": "Codex V2 與子 Agent 上限設定",
+          "mode": "change",
+          "ac": [
+            "AC-01",
+            "AC-04",
+            "AC-05"
+          ],
+          "repo": "app",
+          "path": "src/SymphonyADE.Desktop/Web/preferences.js",
+          "symbol": "Multi-Agent v2",
+          "reason": "補上一般偏好設定中的 V2 opt-in 與子 Agent 上限；明確把 HTML number-control valueAsNumber 正規化和 TOML integer 型別分開，沿用 workspace/project scope。",
+          "component": "Codex 執行環境偏好設定中的 V2 checkbox 與子 Agent 數值欄位。",
+          "flow": "configurationDraft 載入 workspace/project 合併設定；空白移除本層 override；非空 number input 先讀 DOM 文字與 valueAsNumber，再確認文字／正規化整數相符且 Number.isSafeInteger(valueAsNumber)，最後交 configurationSave；完成後讀回數值。",
+          "states": "V2 預設關閉；limit 空白表示繼承 CLI default；正 safe integer 且與畫面文字相符可保存；零、負數、小數、不一致或超過 JavaScript 安全整數上限時保留輸入並顯示錯誤；CLI unsupported 可辨識。",
+          "api": "既有 configurationDraft / configurationSave WebView bridge；TOML key features.multi_agent_v2 與 agents.max_concurrent_threads_per_session。",
+          "errors": "空白不寫入 override；非空只提交與畫面 numeric value 相符且為正 safe integer 的數值；其餘拒絕並保留使用者輸入，不覆寫原設定。",
+          "fields": [
+            {
+              "name": "Multi-Agent v2",
+              "type": "boolean",
+              "required": true,
+              "default": false
+            },
+            {
+              "name": "子 Agent 並行上限",
+              "type": "integer",
+              "required": false,
+              "min": 1
+            }
+          ],
+          "bindings": {
+            "component": [
+              "CLAIM-01",
+              "CLAIM-02",
+              "CLAIM-07"
+            ],
+            "flow": [
+              "CLAIM-01",
+              "CLAIM-02",
+              "CLAIM-07"
+            ],
+            "states": [
+              "CLAIM-01",
+              "CLAIM-02",
+              "CLAIM-07"
+            ],
+            "api": [
+              "CLAIM-01",
+              "CLAIM-02"
+            ],
+            "errors": [
+              "CLAIM-02",
+              "CLAIM-06",
+              "CLAIM-07"
+            ]
+          },
+          "technical": [
+            "TECH-003",
+            "TECH-004"
+          ]
+        }
+      ],
+      "backend": [
+        {
+          "id": "BE-01",
+          "name": "Codex 設定組成與 CLI 驗證",
+          "mode": "change",
+          "ac": [
+            "AC-01",
+            "AC-04",
+            "AC-05"
+          ],
+          "repo": "app",
+          "path": "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs",
+          "symbol": "CodexSession",
+          "reason": "沿用現有 scope-aware TOML draft/save，提供正整數設定與 strict-config 相容性診斷。",
+          "endpoint": "WebView configurationDraft / configurationSave。",
+          "request": "workspace 或 project partial TOML；UI 傳來的 positive safe integer 轉成 TOML integer，features.multi_agent_v2 bool 與可選 agents.max_concurrent_threads_per_session integer。",
+          "response": "回傳合併後有效設定、validation result 或可定位的 CLI unsupported error。",
+          "logic": "DOM 數字欄位先由 FE 轉為數值型別；BE/TOML 層只接受 integer，字串 \"2\" 不作隱式轉型。空白移除本層 concurrency override；正整數原值寫入；strict-config 不接受的 CLI 設定不可靜默略過。",
+          "access": "沿用使用者已選的 workspace/project 設定 scope，不能寫入另一層或全域 CLI 設定。",
+          "errors": "無效輸入在執行工作前拒絕；CLI 不支援 feature/key 時回報 CLI 版本及原始可讀原因。",
+          "transaction": "先建立 TOML draft 並完成驗證，再保存單一設定 scope；失敗時不覆寫原值。",
+          "persistence": "沿用 ConfigurationCommands 現有 TOML 持久化；不新增本機設定表。",
+          "fields": [
+            {
+              "name": "features.multi_agent_v2",
+              "type": "boolean",
+              "required": true,
+              "default": false
+            },
+            {
+              "name": "agents.max_concurrent_threads_per_session",
+              "type": "integer",
+              "required": false,
+              "min": 1
+            }
+          ],
+          "bindings": {
+            "endpoint": [
+              "CLAIM-01",
+              "CLAIM-02",
+              "CLAIM-06",
+              "CLAIM-07"
+            ],
+            "request": [
+              "CLAIM-01",
+              "CLAIM-02"
+            ],
+            "response": [
+              "CLAIM-01",
+              "CLAIM-02",
+              "CLAIM-06",
+              "CLAIM-07"
+            ],
+            "logic": [
+              "CLAIM-01",
+              "CLAIM-02",
+              "CLAIM-06",
+              "CLAIM-07"
+            ],
+            "access": {
+              "context": "設定寫入範圍由既有 workspace/project scope 控制；無新增使用者身份或權限模型。"
+            },
+            "errors": [
+              "CLAIM-02",
+              "CLAIM-06",
+              "CLAIM-07"
+            ],
+            "transaction": {
+              "context": "沿用單一 workspace/project TOML save，沒有跨記錄或資料庫交易承諾。"
+            },
+            "persistence": [
+              "CLAIM-01",
+              "CLAIM-02",
+              "CLAIM-07"
+            ]
+          },
+          "technical": [
+            "TECH-001",
+            "TECH-002",
+            "TECH-005"
+          ]
+        },
+        {
+          "id": "BE-02",
+          "name": "依 V2 設定產生主任務提示",
+          "mode": "change",
+          "ac": [
+            "AC-02"
+          ],
+          "repo": "app",
+          "path": "src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+          "symbol": "Resolve",
+          "reason": "將已核定的獨立有界派工規則綁定到有效 V2 設定，保持 V2 關閉時既有明確要求行為。",
+          "endpoint": "IWorkflowLoader.Resolve 工作提示組成。",
+          "request": "Job、WORKFLOW 覆寫與有效 RunSettings features.multi_agent_v2。",
+          "response": "含一般任務指引及條件式 V2 派工規則的 prompt。",
+          "logic": "V2 開啟時允許主 Agent 主動分派獨立、有界、非小型工作；避開相依和共享寫入；提示需說明拆分、等待和摘要，主 Agent 整合。V2 關閉時保留明確要求才啟動子 Agent。",
+          "access": "沿用 Codex CLI sandbox 和既有提示，不提高存取權限。",
+          "errors": "保留現有 prompt template parse/render 錯誤處理；不得因 V2 關閉移除使用者的明確工作指示。",
+          "transaction": "提示組成不開啟資料交易。",
+          "persistence": "不持久化 prompt 或子 Agent 對話。",
+          "fields": [],
+          "bindings": {
+            "endpoint": [
+              "CLAIM-03",
+              "CLAIM-04"
+            ],
+            "request": [
+              "CLAIM-03"
+            ],
+            "response": [
+              "CLAIM-03",
+              "CLAIM-04"
+            ],
+            "logic": [
+              "CLAIM-03",
+              "CLAIM-04"
+            ],
+            "access": {
+              "context": "沿用 Codex CLI sandbox 和既有提示，不提高存取權限。"
+            },
+            "errors": [
+              "CLAIM-03"
+            ],
+            "transaction": {
+              "context": "提示產生不開啟資料交易。"
+            },
+            "persistence": {
+              "context": "提示只供主任務使用，未保存子 Agent 對話。"
+            }
+          },
+          "technical": [
+            "TECH-006"
+          ]
+        },
+        {
+          "id": "BE-03",
+          "name": "Codex app-server 子 Agent 事件正規化",
+          "mode": "change",
+          "ac": [
+            "AC-03",
+            "AC-04"
+          ],
+          "repo": "app",
+          "path": "src/SymphonyADE.Agents.Codex/CodexSession.cs",
+          "symbol": "CodexSession",
+          "reason": "避免 primary thread filter 丟棄已核實 child event，並轉成既有精簡 AgentEvent。",
+          "endpoint": "CodexSession.Run app-server JSON-RPC event stream。",
+          "request": "app-server notification，含 method、data.threadId、data.item.type、子 Agent event fields。",
+          "response": "AgentEvent(kind=tool,text=精簡子 Agent 標籤／狀態)，交給 Engine.Log。",
+          "logic": "只對經相容性證據確認的 collabAgentToolCall、subAgentActivity 作 child routing；保留可用名稱、kind、status；未知 child event不錯標成已知活動；不收集完整子 Agent 對話。",
+          "access": "沿用主任務工作目錄及 CLI sandbox，主 Agent 仍負責整合及對外回覆。",
+          "errors": "不支援或不完整 event 欄位以通用安全標籤呈現或明確記為不支援，不因缺少 optional field 中止主任務。",
+          "transaction": "轉換單一 event，不跨資料庫交易。",
+          "persistence": "輸出既有 AgentEvent，經 Engine.Log → IStateStore.Log 寫入 Activity JSON。",
+          "fields": [],
+          "bindings": {
+            "endpoint": [
+              "CLAIM-05",
+              "CLAIM-06"
+            ],
+            "request": [
+              "CLAIM-05",
+              "CLAIM-06"
+            ],
+            "response": [
+              "CLAIM-05"
+            ],
+            "logic": [
+              "CLAIM-05",
+              "CLAIM-06"
+            ],
+            "access": {
+              "context": "事件來源為已啟動 Codex CLI app-server；不增加 CLI 權限。"
+            },
+            "errors": [
+              "CLAIM-05",
+              "CLAIM-06"
+            ],
+            "transaction": {
+              "context": "轉換單一 event，不跨資料庫交易。"
+            },
+            "persistence": [
+              "CLAIM-05"
+            ]
+          },
+          "technical": [
+            "TECH-005"
+          ]
+        }
+      ],
+      "database": [
+        {
+          "id": "DB-01",
+          "name": "既有 SQLite 活動紀錄",
+          "mode": "na",
+          "reason": "子 Agent 活動沿用現有 Activity kind/text 和 events.body JSON；此工作不新增或更改資料表、欄位、索引或 migration，活動寫入／重播屬於既有介面回歸。"
+        }
+      ]
+    }
+  },
+  "report": {
+    "time": "2026-12-24T15:43:59+00:00",
+    "versions": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "timeout_seconds": 90,
+    "rerun_command": "python -I -B .agents/skills/harness/scripts/bootstrap.py --timeout 90 .harness/specs/codex-multi-agent-v2",
+    "checks": [
+      {
+        "id": "ledger",
+        "engine": "reconcile",
+        "status": "PASS",
+        "detail": "需求與驗收雙向連結完整"
+      },
+      {
+        "id": "FE-01",
+        "engine": "contract",
+        "status": "PASS",
+        "detail": "修改，核對 2 個欄位，src/SymphonyADE.Desktop/Web/preferences.js · Multi-Agent v2",
+        "source_sha256": "6aef9be7eb02025100b78ae319b67f4957c5465597f4e5e99cbca5374e6d6fe3"
+      },
+      {
+        "id": "BE-01",
+        "engine": "contract",
+        "status": "PASS",
+        "detail": "修改，核對 2 個欄位，src/SymphonyADE.Agents.Codex/CodexConfiguration.cs · CodexSession",
+        "source_sha256": "05ddbee3972d9900d2e8954b39b7f748398e870003d5f937c7242655660180e6"
+      },
+      {
+        "id": "BE-02",
+        "engine": "contract",
+        "status": "PASS",
+        "detail": "修改，核對 0 個欄位，src/SymphonyADE.Infrastructure/WorkflowLoader.cs · Resolve",
+        "source_sha256": "94a6d1859b82e9f2432173d272d33351a4542dad7838700af6f84d9efb67ca48"
+      },
+      {
+        "id": "BE-03",
+        "engine": "contract",
+        "status": "PASS",
+        "detail": "修改，核對 0 個欄位，src/SymphonyADE.Agents.Codex/CodexSession.cs · CodexSession",
+        "source_sha256": "ed17726997671b82083b7612e8ad9eba02d057dd5193a18a374d892a14f0ae3a"
+      },
+      {
+        "id": "DB-01",
+        "engine": "contract",
+        "status": "PASS",
+        "detail": "子 Agent 活動沿用現有 Activity kind/text 和 events.body JSON；此工作不新增或更改資料表、欄位、索引或 migration，活動寫入／重播屬於既有介面回歸。"
+      },
+      {
+        "id": "ARCH-CASES",
+        "engine": "architecture",
+        "status": "PASS",
+        "detail": "32 個代表情境，涵蓋各驗收、功能及承諾"
+      },
+      {
+        "id": "ARCH-C1",
+        "engine": "architecture",
+        "status": "PASS",
+        "detail": "SymphonyADE Codex CLI 工作階段支援 與 2 個角色或外部系統"
+      },
+      {
+        "id": "ARCH-C2",
+        "engine": "architecture",
+        "status": "PASS",
+        "detail": "1 個應用程式或資料儲存"
+      },
+      {
+        "id": "ARCH-C3",
+        "engine": "architecture",
+        "status": "PASS",
+        "detail": "3 個元件、4 條關係、4 項開發設計"
+      },
+      {
+        "id": "AC-01",
+        "engine": "z3",
+        "status": "PASS",
+        "detail": "blank_inherits_cli_default 前提可滿足，否定性質無解。positive_integer_is_written 前提可滿足，否定性質無解。zero_is_rejected 前提可滿足，否定性質無解。negative_is_rejected 前提可滿足，否定性質無解。default_v2_stays_off 前提可滿足，否定性質無解"
+      },
+      {
+        "id": "AC-02",
+        "engine": "z3",
+        "status": "PASS",
+        "detail": "v2_enabled_safe_work_can_dispatch 前提可滿足，否定性質無解。v2_disabled_without_request_stays_single 前提可滿足，否定性質無解。shared_write_never_dispatches 前提可滿足，否定性質無解。dependent_work_never_dispatches 前提可滿足，否定性質無解。small_work_never_dispatches 前提可滿足，否定性質無解。unbounded_work_never_dispatches 前提可滿足，否定性質無解"
+      },
+      {
+        "id": "AC-03",
+        "engine": "z3",
+        "status": "PASS",
+        "detail": "recognized_child_event_survives_filter 前提可滿足，否定性質無解。unknown_child_event_is_not_promoted 前提可滿足，否定性質無解。primary_event_keeps_existing_route 前提可滿足，否定性質無解"
+      },
+      {
+        "id": "AC-05",
+        "engine": "z3",
+        "status": "PASS",
+        "detail": "blank_removes_scope_override 前提可滿足，否定性質無解。positive_ui_integer_is_written 前提可滿足，否定性質無解。zero_ui_value_is_rejected 前提可滿足，否定性質無解。negative_ui_value_is_rejected 前提可滿足，否定性質無解。fractional_or_unparseable_ui_value_is_rejected 前提可滿足，否定性質無解"
+      },
+      {
+        "id": "AC-01",
+        "engine": "hypothesis",
+        "fixed": {
+          "CASE-01": {
+            "args": [
+              null,
+              null
+            ],
+            "actual": [
+              "valid",
+              false,
+              null
+            ]
+          },
+          "CASE-02": {
+            "args": [
+              true,
+              null
+            ],
+            "actual": [
+              "valid",
+              true,
+              null
+            ]
+          },
+          "CASE-03": {
+            "args": [
+              true,
+              2
+            ],
+            "actual": [
+              "valid",
+              true,
+              2
+            ]
+          },
+          "CASE-04": {
+            "args": [
+              false,
+              1
+            ],
+            "actual": [
+              "valid",
+              false,
+              1
+            ]
+          },
+          "CASE-05": {
+            "args": [
+              true,
+              0
+            ],
+            "actual": [
+              "reject",
+              false,
+              null
+            ]
+          },
+          "CASE-06": {
+            "args": [
+              true,
+              -1
+            ],
+            "actual": [
+              "reject",
+              false,
+              null
+            ]
+          },
+          "CASE-07": {
+            "args": [
+              true,
+              0.5
+            ],
+            "actual": [
+              "reject",
+              false,
+              null
+            ]
+          },
+          "CASE-08": {
+            "args": [
+              false,
+              null
+            ],
+            "actual": [
+              "valid",
+              false,
+              null
+            ]
+          },
+          "CASE-22": {
+            "args": [
+              true,
+              "2"
+            ],
+            "actual": [
+              "reject",
+              false,
+              null
+            ]
+          }
+        },
+        "status": "PASS",
+        "detail": "target 固定算例 9 組，性質測試 100 次"
+      },
+      {
+        "id": "AC-02",
+        "engine": "hypothesis",
+        "fixed": {
+          "CASE-09": {
+            "args": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            "actual": false
+          },
+          "CASE-10": {
+            "args": [
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            "actual": true
+          },
+          "CASE-11": {
+            "args": [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              false
+            ],
+            "actual": false
+          },
+          "CASE-12": {
+            "args": [
+              true,
+              true,
+              true,
+              false,
+              true,
+              false,
+              false
+            ],
+            "actual": false
+          },
+          "CASE-13": {
+            "args": [
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            "actual": false
+          },
+          "CASE-14": {
+            "args": [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "actual": false
+          },
+          "CASE-15": {
+            "args": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              true
+            ],
+            "actual": true
+          },
+          "CASE-16": {
+            "args": [
+              false,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true
+            ],
+            "actual": false
+          }
+        },
+        "status": "PASS",
+        "detail": "target 固定算例 8 組，性質測試 100 次"
+      },
+      {
+        "id": "AC-03",
+        "engine": "hypothesis",
+        "fixed": {
+          "CASE-17": {
+            "args": [
+              "collabAgentToolCall",
+              true
+            ],
+            "actual": [
+              "agent",
+              "collabAgentToolCall"
+            ]
+          },
+          "CASE-18": {
+            "args": [
+              "subAgentActivity",
+              true
+            ],
+            "actual": [
+              "agent",
+              "subAgentActivity"
+            ]
+          },
+          "CASE-19": {
+            "args": [
+              "unknownChildEvent",
+              true
+            ],
+            "actual": [
+              "ignore"
+            ]
+          },
+          "CASE-20": {
+            "args": [
+              "commandExecution",
+              false
+            ],
+            "actual": [
+              "primary",
+              "commandExecution"
+            ]
+          }
+        },
+        "status": "PASS",
+        "detail": "target 固定算例 4 組，性質測試 100 次"
+      },
+      {
+        "id": "AC-05",
+        "engine": "hypothesis",
+        "fixed": {
+          "CASE-23": {
+            "args": [
+              false,
+              2,
+              true
+            ],
+            "actual": [
+              "valid",
+              2
+            ]
+          },
+          "CASE-24": {
+            "args": [
+              true,
+              null,
+              true
+            ],
+            "actual": [
+              "valid",
+              null
+            ]
+          },
+          "CASE-25": {
+            "args": [
+              false,
+              null,
+              true
+            ],
+            "actual": [
+              "reject",
+              null
+            ]
+          },
+          "CASE-26": {
+            "args": [
+              false,
+              null,
+              true
+            ],
+            "actual": [
+              "reject",
+              null
+            ]
+          },
+          "CASE-27": {
+            "args": [
+              false,
+              null,
+              true
+            ],
+            "actual": [
+              "reject",
+              null
+            ]
+          },
+          "CASE-28": {
+            "args": [
+              false,
+              1,
+              true
+            ],
+            "actual": [
+              "valid",
+              1
+            ]
+          },
+          "CASE-29": {
+            "args": [
+              false,
+              null,
+              false
+            ],
+            "actual": [
+              "reject",
+              null
+            ]
+          },
+          "CASE-30": {
+            "args": [
+              false,
+              9007199254740991,
+              true
+            ],
+            "actual": [
+              "valid",
+              9007199254740991
+            ]
+          },
+          "CASE-31": {
+            "args": [
+              false,
+              null,
+              true
+            ],
+            "actual": [
+              "reject",
+              null
+            ]
+          },
+          "CASE-32": {
+            "args": [
+              false,
+              2,
+              true
+            ],
+            "actual": [
+              "valid",
+              2
+            ]
+          }
+        },
+        "status": "PASS",
+        "detail": "target 固定算例 10 組，性質測試 100 次"
+      },
+      {
+        "id": "AC-01",
+        "engine": "crosshair",
+        "status": "PASS",
+        "detail": "settings L8 Confirmed over all paths. / settings L9 Confirmed over all paths. / settings L10 Confirmed over all paths."
+      },
+      {
+        "id": "AC-02",
+        "engine": "crosshair",
+        "status": "PASS",
+        "detail": "delegation L29 Confirmed over all paths."
+      },
+      {
+        "id": "AC-03",
+        "engine": "crosshair",
+        "status": "PASS",
+        "detail": "event_route L36 Confirmed over all paths."
+      },
+      {
+        "id": "AC-05",
+        "engine": "crosshair",
+        "status": "PASS",
+        "detail": "ui_limit L66 Confirmed over all paths."
+      },
+      {
+        "id": "MUT-01",
+        "engine": "mutation",
+        "ac": "AC-01",
+        "killed_by": [
+          "CASE-01"
+        ],
+        "observations": [
+          {
+            "case": "CASE-01",
+            "actual": [
+              "valid",
+              true,
+              null
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "V2 未 opt-in 即開啟。，辨認案例 CASE-01"
+      },
+      {
+        "id": "MUT-02",
+        "engine": "mutation",
+        "ac": "AC-01",
+        "killed_by": [
+          "CASE-03",
+          "CASE-04"
+        ],
+        "observations": [
+          {
+            "case": "CASE-03",
+            "actual": [
+              "reject",
+              false,
+              null
+            ]
+          },
+          {
+            "case": "CASE-04",
+            "actual": [
+              "reject",
+              false,
+              null
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "拒絕合法正整數上限。，辨認案例 CASE-03, CASE-04"
+      },
+      {
+        "id": "MUT-03",
+        "engine": "mutation",
+        "ac": "AC-01",
+        "killed_by": [
+          "CASE-05"
+        ],
+        "observations": [
+          {
+            "case": "CASE-05",
+            "actual": [
+              "valid",
+              true,
+              null
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "將 0 當成留白。，辨認案例 CASE-05"
+      },
+      {
+        "id": "MUT-04",
+        "engine": "mutation",
+        "ac": "AC-01",
+        "killed_by": [
+          "CASE-22"
+        ],
+        "observations": [
+          {
+            "case": "CASE-22",
+            "actual": [
+              "valid",
+              true,
+              2
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "將字串數字靜默轉型。，辨認案例 CASE-22"
+      },
+      {
+        "id": "MUT-05",
+        "engine": "mutation",
+        "ac": "AC-02",
+        "killed_by": [
+          "CASE-11",
+          "CASE-16"
+        ],
+        "observations": [
+          {
+            "case": "CASE-11",
+            "actual": true
+          },
+          {
+            "case": "CASE-16",
+            "actual": true
+          }
+        ],
+        "status": "PASS",
+        "detail": "共享檔案仍被多個子 Agent 同時修改。，辨認案例 CASE-11, CASE-16"
+      },
+      {
+        "id": "MUT-06",
+        "engine": "mutation",
+        "ac": "AC-02",
+        "killed_by": [
+          "CASE-12"
+        ],
+        "observations": [
+          {
+            "case": "CASE-12",
+            "actual": true
+          }
+        ],
+        "status": "PASS",
+        "detail": "相依工作被並行分派。，辨認案例 CASE-12"
+      },
+      {
+        "id": "MUT-07",
+        "engine": "mutation",
+        "ac": "AC-02",
+        "killed_by": [
+          "CASE-09"
+        ],
+        "observations": [
+          {
+            "case": "CASE-09",
+            "actual": true
+          }
+        ],
+        "status": "PASS",
+        "detail": "V2 關閉時主動分工。，辨認案例 CASE-09"
+      },
+      {
+        "id": "MUT-08",
+        "engine": "mutation",
+        "ac": "AC-02",
+        "killed_by": [
+          "CASE-13"
+        ],
+        "observations": [
+          {
+            "case": "CASE-13",
+            "actual": true
+          }
+        ],
+        "status": "PASS",
+        "detail": "短工作承受不必要派工成本。，辨認案例 CASE-13"
+      },
+      {
+        "id": "MUT-09",
+        "engine": "mutation",
+        "ac": "AC-03",
+        "killed_by": [
+          "CASE-17",
+          "CASE-18"
+        ],
+        "observations": [
+          {
+            "case": "CASE-17",
+            "actual": [
+              "ignore"
+            ]
+          },
+          {
+            "case": "CASE-18",
+            "actual": [
+              "ignore"
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "child thread event 在 route 前被丟棄。，辨認案例 CASE-17, CASE-18"
+      },
+      {
+        "id": "MUT-10",
+        "engine": "mutation",
+        "ac": "AC-03",
+        "killed_by": [
+          "CASE-19"
+        ],
+        "observations": [
+          {
+            "case": "CASE-19",
+            "actual": [
+              "agent",
+              "unknownChildEvent"
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "未知事件被冒充為子 Agent 活動。，辨認案例 CASE-19"
+      },
+      {
+        "id": "MUT-11",
+        "engine": "mutation",
+        "ac": "AC-05",
+        "killed_by": [
+          "CASE-23",
+          "CASE-28",
+          "CASE-30",
+          "CASE-32"
+        ],
+        "observations": [
+          {
+            "case": "CASE-23",
+            "actual": [
+              "reject",
+              null
+            ]
+          },
+          {
+            "case": "CASE-28",
+            "actual": [
+              "reject",
+              null
+            ]
+          },
+          {
+            "case": "CASE-30",
+            "actual": [
+              "reject",
+              null
+            ]
+          },
+          {
+            "case": "CASE-32",
+            "actual": [
+              "reject",
+              null
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "Reject the valid integer typed into the visible number control.，辨認案例 CASE-23, CASE-28, CASE-30, CASE-32"
+      },
+      {
+        "id": "MUT-12",
+        "engine": "mutation",
+        "ac": "AC-05",
+        "killed_by": [
+          "CASE-24"
+        ],
+        "observations": [
+          {
+            "case": "CASE-24",
+            "actual": [
+              "valid",
+              1
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "Turn a blank UI value into a fixed child-agent limit.，辨認案例 CASE-24"
+      },
+      {
+        "id": "MUT-13",
+        "engine": "mutation",
+        "ac": "AC-05",
+        "killed_by": [
+          "CASE-27"
+        ],
+        "observations": [
+          {
+            "case": "CASE-27",
+            "actual": [
+              "valid",
+              0
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "Silently truncate a fractional UI number into an integer.，辨認案例 CASE-27"
+      },
+      {
+        "id": "MUT-14",
+        "engine": "mutation",
+        "ac": "AC-05",
+        "killed_by": [
+          "CASE-29",
+          "CASE-31"
+        ],
+        "observations": [
+          {
+            "case": "CASE-29",
+            "actual": [
+              "valid",
+              1
+            ]
+          },
+          {
+            "case": "CASE-31",
+            "actual": [
+              "valid",
+              9007199254740992
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "Persist a normalized integer that does not match the visible input text.，辨認案例 CASE-29, CASE-31"
+      },
+      {
+        "id": "MUT-15",
+        "engine": "mutation",
+        "ac": "AC-05",
+        "killed_by": [
+          "CASE-31"
+        ],
+        "observations": [
+          {
+            "case": "CASE-31",
+            "actual": [
+              "valid",
+              9007199254740992
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "Accept a value beyond JavaScript safe-integer precision.，辨認案例 CASE-31"
+      },
+      {
+        "id": "MUT-16",
+        "engine": "mutation",
+        "ac": "AC-05",
+        "killed_by": [
+          "CASE-32"
+        ],
+        "observations": [
+          {
+            "case": "CASE-32",
+            "actual": [
+              "reject",
+              null
+            ]
+          }
+        ],
+        "status": "PASS",
+        "detail": "Reject a browser-valid whole-number decimal representation such as 2.0.，辨認案例 CASE-32"
+      },
+      {
+        "id": "AC-04",
+        "engine": "manual",
+        "status": "UNVERIFIED",
+        "detail": "尚待實證　每個宣告支援的 CLI 版本，確認 strict-config 接受及實際 app-server 子 Agent event payload；保存版本、隔離設定結果、開始／完成 JSON 和 threadId 對應，並核對不支援版本會明確阻擋。"
+      },
+      {
+        "id": "semantics",
+        "engine": "semantics",
+        "status": "PASS",
+        "detail": "核對 5 條規則，8 組固定探索",
+        "gaps": [],
+        "language": {
+          "state": "READY",
+          "matches": [],
+          "hints": [],
+          "reviewed": true,
+          "total": 10,
+          "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+          "confirmed": 10,
+          "rows": [
+            {
+              "item": {
+                "id": "TERM-001",
+                "context": "Codex CLI 工作階段",
+                "name": "Codex CLI Multi-Agent V2",
+                "english": "Codex CLI Multi-Agent V2",
+                "definition": "Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+                "source": "request.json",
+                "quote": "Codex Multi-Agent V2"
+              },
+              "state": "approved",
+              "question": "Q-UL-TERM-001-cd67ccad",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-TERM-001-cd67ccad",
+                "revision": "81ea7c39f8c5db23b33111d2c8d081e9e2b2b5e39bdc41ec9949ecf7479ad492",
+                "choice": "A",
+                "quote": "A",
+                "digest": "22ca2ca933d9e1d6e11b0f1d6eddeef7a383705523819a7f6d60895fc9f8fd5a"
+              }
+            },
+            {
+              "item": {
+                "id": "ALIAS-001",
+                "term": "TERM-001",
+                "name": "Multi-Agent v2",
+                "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+                "quote": "Multi-Agent v2"
+              },
+              "state": "approved",
+              "question": "Q-UL-ALIAS-001-004bc46d",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-ALIAS-001-004bc46d",
+                "revision": "81ea7c39f8c5db23b33111d2c8d081e9e2b2b5e39bdc41ec9949ecf7479ad492",
+                "choice": "A",
+                "quote": "A",
+                "digest": "16c178db2c33d17da76f9cf65f1b3664baa8650e651b3bae48164d981d76ddd0"
+              }
+            },
+            {
+              "item": {
+                "id": "ALIAS-002",
+                "term": "TERM-001",
+                "name": "Codex Multi-Agent V2",
+                "source": "request.json",
+                "quote": "Codex Multi-Agent V2"
+              },
+              "state": "approved",
+              "question": "Q-UL-ALIAS-002-e87ec877",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-ALIAS-002-e87ec877",
+                "revision": "81ea7c39f8c5db23b33111d2c8d081e9e2b2b5e39bdc41ec9949ecf7479ad492",
+                "choice": "A",
+                "quote": "A",
+                "digest": "73f626be6fedfc9c1e4c5663e59ffae457c8c26ee974159833f82d458420c7a3"
+              }
+            },
+            {
+              "item": {
+                "id": "TERM-002",
+                "context": "Codex CLI 工作階段設定",
+                "name": "子 Agent 並行上限",
+                "english": "Concurrent subagent thread limit",
+                "definition": "Codex CLI 單一工作階段同時開啟的子 Agent thread 數量，不計主 thread；未設定時由 Codex 選預設值。",
+                "source": "context.md",
+                "quote": "agents.max_concurrent_threads_per_session"
+              },
+              "state": "approved",
+              "question": "Q-UL-TERM-002-5aa8843c",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-TERM-002-5aa8843c",
+                "revision": "81ea7c39f8c5db23b33111d2c8d081e9e2b2b5e39bdc41ec9949ecf7479ad492",
+                "choice": "A",
+                "quote": "A",
+                "digest": "b200b8d26e0dd092fd75c9cff61b878f9b5100478de928b0fa4b8f546fefc98c"
+              }
+            },
+            {
+              "item": {
+                "id": "TECH-001",
+                "term": "TERM-001",
+                "role": "field",
+                "owner": "Codex CLI features 設定",
+                "name": "features.multi_agent_v2",
+                "source": "../../../src/SymphonyADE.Core/RunSettings.cs",
+                "quote": "multi_agent_v2 = false"
+              },
+              "state": "approved",
+              "question": "Q-UL-TECH-001-9039fa57",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-TECH-001-9039fa57",
+                "revision": "81ea7c39f8c5db23b33111d2c8d081e9e2b2b5e39bdc41ec9949ecf7479ad492",
+                "choice": "A",
+                "quote": "A",
+                "digest": "96d2efb00f0c1b726e2941593026741cdba9f03527de485dc46053e1e2f9b9f2"
+              }
+            },
+            {
+              "item": {
+                "id": "TECH-002",
+                "term": "TERM-002",
+                "role": "field",
+                "owner": "Codex CLI agents 設定",
+                "name": "agents.max_concurrent_threads_per_session",
+                "source": "context.md",
+                "quote": "agents.max_concurrent_threads_per_session"
+              },
+              "state": "approved",
+              "question": "Q-UL-TECH-002-ef4a4036",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-TECH-002-ef4a4036",
+                "revision": "81ea7c39f8c5db23b33111d2c8d081e9e2b2b5e39bdc41ec9949ecf7479ad492",
+                "choice": "A",
+                "quote": "A",
+                "digest": "c185cfd653c4004da2d06e661d2a6ea3da1c7b0cd877f8e658e6377a1657562e"
+              }
+            },
+            {
+              "item": {
+                "id": "TECH-003",
+                "term": "TERM-001",
+                "role": "field",
+                "owner": "SymphonyADE preferences.js 一般設定控制項",
+                "name": "Multi-Agent v2",
+                "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js",
+                "quote": "Multi-Agent v2"
+              },
+              "state": "approved",
+              "question": "Q-UL-TECH-003-86b0aa6b",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-TECH-003-86b0aa6b",
+                "revision": "43619db97f534ffef928ae401130e3e4b341be9247f9074c548b2145f5e95ac5",
+                "choice": "A",
+                "quote": "A 核定",
+                "digest": "2d915f32fc4b723b59fdbce69ec2168befe40f857c2f686757871cdd4f4a2c3d"
+              }
+            },
+            {
+              "item": {
+                "id": "TECH-004",
+                "term": "TERM-002",
+                "role": "field",
+                "owner": "SymphonyADE preferences.js 一般設定控制項",
+                "name": "子 Agent 並行上限",
+                "source": "FE-01",
+                "quote": "子 Agent 並行上限"
+              },
+              "state": "approved",
+              "question": "Q-UL-TECH-004-aeb9ae45",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-TECH-004-aeb9ae45",
+                "revision": "43619db97f534ffef928ae401130e3e4b341be9247f9074c548b2145f5e95ac5",
+                "choice": "A",
+                "quote": "A 核定",
+                "digest": "37018c7859d70af5ef1f459f79ac13379fd13ef3199ef2ee21d4b4c711529909"
+              }
+            },
+            {
+              "item": {
+                "id": "TECH-005",
+                "term": "TERM-001",
+                "role": "class",
+                "owner": "Codex CLI app-server adapter",
+                "name": "CodexSession",
+                "source": "../../../src/SymphonyADE.Agents.Codex/CodexConfiguration.cs",
+                "quote": "public sealed partial class CodexSession"
+              },
+              "state": "approved",
+              "question": "Q-UL-TECH-005-502b4659",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-TECH-005-502b4659",
+                "revision": "43619db97f534ffef928ae401130e3e4b341be9247f9074c548b2145f5e95ac5",
+                "choice": "A",
+                "quote": "A 核定",
+                "digest": "117122eba824f24afd3fdc71125e28ccb07dfc66a8c0b3b79cf194a073ffc313"
+              }
+            },
+            {
+              "item": {
+                "id": "TECH-006",
+                "term": "TERM-001",
+                "role": "function",
+                "owner": "WorkflowLoader",
+                "name": "Resolve",
+                "source": "../../../src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+                "quote": "public static (Workflow Result, bool Repository) Resolve"
+              },
+              "state": "approved",
+              "question": "Q-UL-TECH-006-c2d9b7a3",
+              "approval": {
+                "work": "codex-multi-agent-v2",
+                "question": "Q-UL-TECH-006-c2d9b7a3",
+                "revision": "43619db97f534ffef928ae401130e3e4b341be9247f9074c548b2145f5e95ac5",
+                "choice": "A",
+                "quote": "A 核定",
+                "digest": "6c0668d14f2a220aac114a4a91128636d2dd2c4de8dc039b29f4f9bebbcadfa4"
+              }
+            }
+          ],
+          "gaps": [],
+          "pending": [],
+          "questions": []
+        },
+        "questions": [],
+        "pending": [],
+        "probes": [
+          {
+            "id": "PROBE-01",
+            "kind": "default",
+            "case": "CASE-01",
+            "args": [
+              null,
+              null
+            ],
+            "control": "CASE-02",
+            "expect": [
+              "valid",
+              false,
+              null
+            ],
+            "model": {
+              "args": [
+                null,
+                null
+              ],
+              "actual": [
+                "valid",
+                false,
+                null
+              ]
+            }
+          },
+          {
+            "id": "PROBE-02",
+            "kind": "sharing",
+            "case": "CASE-11",
+            "args": [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              false
+            ],
+            "control": "CASE-10",
+            "expect": false,
+            "model": {
+              "args": [
+                true,
+                true,
+                true,
+                true,
+                false,
+                false,
+                false
+              ],
+              "actual": false
+            }
+          },
+          {
+            "id": "PROBE-03",
+            "kind": "max_length",
+            "case": "CASE-03",
+            "args": [
+              true,
+              2
+            ],
+            "control": "CASE-01",
+            "expect": [
+              "valid",
+              true,
+              2
+            ],
+            "model": {
+              "args": [
+                true,
+                2
+              ],
+              "actual": [
+                "valid",
+                true,
+                2
+              ]
+            }
+          },
+          {
+            "id": "PROBE-04",
+            "kind": "thread_filter",
+            "case": "CASE-19",
+            "args": [
+              "unknownChildEvent",
+              true
+            ],
+            "control": "CASE-20",
+            "expect": [
+              "ignore"
+            ],
+            "model": {
+              "args": [
+                "unknownChildEvent",
+                true
+              ],
+              "actual": [
+                "ignore"
+              ]
+            }
+          },
+          {
+            "id": "PROBE-05",
+            "kind": "missing",
+            "case": "CASE-01",
+            "args": [
+              null,
+              null
+            ],
+            "control": "CASE-02",
+            "expect": [
+              "valid",
+              false,
+              null
+            ],
+            "model": {
+              "args": [
+                null,
+                null
+              ],
+              "actual": [
+                "valid",
+                false,
+                null
+              ]
+            }
+          },
+          {
+            "id": "PROBE-06",
+            "kind": "null",
+            "case": "CASE-01",
+            "args": [
+              null,
+              null
+            ],
+            "control": "CASE-02",
+            "expect": [
+              "valid",
+              false,
+              null
+            ],
+            "model": {
+              "args": [
+                null,
+                null
+              ],
+              "actual": [
+                "valid",
+                false,
+                null
+              ]
+            }
+          },
+          {
+            "id": "PROBE-07",
+            "kind": "range",
+            "case": "CASE-06",
+            "args": [
+              true,
+              -1
+            ],
+            "control": "CASE-03",
+            "expect": [
+              "reject",
+              false,
+              null
+            ],
+            "model": {
+              "args": [
+                true,
+                -1
+              ],
+              "actual": [
+                "reject",
+                false,
+                null
+              ]
+            }
+          },
+          {
+            "id": "PROBE-08",
+            "kind": "ui_type_boundary",
+            "case": "CASE-27",
+            "args": [
+              "0.5",
+              0.5
+            ],
+            "control": "CASE-23",
+            "expect": [
+              "reject",
+              null
+            ],
+            "model": {
+              "args": [
+                false,
+                null,
+                true
+              ],
+              "actual": [
+                "reject",
+                null
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "subject": "d52beb79a2fd40bb32d55302f431f7ca0951b88be345e3b9f2254527e852166b",
+    "inputs": {
+      "ledger.json": "20dd6ca5b4112a5fb48e9de7907eb3d4f19efd658947f496e3b9de876abf79c7",
+      "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
+      "skill/bootstrap.py": "72bc997dc3134c53ceb7696d0103c604558a4ea0ac86a46f803c9329c3680f23",
+      "skill/verify.py": "2d23e3ed0174e0c7a9e72098918c4dacb4d9284cc524f52fc594832923b806c6",
+      "skill/verify.py.lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4",
+      "skill/reconcile.py": "82bb377074b638419ef023760144f3ab5fff9cda3e3510ff8613405def11a118",
+      "skill/layout.py": "4b867994fc12f20dc807bacede5d20d7d9f6897d9d23f28da5f36481ee1ba7a5",
+      "skill/engines.py": "5d1c89d1e47dbb5e0876f19095daa104e90a1c8f8566b857c6de488422cc8243",
+      "skill/check_model.py": "3e248d32f053abe6f419401f07edbe9f651c08ca5cc4c021c394b5a29c4ef90e",
+      "skill/report.py": "a8030d9e6029dca4a30a604b4b57337f105ca820e39f5d2ae130d9361c308d09",
+      "skill/development.py": "a966595d56f599c533f6d3a8c12c800aeb3ec0255e8ca432f5b582d2e96e51df",
+      "skill/workspace.py": "b3be48c808c9001e2ac71e4d2dc5a4e4f250774ddf4ddcb3be18486d593f4b85",
+      "skill/intake.py": "c9a0892d0ab3890f94da46f94eb02b88462f7566b46b8b859ed765c1c8b2f682",
+      "skill/product_results.py": "4c97cdc1f5d4f15678627d1f9030afabbdac13a087330839348398d5543483bb",
+      "skill/runtime_evidence.py": "4563105c94b6088b656b5a28f7d03cd99cf3dafcfa1448ce8e85c69f0465338a",
+      "skill/claims.py": "6ff16f2dfac7c3ed05a63527a4a29c661cdce8f0e3bf25bb7ec56434c60e84e4",
+      "skill/semantics.py": "29e3f769531234556f3c1d7ffbb1494dc7489c39d882914fd4fc3e1d2e78e563",
+      "skill/source_units.py": "1a65a6c963a9473fb831b8efa81727af5f21ceaabff6286ca37283a45d9aa0b2",
+      "skill/inquiry.py": "6fce05c53bc40d9613aa906f528e5f230ef3375ed11c231a620669c51916c82e",
+      "skill/glossary.py": "e756dba0d73572eda4e6585ee5bc9f58b2317190bdf1d67bc3cd9aaa899394c0",
+      "skill/guards.py": "70c2050f2e802e51ae4cb59d6cec705fe918c4e4f4ea4ebd727159be3e2cf38f",
+      "skill/csharp.py": "04233833b0a6289240bd85f8617b3f8d6f8082dac31530ff15ad1d91c648a887",
+      "skill/csharp.py.lock": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+      "skill/static_checks.py": "074278efdb8a6b504377bf4f3302eb767c96554493a939da18bfbc9adfe796f8",
+      "skill/gate.py": "3a678cf2d3e9e2f68efc0188cb2d08ec5b30f8ce02425a2fcae70119ef74b29e",
+      "skill/architecture.py": "ca01d137d291e109302cbab0bc1cc0973bd93cdba5cb28cc7c42b0f0b6533797",
+      "plan.json": "ca153224b18c4331ec81959a264c7ddb0a312b15a0b5879e23e8cbdd6e7c8d08",
+      "verification/guards-base.json": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+      "verification/language-base.json": "d1c5f3a933405f84f294e8e5168788ae2bb59bd389e404f16536d93d4b9f6579",
+      "verification/answers.json": "b283c9afa3e69658e1e507281f82d375776cc1d68abaf0f784ec770c86e16056",
+      "constraints.py": "467b04df342619e5128af9e05e33ddb25312cab2fad0371a167d63c76a5f4034",
+      "model.py": "968cef55ba65648038252c3e4c7cf762b3cd1604c0781041a076b0af315d4b1a",
+      "mutants.py": "2c2f8a3d7d39c9d36ca2cf45f067660cc8fe0afa4b84c242d7ada5a269721df4",
+      "test_properties.py": "5001652f9efed3abac2ff0810f5c9e6bdebe91fca1ce8aa7b274a722b4b24b84",
+      "source/request.json": "dc0b89becde7d8381fabd04a85be538544d02747407184a397e1e2b52c23d35d",
+      "source/context.md": "d5729215254b3cbc4d9e1f07a5864c6caa8f2e09ea0055875c217f7bc8cd37c7",
+      "source/../../../README.md": "ea374f235122daaa728bed6d4ab31d9a8136cbb290fa3110e401e092034f24e5",
+      "source/../../../docs/User-Guide.zh-TW.md": "a1eb3b0e114131b5707baca059582d2581725b5c4f91374da453c1e5fb42f8a4",
+      "source/../../../docs/Codex.example.toml": "935b2fdab3e29d3358f5689a9d0c6c1997bf1d112ccb5aeafdccb01bf84991d5",
+      "source/../../../src/SymphonyADE.Core/RunSettings.cs": "995b20c65fcb8d7603b497d5d783069d1b55a90c4db87f45e49492116eba63b7",
+      "source/../../../src/SymphonyADE.Core/Contracts.cs": "c16ab850776a61f62d69d7bdc3b9bab1fdbabbc41162eafe88eb00c43c967431",
+      "source/../../../src/SymphonyADE.Agents.Codex/CodexConfiguration.cs": "05ddbee3972d9900d2e8954b39b7f748398e870003d5f937c7242655660180e6",
+      "source/../../../src/SymphonyADE.Agents.Codex/CodexSession.cs": "ed17726997671b82083b7612e8ad9eba02d057dd5193a18a374d892a14f0ae3a",
+      "source/../../../src/SymphonyADE.Orchestration/Engine.cs": "539e226953ce7d6f71185a867c80d637b926ac6aa14b529553831bc29e51973b",
+      "source/../../../src/SymphonyADE.Infrastructure/Store.cs": "a7e160933def1e561475ce7db147915058ba6661f66ea73e80dc89b5b1de7d85",
+      "source/../../../src/SymphonyADE.Desktop/Web/preferences.js": "6aef9be7eb02025100b78ae319b67f4957c5465597f4e5e99cbca5374e6d6fe3",
+      "source/../../../src/SymphonyADE.Desktop/Web/main.js": "b19f88becfc3da8ec43d94f9bf148fec09fff59c27dfc21f9ee6199426e25f0f",
+      "source/../../../tests/SymphonyADE.UnitTests/SettingsTests.cs": "b79e4c8229d046109538c4180ebd5a2d8a776b9e1c8b433d31438020fec9c0bd",
+      "source/../../../tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs": "e065056871b3c77b8f7b7ec45e8e87283d247af603d0ae10a9a21860787b24c6",
+      "source/../../../tests/SymphonyADE.IntegrationTests/CodexTests.cs": "3924c91c75cdc78f182ec649531c652bd586372a1e83f9df999832b3bc821d02",
+      "source/../../../tests/SymphonyADE.DesktopTests/DesktopTests.cs": "c94ac3a8d926a56a462ed13824c86c9811b098cd65373c1e5929f841e7ec8c93",
+      "source/../../../src/SymphonyADE.Infrastructure/WorkflowLoader.cs": "94a6d1859b82e9f2432173d272d33351a4542dad7838700af6f84d9efb67ca48",
+      "source/evidence/baseline-app.md": "a6a545b5b5cd26030a394ed0e20a593ca4027bd4d27d06a7a596dffe945d5e8c"
+    },
+    "evidence": {},
+    "questions": [],
+    "status": "UNVERIFIED",
+    "document_sha256": "e7a8d3b5302985c8646edb904daed1a33fb0344a3185502653969c24323ca7de",
+    "counterexamples_sha256": "c0f340d8976cf089bd3ddb5e03ab3a129ec3e144459beff7490662e8b48080c3"
+  },
+  "context": "# Codex CLI Multi-Agent V2 支援｜上下文\n\n盤點日期：2026-12-24。工作區根目錄是 SymphonyADE 單一 Git 專案。`codex --version` 實際回報 `codex-cli 0.179.0`；README 記載已測 CLI 為 `0.177.4`，因此本次不能把舊版驗證當作 0.179.0 或後續版的 V2 證據。\n\n## 使用者目標\n\n原話在 `request.json`：希望依 Codex Multi-Agent V2 官方最佳實踐建立計畫；之後指定成果為「在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援」。這是規劃授權，不是產品實作授權。\n\n## 官方依據\n\n- Codex CLI [Configuration Reference](https://developers.openai.com/codex/config-reference/) 將 `[agents]` 定義為多 Agent 設定與角色宣告。現行文件列出 `agents.max_concurrent_threads_per_session`，說明其只限制 spawned-agent threads、不含主 thread，未設定時由 Codex 選預設值；文件亦列 `features.multi_agent` 為 stable、預設 on，且 `agents.enabled` 預設 true。現行公開參考沒有 `features.multi_agent_v2`，所以不得將本機舊設定視為所有 CLI 版本皆支援。\n- Codex [Subagents 指南](https://developers.openai.com/codex/multi-agent/) 說明本機 Codex CLI 可按使用者指示或適用 AGENTS.md／skill 指示分派，主 thread 收集結果；子 Agent 會增加 token 用量。指南建議先用於 read-heavy 獨立工作，對平行寫入要謹慎，並建議 prompt 明確說明如何拆分、是否等待全部結果及要回傳的摘要。OpenAI [Responses API Multi-agent 指南](https://developers.openai.com/api/docs/guides/responses-multi-agent) 補充短工作、直接依賴或共享可變資源不適合平行；此處只採用可跨介面的任務分派原則，不移植 API beta 協定。\n- 目前官方設定文件只作為設定欄位與語意來源。V2 feature flag、app-server 事件格式、CLI 支援版本及政策覆寫仍須以實際 CLI 回報和執行期證據核實。\n\n## UI 型別邊界\n\n- MDN 的 [HTMLInputElement.valueAsNumber](https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/valueAsNumber) 說明數字控制項會回傳 number，無法轉換時回傳 NaN；因此空欄需先用 input.value 判斷並映射成「移除本層 override」，非空值再檢查正整數後提交。\n\n## 專案現況\n\n- `src/SymphonyADE.Core/RunSettings.cs` 的受限模式將 `features.multi_agent` 與 `features.multi_agent_v2` 都關閉；完整開發模式開啟 `multi_agent`、關閉 `multi_agent_v2`。兩者目前都是獨立的布林設定。使用者可在 `src/SymphonyADE.Desktop/Web/preferences.js` 分別調整兩項。\n- `src/SymphonyADE.Agents.Codex/CodexConfiguration.cs` 會以 `codex app-server --strict-config` 檢查設定，讀回兩項 feature flag，並檢查 managed `featureRequirements`。V2 的啟用情形會進入環境診斷。\n- `src/SymphonyADE.Agents.Codex/CodexSession.cs` 已辨認 `collabAgentToolCall` 和 `subAgentActivity` 項目，但目前轉成一般 `tool` 活動字串，只拼出 `tool`、`kind` 和開始／完成狀態。收到非主 thread 的 event 時，主 thread 過濾器會略過該 event；需以目前 CLI 實際事件確認 V2 子 Agent 觀測方式。\n- `AgentEvent` 在 `src/SymphonyADE.Core/Contracts.cs` 目前只有 `Kind`、`Text`。`Engine.Log` 將非串流活動交給 `IStateStore.Log`；`src/SymphonyADE.Infrastructure/Store.cs` 將 `Activity` JSON 放在 SQLite `events.body`。預定設計可先沿用此表，不預設需要資料表 migration。\n- README 的全域並行數與每專案並行數約束 SymphonyADE 同時派工的主任務。它們不是 Codex CLI 單一任務內的子 Agent thread 上限，兩種併行控制不可共用一個欄位或數值。\n- `docs/User-Guide.zh-TW.md` 的完整開發模式目前要求使用者、`AGENTS.md` 或適用 Skill 明確要求後才啟動子 Agent。若要在 V2 開啟時改成按任務特性主動分工，這會改變現有使用者可見規則，須先取得決議。\n\n## 已核定的設計\n\n1. Q-01 A：V2 維持 opt-in，完整開發範本仍預設關閉。\n2. Q-02 A：V2 開啟後，僅對獨立有界工作提示主 Agent 分派；避開小型、相依和共享寫入，並由主 Agent 整合。\n3. Q-03 A：一般執行環境設定提供子 Agent 並行上限；留白移除 SymphonyADE 本層覆寫，沿 CLI 設定層級解析，未設定時用 CLI 預設；正整數才寫入。此值和 SymphonyADE 主任務並行欄位分開。\n\n## 驗證邊界\n\n本次只規劃，未執行產品測試、未呼叫 CLI 建立回合、未取得實際 V2 子 Agent event receipt。測試檔名只代表可追查的現有測試範圍；未核對斷言之前不作為已通過的基準。\n",
+  "baselines": {
+    "app": {
+      "kind": "record",
+      "revision": "26e7f5493287dff89b9bb2ff8496655c3cb6d09f4a689843c96ebb032edc2c6c",
+      "sha256": "a6a545b5b5cd26030a394ed0e20a593ca4027bd4d27d06a7a596dffe945d5e8c",
+      "summary": "以同一工作區快照逐段查核 RunSettings、一般設定、CodexConfiguration、CodexSession、Activity/Store 與使用指南；本次不執行產品測試。　完整開發模式的 multi_agent_v2=false；UI 有 V2 開關、尚無子 Agent 上限欄位；adapter 尚無上限 key 對映；child-thread notification 先經主 thread filter；Activity JSON/SQLite history 可沿用。（未本機重跑，本次授權是建立計畫且沒有同版 Codex CLI V2 runtime receipt；此基準只記錄來源可見現況，CLI strict-config 與實際 child event 仍由 AC-04 閘門取得。）"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "subject": "fc07c5af1d9bee955e032753e6ef606d8c47abe330e41bd0713c3351d197dad3",
+  "id": "TEST-03",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "fc07c5af1d9bee955e032753e6ef606d8c47abe330e41bd0713c3351d197dad3",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "e1985be4134ed11b8841261a32c9d7e6620828f7e0105f48fc9fcae8c111ad20"
+  },
+  "exit": 0,
+  "output_sha256": "d148e5bb2d6959a01643b7e8c8bbc4b2b9a140bf56b5a7ba0fa7c599d971baba",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "UNVERIFIED",
+  "reason": "執行期觀測未宣告或重複",
+  "count": 0
+}

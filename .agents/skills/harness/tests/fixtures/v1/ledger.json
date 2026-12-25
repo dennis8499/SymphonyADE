@@ -1,0 +1,30 @@
+{
+  "kind": "feature",
+  "title": "兩倉調撥",
+  "goal": "庫管員能將庫存由 A 倉移往 B 倉，且總量不變。",
+  "current": "獨立示例，只有兩倉的期初庫存，無既有程式。",
+  "scope": "一次正整數調撥，暫不含重送與並行請求。",
+  "design": "輸入兩倉庫存與調撥量，原子更新後傳回兩倉餘額。庫存不足則維持原值。",
+  "limits": "只驗證整數模型。資料庫交易與實際畫面不在此示例範圍。",
+  "sources": [],
+  "decisions": ["示例決議 D1 同一筆調撥不允許部分出貨。"],
+  "questions": [],
+  "requirements": [
+    {"id":"REQ-1", "text":"足額時等量移轉，不足時拒絕整筆。", "source":"示例決議 D1"},
+    {"id":"REQ-2", "text":"兩倉合計數量保持不變。", "source":"示例庫存規則"}
+  ],
+  "acceptance": [
+    {
+      "id":"AC-1", "req":["REQ-1","REQ-2"], "role":"target", "check":"transfer",
+      "given":"兩倉庫存非負", "when":"申請由 A 至 B 的正整數調撥",
+      "then":"足額全數移轉，不足兩倉不變，合計守恆。",
+      "basis":"依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+      "transfer":true,
+      "examples":[
+        {"args":[5,1,3],"expect":[2,4]},
+        {"args":[3,1,3],"expect":[0,4]},
+        {"args":[2,1,3],"expect":[2,1]}
+      ]
+    }
+  ]
+}

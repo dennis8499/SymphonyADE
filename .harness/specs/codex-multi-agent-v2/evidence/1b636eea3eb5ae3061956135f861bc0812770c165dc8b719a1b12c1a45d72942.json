@@ -1,0 +1,73 @@
+{
+  "subject": "fc07c5af1d9bee955e032753e6ef606d8c47abe330e41bd0713c3351d197dad3",
+  "id": "TEST-08",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "fc07c5af1d9bee955e032753e6ef606d8c47abe330e41bd0713c3351d197dad3",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "e1985be4134ed11b8841261a32c9d7e6620828f7e0105f48fc9fcae8c111ad20"
+  },
+  "exit": 0,
+  "output_sha256": "512e0efbe2e82bddedc4bf0d3c9263a818ced160b9736c67c067a9abc71e7586",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.IntegrationTests/SymphonyADE.IntegrationTests.csproj",
+    "--filter",
+    "FullyQualifiedName~CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 1,
+  "passed": 1,
+  "success_match": true,
+  "report_sha256": "07bc0fa3ca641be1014cc2d609d4e7244035e615f7e89dd94d8a1ec2b8b9831e",
+  "case_results": {
+    "CASE-21": {
+      "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+      "line": 90,
+      "sha256": "c4ccf85f83bc0871a9180bbc9b6d6815050bcf34dc36eeefcad92c90a2a92afc",
+      "quote_hash": "76ba887795ebd91075784ce29edd2a35e6348708349b2b8c616f37b3e55bc5c1",
+      "tests": [
+        "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions"
+      ],
+      "claims": [
+        "CLAIM-06"
+      ]
+    }
+  ],
+  "fault_results": {}
+}

@@ -1,0 +1,195 @@
+{
+  "version": 6,
+  "request": "入庫後連線中斷可能重送，請依交易編號處理兩次請求。",
+  "source_map": [
+    {
+      "id": "SRC-1",
+      "quote": "入庫後連線中斷可能重送，請依交易編號處理兩次請求。",
+      "req": [
+        "REQ-1"
+      ]
+    }
+  ],
+  "audience": "庫管員",
+  "outcome": "對照相同與不同交易編號的餘額及寫入次數。",
+  "non_goals": "限定兩次等量請求，不涵蓋跨程序、並行及持久化。",
+  "interfaces": "stock.receive(start,units,first,second) 回傳餘額與入庫次數。",
+  "risks": "重複入庫或吞掉第二筆合法交易。",
+  "rollback": "停用新函式，按原始單據對帳。",
+  "summary_cases": [
+    "CASE-01",
+    "CASE-02"
+  ],
+  "architecture": {
+    "system": {
+      "name": "交易入庫",
+      "responsibility": "在一次處理內區分兩筆交易與同一筆重送，回傳餘額及寫入次數。"
+    },
+    "actors": [
+      {
+        "id": "ACT-1",
+        "kind": "person",
+        "name": "庫管員",
+        "responsibility": "提出入庫請求並核對寫入次數。"
+      }
+    ],
+    "containers": [
+      {
+        "id": "CTR-1",
+        "name": "庫存運算",
+        "technology": "Python",
+        "responsibility": "單次記憶體運算，回傳結果，不持久化。"
+      }
+    ],
+    "components": [
+      {
+        "id": "CMP-1",
+        "container": "CTR-1",
+        "name": "交易去重",
+        "responsibility": "在一次處理內區分兩筆交易與同一筆重送，回傳餘額及寫入次數。",
+        "designs": [
+          "BE-1"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "LINK-1",
+        "from": "ACT-1",
+        "to": "CMP-1",
+        "label": "輸入兩次交易並取得入庫結果",
+        "protocol": "函式呼叫",
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-2"
+        ],
+        "purpose": "核對重送後庫存"
+      }
+    ]
+  },
+  "repos": [
+    {
+      "id": "app",
+      "path": ".",
+      "mode": "change",
+      "impact": "入庫純函式與兩項測試",
+      "baseline": {
+        "kind": "new",
+        "reason": "新建兩次入庫的本機範例"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-1",
+      "repo": "app",
+      "action": "依交易編號比對重送",
+      "deliverable": "入庫函式與重送對照測試",
+      "paths": [
+        "stock.py",
+        "test_stock.py"
+      ],
+      "depends": [],
+      "ac": [
+        "AC-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "TEST-1",
+      "repo": "app",
+      "kind": "auto",
+      "ac": [
+        "AC-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02"
+      ],
+      "report": "unittest",
+      "case_tests": {
+        "CASE-01": [
+          "test_stock.Receiving.test_duplicate"
+        ],
+        "CASE-02": [
+          "test_stock.Receiving.test_distinct"
+        ]
+      },
+      "method": "獨立核對兩次請求的餘額及異動次數",
+      "threshold": "兩項全過",
+      "evidence": "具名 unittest 與指定訊息",
+      "argv": [
+        "{python}",
+        "-B",
+        "-m",
+        "unittest",
+        "test_stock",
+        "-v"
+      ],
+      "count": "Ran (\\d+) tests?",
+      "minimum": 2,
+      "success": "(?m)^OK\\s*$",
+      "runtime": [
+        {"test":"test_stock.Receiving.test_duplicate","channel":"首次交易編號","expected":1},
+        {"test":"test_stock.Receiving.test_duplicate","channel":"第二次交易編號","expected":1},
+        {"test":"test_stock.Receiving.test_duplicate","channel":"入庫次數","expected":1},
+        {"test":"test_stock.Receiving.test_duplicate","channel":"庫存結餘","expected":8},
+        {"test":"test_stock.Receiving.test_distinct","channel":"首次交易編號","expected":1},
+        {"test":"test_stock.Receiving.test_distinct","channel":"第二次交易編號","expected":2},
+        {"test":"test_stock.Receiving.test_distinct","channel":"入庫次數","expected":2},
+        {"test":"test_stock.Receiving.test_distinct","channel":"庫存結餘","expected":11}
+      ],
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-1"
+          ],
+          "tests": [
+            "test_stock.Receiving.test_duplicate"
+          ],
+          "path": "test_stock.py",
+          "quote": "duplicate applied",
+          "observe": "核對庫存與次數",
+          "failure": "duplicate applied"
+        },
+        {
+          "claims": [
+            "CLAIM-2"
+          ],
+          "tests": [
+            "test_stock.Receiving.test_distinct"
+          ],
+          "path": "test_stock.py",
+          "quote": "different receipt lost",
+          "observe": "核對庫存與次數",
+          "failure": "different receipt lost"
+        }
+      ],
+      "faults": [
+        {
+          "id": "FAULT-1",
+          "claim": "CLAIM-1",
+          "test": "test_stock.Receiving.test_duplicate",
+          "path": "stock.py",
+          "old": "if tx in seen:",
+          "new": "if False:",
+          "message": "duplicate applied"
+        },
+        {
+          "id": "FAULT-2",
+          "claim": "CLAIM-2",
+          "test": "test_stock.Receiving.test_distinct",
+          "path": "stock.py",
+          "old": "if tx in seen:",
+          "new": "if seen:",
+          "message": "different receipt lost"
+        }
+      ]
+    }
+  ]
+}

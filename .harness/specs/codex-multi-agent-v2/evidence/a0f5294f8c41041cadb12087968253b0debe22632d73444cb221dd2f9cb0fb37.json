@@ -1,0 +1,41 @@
+{
+  "id": "TEST-04",
+  "subject": "6b3a5531ecbb5bb43d24a2821cafd5eb1d1529255d586de0487ae2665d59bef5",
+  "by": "Codex implementation agent, 2026-12-25",
+  "file": "verification/evidence/CASE-21.md",
+  "sha256": "fd32729c42670119ab44b09feba1393754718d89b919fbdfa3a9207676fd48a4",
+  "result": "PASS",
+  "observations": [
+    {
+      "claim": "CLAIM-06",
+      "case": "CASE-21",
+      "observed": "CLI 0.179.0 accepted the strict V2 and concurrency configuration and completed an ephemeral read-only app-server turn with two distinct child threads and subAgentActivity/collabAgentToolCall lifecycle events. CLI 0.136.0 exited before any turn because it rejected the required --print-startup-config argument. IDs, paths, and prompt content were excluded.",
+      "result": "PASS"
+    }
+  ],
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "6b3a5531ecbb5bb43d24a2821cafd5eb1d1529255d586de0487ae2665d59bef5",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [],
+    "scope": 8,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "1f6714d68ec31085e7c579d3b64b07d874f69bcfa0c70544756df778bc1dc4be"
+  }
+}

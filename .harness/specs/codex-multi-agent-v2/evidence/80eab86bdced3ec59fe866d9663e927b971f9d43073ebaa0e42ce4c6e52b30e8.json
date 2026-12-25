@@ -1,0 +1,76 @@
+{
+  "subject": "3b23a3519786ee20a840604ee8fab17d8b4497563832944101547983c35bc39a",
+  "id": "TEST-03",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "3b23a3519786ee20a840604ee8fab17d8b4497563832944101547983c35bc39a",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "6a6a8cfdd86bcddb5f650d499a344e6f436f0205a10a04ff547e7878c2713c41"
+  },
+  "exit": 0,
+  "output_sha256": "c2e47a3a39a4e7a599c8e6a4c975bb01b4e720fe4d1b2c87ee657b6650a485ba",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--filter",
+    "FullyQualifiedName~CodexCompatibilityTests|FullyQualifiedName~EngineTests",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "UNVERIFIED",
+  "count": 73,
+  "passed": 73,
+  "success_match": true,
+  "report_sha256": "1139d065d2abde3f1ca0253755b651975a24bb1c472652a1d3b3bc4ef09cadf0",
+  "case_results": {
+    "CASE-17": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible": "Passed"
+    },
+    "CASE-18": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible": "Passed",
+      "SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads": "Passed"
+    },
+    "CASE-19": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter": "Passed"
+    },
+    "CASE-20": {
+      "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays": "Passed"
+    }
+  },
+  "runtime": [
+    {
+      "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter",
+      "channel": "child_activity_routed",
+      "observed": true
+    }
+  ],
+  "reason": "['CLAIM-05'] tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs 找到 2 處斷言，請指定唯一引文"
+}

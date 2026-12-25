@@ -1,0 +1,76 @@
+{
+  "subject": "66c7ee34f517c08fc1daed29a8bcaa2178f2473b5eb54f1b19bae59bd2544c50",
+  "id": "TEST-06",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "66c7ee34f517c08fc1daed29a8bcaa2178f2473b5eb54f1b19bae59bd2544c50",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "BE-04": [
+        14
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "673b58ac5f7084881fc531e0c3a538980b33490291827835e124a44ddfafddec"
+  },
+  "exit": 0,
+  "output_sha256": "4258b9424e808be171115bf05216719239713b979e0d2df039cb8d31270d34b6",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj",
+    "--filter",
+    "FullyQualifiedName~ChildAgentActivityRendersLiveAndFromHistory",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 1,
+  "passed": 1,
+  "success_match": true,
+  "report_sha256": "3ae6a76053be37985feb364d1b5c679bce8ba019d51915e907360e2a9e96bdd1",
+  "case_results": {
+    "CASE-34": {
+      "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+      "line": 51,
+      "sha256": "79ef76003cf7faeb9160e42b97ba36d0b583009a03c7106c95caeba4948e34dd",
+      "quote_hash": "f9a474922cf42d129a843a34369c8b5a141415d4973663960d4d97aa454b978a",
+      "tests": [
+        "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ]
+    }
+  ],
+  "fault_results": {}
+}

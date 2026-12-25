@@ -1,0 +1,73 @@
+{
+  "subject": "604545cc37c96d57d5e45d6fb2f4f4c7f03dbc6e0789eed92ebb40bbff729edb",
+  "id": "TEST-06",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "604545cc37c96d57d5e45d6fb2f4f4c7f03dbc6e0789eed92ebb40bbff729edb",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "6a6a8cfdd86bcddb5f650d499a344e6f436f0205a10a04ff547e7878c2713c41"
+  },
+  "exit": 0,
+  "output_sha256": "c04cb922ce5b323af3b2de8c6fb9cd5ea937013aa04d9b144903cddd9bb9d162",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj",
+    "--filter",
+    "FullyQualifiedName~ChildAgentActivityRendersLiveAndFromHistory",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 1,
+  "passed": 1,
+  "success_match": true,
+  "report_sha256": "8ba17aab637fcb7a50240af5c41d34badb7a8c0d464ac045a866afdd57f5a1fc",
+  "case_results": {
+    "CASE-34": {
+      "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+      "line": 51,
+      "sha256": "79ef76003cf7faeb9160e42b97ba36d0b583009a03c7106c95caeba4948e34dd",
+      "quote_hash": "f9a474922cf42d129a843a34369c8b5a141415d4973663960d4d97aa454b978a",
+      "tests": [
+        "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ]
+    }
+  ],
+  "fault_results": {}
+}

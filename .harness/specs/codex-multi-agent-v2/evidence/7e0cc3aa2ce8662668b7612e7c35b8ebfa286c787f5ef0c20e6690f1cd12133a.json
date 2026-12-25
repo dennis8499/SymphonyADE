@@ -1,0 +1,84 @@
+{
+  "subject": "478dcef435618f30bdcefcc282445bd318fe5c670b7fe04c21381dc3adcad7d9",
+  "id": "TEST-01",
+  "stage": "green",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "478dcef435618f30bdcefcc282445bd318fe5c670b7fe04c21381dc3adcad7d9",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "fb52ad416ff796d81abf189213526a51a88ec31f3acc49f345cf851ecb31531e"
+  },
+  "exit": 0,
+  "output_sha256": "acf994c0459401fb9ec19f7be4bfef1c08f5629aef5c54770bbb6bf23955f323",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 186,
+  "passed": 186,
+  "success_match": true,
+  "report_sha256": "142759e82474e56f74f08540bc831b7a037897683f12f5f34119349ec6644b1f",
+  "case_results": {
+    "CASE-01": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn": "Passed"
+    },
+    "CASE-02": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride": "Passed",
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2PreservesTheExistingFeatureFlag": "Passed"
+    },
+    "CASE-03": {
+      "SymphonyADE.Tests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers": "Passed"
+    },
+    "CASE-04": {
+      "SymphonyADE.Tests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled": "Passed"
+    },
+    "CASE-05": {
+      "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsZero": "Passed"
+    },
+    "CASE-06": {
+      "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNegativeValues": "Passed"
+    },
+    "CASE-07": {
+      "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput": "Passed"
+    },
+    "CASE-08": {
+      "SymphonyADE.Tests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism": "Passed"
+    },
+    "CASE-22": {
+      "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNumericStringInput": "Passed"
+    },
+    "CASE-35": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2RejectsExplicitlyDisabledAgentTools": "Passed"
+    }
+  }
+}

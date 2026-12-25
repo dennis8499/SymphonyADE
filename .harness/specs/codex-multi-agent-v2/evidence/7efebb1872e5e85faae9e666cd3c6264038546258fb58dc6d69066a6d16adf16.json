@@ -1,0 +1,121 @@
+{
+  "subject": "3144d72d28fd9cf0498b4c440db37e90706ea2dc9e49da6faa8312512e47616a",
+  "id": "TEST-02",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "3144d72d28fd9cf0498b4c440db37e90706ea2dc9e49da6faa8312512e47616a",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [],
+    "scope": 8,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "1f6714d68ec31085e7c579d3b64b07d874f69bcfa0c70544756df778bc1dc4be"
+  },
+  "exit": 0,
+  "output_sha256": "135a35b009a924e73ae7f80f735dc5c861aec3f000c815b6ae77c599d7c0f0d2",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--filter",
+    "FullyQualifiedName~SettingsTests",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "FAILED",
+  "count": 31,
+  "passed": 31,
+  "success_match": true,
+  "report_sha256": "6206ced9010a96945eb0dc7a38bd22de87f1b217f7a2eb53b1a8745dd4e0cf66",
+  "case_results": {
+    "CASE-09": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled": "Passed"
+    },
+    "CASE-10": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation": "Passed"
+    },
+    "CASE-11": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites": "Passed"
+    },
+    "CASE-12": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks": "Passed"
+    },
+    "CASE-13": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent": "Passed"
+    },
+    "CASE-14": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork": "Passed"
+    },
+    "CASE-15": {
+      "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled": "Passed"
+    },
+    "CASE-16": {
+      "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+      "line": 85,
+      "sha256": "822a51c46fa84cc93a50ecaa8e239370d838161449b2c1d6ac946e70894e66a1",
+      "quote_hash": "1e2be830bf08c0392b0568e63b42acbac2a0b64f2c166a74b57aa35344284dc8",
+      "tests": [
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ]
+    },
+    {
+      "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+      "line": 89,
+      "sha256": "822a51c46fa84cc93a50ecaa8e239370d838161449b2c1d6ac946e70894e66a1",
+      "quote_hash": "c1c8b40f1a85a1e3f405bdf65ff0f92258070e5e4007341f8cad56f33fc24953",
+      "tests": [
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled"
+      ],
+      "claims": [
+        "CLAIM-04"
+      ]
+    }
+  ],
+  "fault_results": {
+    "FAULT-03": {
+      "claim": "CLAIM-03",
+      "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+      "fault": "8045d0b7741c9bc92d08b77a73e8311ac2dd4841c7d0144b7b8be75173b8ce63",
+      "result": "FAILED",
+      "report_sha256": "3898a136678c8121e9fb851c4a0d7fcecd83917400f146c63a2f69c8b381c010",
+      "output_sha256": "33ea974f1eca1c6ed91fb689c0c87f06fe7c2a0fd96aff007ccbfb78926db1ad",
+      "exit": 1
+    }
+  },
+  "control_sha256": "da3863e4df7e31058ce938fa2a8315ebff7f03ba615607aa017d3a6728d05e8d",
+  "reason": "指定斷言未辨認產品反例 ['FAULT-03']"
+}

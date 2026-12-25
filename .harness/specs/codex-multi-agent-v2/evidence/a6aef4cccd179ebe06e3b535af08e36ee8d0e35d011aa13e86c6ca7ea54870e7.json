@@ -1,0 +1,82 @@
+{
+  "subject": "d8600b17ba6ba352e0372d489b68c879adfbe9ba0d4ce835ab5ec1ba991b4e63",
+  "id": "TEST-02",
+  "stage": "red",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "d8600b17ba6ba352e0372d489b68c879adfbe9ba0d4ce835ab5ec1ba991b4e63",
+    "state": "FAIL",
+    "task": null,
+    "diagnostics": [
+      {
+        "repo": "app",
+        "path": "src/SymphonyADE.Desktop/Web/preferences.js",
+        "line": 1,
+        "column": 1,
+        "rule": "SYMBOL",
+        "level": "FAIL",
+        "tasks": [
+          "TASK-02"
+        ],
+        "reason": "缺少核定符號 Multi-Agent v2，請恢復或重新送審",
+        "id": "STATIC-75cae7d1ec8923fe76a2"
+      }
+    ],
+    "locations": {
+      "FE-01": [],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [],
+    "scope": 4,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "4dcdf007586b32c17b69b005ba36648108f8ae666ac21e0eaeb49339c1201427"
+  },
+  "exit": 1,
+  "output_sha256": "9d711e931123d8844a4afd91588080111237d8f56cc45f557eedd125d270012e",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--filter",
+    "FullyQualifiedName~SettingsTests",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "FAILED",
+  "count": 31,
+  "passed": 25,
+  "success_match": false,
+  "report_sha256": "ed60dbbd60e8c65003a5e67b23564520a55d18b9fad5d9d7eb8b62287ef18e6b",
+  "case_results": {
+    "CASE-09": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled": "Passed"
+    },
+    "CASE-10": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation": "Failed"
+    },
+    "CASE-11": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites": "Failed"
+    },
+    "CASE-12": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks": "Failed"
+    },
+    "CASE-13": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent": "Failed"
+    },
+    "CASE-14": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork": "Failed"
+    },
+    "CASE-15": {
+      "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled": "Passed"
+    },
+    "CASE-16": {
+      "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent": "Failed"
+    }
+  }
+}

@@ -12,3 +12,5 @@ wwwroot/
 *.db*
 *.log
 .env
+__pycache__/
+*.py[cod]

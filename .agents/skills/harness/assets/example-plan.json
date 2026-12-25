@@ -1,0 +1,242 @@
+{
+  "version": 6,
+  "request": "設計兩倉調撥功能，數量不足時不准部分移轉，兩倉總量必須保持不變。",
+  "source_map": [
+    {
+      "id": "SRC-1",
+      "quote": "設計兩倉調撥功能，",
+      "req": [
+        "REQ-1"
+      ]
+    },
+    {
+      "id": "SRC-2",
+      "quote": "數量不足時不准部分移轉，",
+      "req": [
+        "REQ-1"
+      ]
+    },
+    {
+      "id": "SRC-3",
+      "quote": "兩倉總量必須保持不變。",
+      "req": [
+        "REQ-2"
+      ]
+    }
+  ],
+  "audience": "負責調撥的庫管人員",
+  "outcome": "對足額、剛好足額、不足、空倉及單件情境正確更新或保留兩倉餘額。",
+  "non_goals": "資料庫併發、負數調撥及跨單位換算。",
+  "interfaces": "在 stock.py 公開 transfer(a, b, n)，輸入非負整數庫存及正整數件數，輸出 [A 餘額, B 餘額]。兩筆變化一起回傳。",
+  "risks": "不足時誤扣會使帳目錯誤。資料庫版本另需驗證交易原子性。",
+  "rollback": "此練習不持久化資料。若行為不符，停用本次新增的調撥入口並重跑原測試。",
+  "summary_cases": [
+    "CASE-01",
+    "CASE-02",
+    "CASE-03"
+  ],
+  "architecture": {
+    "system": {
+      "name": "兩倉調撥",
+      "responsibility": "足額時一次移轉申請的全部件數，否則保留兩倉餘額。"
+    },
+    "actors": [
+      {
+        "id": "ACT-1",
+        "kind": "person",
+        "name": "庫管員",
+        "responsibility": "指定調撥數量並核對兩倉餘額。"
+      }
+    ],
+    "containers": [
+      {
+        "id": "CTR-1",
+        "name": "庫存運算",
+        "technology": "Python",
+        "responsibility": "單次記憶體運算，回傳結果，不持久化。"
+      }
+    ],
+    "components": [
+      {
+        "id": "CMP-1",
+        "container": "CTR-1",
+        "name": "調撥規則",
+        "responsibility": "足額時一次移轉申請的全部件數，否則保留兩倉餘額。",
+        "designs": [
+          "BE-1"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "LINK-1",
+        "from": "ACT-1",
+        "to": "CMP-1",
+        "label": "輸入庫存與件數並取得餘額",
+        "protocol": "函式呼叫",
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-2",
+          "CLAIM-3"
+        ],
+        "purpose": "辦理兩倉調撥"
+      }
+    ]
+  },
+  "repos": [
+    {
+      "id": "app",
+      "path": ".",
+      "mode": "change",
+      "impact": "示範庫存公開介面與其測試",
+      "baseline": {
+        "kind": "new",
+        "reason": "空白專案首次新增調撥函式。"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-1",
+      "repo": "app",
+      "action": "以公開介面測試足額、臨界值和拒絕，再實作調撥",
+      "deliverable": "可呼叫的調撥函式及回歸測試",
+      "paths": [
+        "stock.py",
+        "test_stock.py"
+      ],
+      "depends": [],
+      "ac": [
+        "AC-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2",
+        "CLAIM-3"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "TEST-1",
+      "repo": "app",
+      "kind": "auto",
+      "ac": [
+        "AC-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05"
+      ],
+      "report": "unittest",
+      "case_tests": {
+        "CASE-01": [
+          "test_stock.WarehouseTransfer.test_CASE_01"
+        ],
+        "CASE-02": [
+          "test_stock.WarehouseTransfer.test_CASE_02"
+        ],
+        "CASE-03": [
+          "test_stock.WarehouseTransfer.test_CASE_03"
+        ],
+        "CASE-04": [
+          "test_stock.WarehouseTransfer.test_CASE_04"
+        ],
+        "CASE-05": [
+          "test_stock.WarehouseTransfer.test_CASE_05"
+        ]
+      },
+      "method": "經公開函式逐例比對五組固定算例與庫存總額",
+      "threshold": "五個測試全部通過，無跳過",
+      "evidence": "unittest 的 CASE 名稱、結果與測試數",
+      "argv": [
+        "{python}",
+        "-B",
+        "-m",
+        "unittest",
+        "test_stock",
+        "-v"
+      ],
+      "count": "Ran (\\d+) tests?",
+      "minimum": 5,
+      "success": "(?m)^OK\\s*$",
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-1"
+          ],
+          "tests": [
+            "test_stock.WarehouseTransfer.test_CASE_01",
+            "test_stock.WarehouseTransfer.test_CASE_02",
+            "test_stock.WarehouseTransfer.test_CASE_04",
+            "test_stock.WarehouseTransfer.test_CASE_05"
+          ],
+          "path": "test_stock.py",
+          "quote": "self.assertEqual(actual, expected",
+          "observe": "足額餘額",
+          "failure": "balance mismatch"
+        },
+        {
+          "claims": [
+            "CLAIM-2"
+          ],
+          "tests": [
+            "test_stock.WarehouseTransfer.test_CASE_03"
+          ],
+          "path": "test_stock.py",
+          "quote": "self.assertEqual(actual, expected",
+          "observe": "拒絕整筆",
+          "failure": "balance mismatch"
+        },
+        {
+          "claims": [
+            "CLAIM-3"
+          ],
+          "tests": [
+            "test_stock.WarehouseTransfer.test_CASE_01",
+            "test_stock.WarehouseTransfer.test_CASE_02",
+            "test_stock.WarehouseTransfer.test_CASE_03",
+            "test_stock.WarehouseTransfer.test_CASE_04",
+            "test_stock.WarehouseTransfer.test_CASE_05"
+          ],
+          "path": "test_stock.py",
+          "quote": "self.assertEqual(sum(actual)",
+          "observe": "兩倉合計",
+          "failure": "quantity mismatch"
+        }
+      ],
+      "faults": [
+        {
+          "id": "FAULT-1",
+          "claim": "CLAIM-1",
+          "test": "test_stock.WarehouseTransfer.test_CASE_02",
+          "path": "stock.py",
+          "old": "a >= n",
+          "new": "a > n",
+          "message": "balance mismatch"
+        },
+        {
+          "id": "FAULT-2",
+          "claim": "CLAIM-2",
+          "test": "test_stock.WarehouseTransfer.test_CASE_03",
+          "path": "stock.py",
+          "old": "else [a, b]",
+          "new": "else [0, a + b]",
+          "message": "balance mismatch"
+        },
+        {
+          "id": "FAULT-3",
+          "claim": "CLAIM-3",
+          "test": "test_stock.WarehouseTransfer.test_CASE_01",
+          "path": "stock.py",
+          "old": "b + n",
+          "new": "b + n + 1",
+          "message": "quantity mismatch"
+        }
+      ]
+    }
+  ]
+}

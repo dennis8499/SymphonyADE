@@ -1,0 +1,2158 @@
+{
+  "by": "Independent implementation reviewer",
+  "summary": "PASS: all 126 checklist items and all 42 current change spans are reviewed. C4 maps the five designs to current code, including BE-04 → RunSettings.cs; TEST-01..08 and CASE-21 receipts match product subject 66c7ee34…; each of the four architecture links has named same-subject test evidence, and both dynamic edges have runtime channels.",
+  "subject": "d4546f70b6f25d567b7340db375b2419a546647624db8dd1c51109794b006c8d",
+  "mode": "independent",
+  "verdict": "PASS",
+  "derivation": "I compared the current generated template, plan, ledger, and scenario inventory with the checked-out source and test files. The current change hashes match the 11-file implementation snapshot. BE-04 now owns RunSettings.cs and its settings behavior: V2 plus explicit agents.enabled=false rejects before startup; positive TOML integers supported by the CLI remain exact, including 9007199254740992, without applying the WebView MAX_SAFE_INTEGER cap. CodexSession.Start validates strict configuration before Connect, Resolve includes the approved independent/bounded delegation instructions, and child event routing occurs before the primary-thread filter and continues through existing Activity JSON persistence/history. The eight automated receipts and the sanitized CASE-21 observation are PASS under the exact product subject.",
+  "challenges": "I separately checked the browser numeric boundary and the TOML/domain boundary, including exact readback above JavaScript safe integer range. I checked the RunSettings conflict path and its preservation assertion, the 0.179.0 V2 allowlist and 0.136.0 pre-turn refusal, and the CallerMemberName test/runtime-channel names for prompt and child event routing. No current change row points the RunSettings behavior back to BE-01; BE-04 is the matching active design.",
+  "limits": "This review is read-only. I did not rerun product tests, start Codex CLI, or operate the WebView. Execution and human observation claims rely on current-subject archived receipts; this review does not establish behavior for CLI versions or event variants absent from those receipts.",
+  "coverage": {
+    "SRC-1": {
+      "judgment": "第 001 項：來源「授權範圍是建立開發計畫書，未授權產品實作。」界定本項核對範圍；Source scope and repository baseline are present in the cited plan entry.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "授權範圍是建立開發計畫書，未授權產品實作。"
+      }
+    },
+    "SRC-2": {
+      "judgment": "The accepted outcome in the user follow-up narrows the scope to SymphonyADE support for Codex CLI Multi-Agent V2 and anchors the reviewed feature set.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援"
+      }
+    },
+    "RULE-01": {
+      "judgment": "第 003 項：來源「在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援」界定本項核對範圍；The rule is traced to its linked claims and decisions.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援"
+      }
+    },
+    "RULE-02": {
+      "judgment": "第 004 項：來源「V2 維持 opt-in，完整開發模式預設關閉。」界定本項核對範圍；The rule is traced to its linked claims and decisions.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 維持 opt-in，完整開發模式預設關閉。"
+      }
+    },
+    "RULE-03": {
+      "judgment": "第 005 項：來源「V2 開啟後只對獨立有界工作分派，避開相依／共享寫入並由主 Agent 整合。」界定本項核對範圍；The rule is traced to its linked claims and decisions.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 開啟後只對獨立有界工作分派，避開相依／共享寫入並由主 Agent 整合。"
+      }
+    },
+    "RULE-04": {
+      "judgment": "第 006 項：來源「一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。」界定本項核對範圍；The rule is traced to its linked claims and decisions.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。"
+      }
+    },
+    "RULE-05": {
+      "judgment": "第 007 項：來源「一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。」界定本項核對範圍；The rule is traced to its linked claims and decisions.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。"
+      }
+    },
+    "PROBE-01": {
+      "judgment": "第 008 項：來源「default」界定本項核對範圍；The counterexample is independently represented by the cited case boundary.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "default"
+      }
+    },
+    "PROBE-02": {
+      "judgment": "第 009 項：來源「sharing」界定本項核對範圍；The counterexample is independently represented by the cited case boundary.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "sharing"
+      }
+    },
+    "PROBE-03": {
+      "judgment": "第 010 項：來源「max_length」界定本項核對範圍；The counterexample is independently represented by the cited case boundary.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "max_length"
+      }
+    },
+    "PROBE-04": {
+      "judgment": "第 011 項：來源「thread_filter」界定本項核對範圍；The counterexample is independently represented by the cited case boundary.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "thread_filter"
+      }
+    },
+    "PROBE-05": {
+      "judgment": "第 012 項：來源「missing」界定本項核對範圍；The counterexample is independently represented by the cited case boundary.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "missing"
+      }
+    },
+    "PROBE-06": {
+      "judgment": "第 013 項：來源「AC-01/Codex CLI Multi-Agent V2」界定本項核對範圍；The counterexample is independently represented by the cited case boundary.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "AC-01/Codex CLI Multi-Agent V2"
+      }
+    },
+    "PROBE-07": {
+      "judgment": "第 014 項：來源「range」界定本項核對範圍；The counterexample is independently represented by the cited case boundary.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "range"
+      }
+    },
+    "PROBE-08": {
+      "judgment": "第 015 項：來源「ui_type_boundary」界定本項核對範圍；The counterexample is independently represented by the cited case boundary.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "ui_type_boundary"
+      }
+    },
+    "Q-01": {
+      "judgment": "第 016 項：來源「完整開發模式應如何預設 Codex CLI Multi-Agent V2？」界定本項核對範圍；The recorded answer agrees with the selected decision in the ledger.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "完整開發模式應如何預設 Codex CLI Multi-Agent V2？"
+      }
+    },
+    "Q-02": {
+      "judgment": "第 017 項：來源「開啟 V2 後，SymphonyADE 應如何指引 Codex 派分子 Agent？」界定本項核對範圍；The recorded answer agrees with the selected decision in the ledger.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "開啟 V2 後，SymphonyADE 應如何指引 Codex 派分子 Agent？"
+      }
+    },
+    "Q-03": {
+      "judgment": "第 018 項：來源「是否將每工作階段的子 Agent 並行上限提供於一般設定介面？」界定本項核對範圍；The recorded answer agrees with the selected decision in the ledger.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "是否將每工作階段的子 Agent 並行上限提供於一般設定介面？"
+      }
+    },
+    "DEC-01": {
+      "judgment": "第 019 項：來源「V2 維持 opt-in，完整開發模式預設關閉。」界定本項核對範圍；The settled choice remains the basis for the mapped cases and rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 維持 opt-in，完整開發模式預設關閉。"
+      }
+    },
+    "DEC-02": {
+      "judgment": "第 020 項：來源「V2 開啟後只對獨立有界工作分派，避開相依／共享寫入並由主 Agent 整合。」界定本項核對範圍；The settled choice remains the basis for the mapped cases and rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 開啟後只對獨立有界工作分派，避開相依／共享寫入並由主 Agent 整合。"
+      }
+    },
+    "DEC-03": {
+      "judgment": "第 021 項：來源「一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。」界定本項核對範圍；The settled choice remains the basis for the mapped cases and rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "一般設定新增子 Agent 上限欄位；留白沿用 CLI 預設。"
+      }
+    },
+    "TERM-001": {
+      "judgment": "第 022 項：來源「Codex CLI Multi-Agent V2」界定本項核對範圍；The approved vocabulary is consistent with the reviewed UI or protocol use.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Codex CLI Multi-Agent V2"
+      }
+    },
+    "ALIAS-001": {
+      "judgment": "第 023 項：來源「Multi-Agent v2」界定本項核對範圍；The alias resolves to the approved term without adding a new product meaning.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Multi-Agent v2"
+      }
+    },
+    "ALIAS-002": {
+      "judgment": "第 024 項：來源「Codex Multi-Agent V2」界定本項核對範圍；The alias resolves to the approved term without adding a new product meaning.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Codex Multi-Agent V2"
+      }
+    },
+    "TERM-002": {
+      "judgment": "第 025 項：來源「子 Agent 並行上限」界定本項核對範圍；The approved vocabulary is consistent with the reviewed UI or protocol use.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "子 Agent 並行上限"
+      }
+    },
+    "TECH-001": {
+      "judgment": "第 026 項：來源「features.multi_agent_v2」界定本項核對範圍；The technical name resolves to the implementation symbol or established context.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "features.multi_agent_v2"
+      }
+    },
+    "TECH-002": {
+      "judgment": "第 027 項：來源「agents.max_concurrent_threads_per_session」界定本項核對範圍；The technical name resolves to the implementation symbol or established context.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "agents.max_concurrent_threads_per_session"
+      }
+    },
+    "TECH-003": {
+      "judgment": "第 028 項：來源「Multi-Agent v2」界定本項核對範圍；The technical name resolves to the implementation symbol or established context.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Multi-Agent v2"
+      }
+    },
+    "TECH-004": {
+      "judgment": "第 029 項：來源「子 Agent 並行上限」界定本項核對範圍；The technical name resolves to the implementation symbol or established context.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "子 Agent 並行上限"
+      }
+    },
+    "TECH-005": {
+      "judgment": "第 030 項：來源「CodexSession」界定本項核對範圍；The technical name resolves to the implementation symbol or established context.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "CodexSession"
+      }
+    },
+    "TECH-006": {
+      "judgment": "第 031 項：來源「Resolve」界定本項核對範圍；The technical name resolves to the implementation symbol or established context.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Resolve"
+      }
+    },
+    "TECH-007": {
+      "judgment": "第 032 項：來源「normalizePositiveSafeInteger」界定本項核對範圍；The technical name resolves to the implementation symbol or established context.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "normalizePositiveSafeInteger"
+      }
+    },
+    "REQ-1": {
+      "judgment": "第 033 項：來源「SymphonyADE 完善 Codex CLI Multi-Agent V2 支援，並將子 Agent 並行控制與 SymphonyADE 主任務並行限制清楚區分。」界定本項核對範圍；The original requirement is represented in the acceptance and claim map.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "SymphonyADE 完善 Codex CLI Multi-Agent V2 支援，並將子 Agent 並行控制與 SymphonyADE 主任務並行限制清楚區分。"
+      }
+    },
+    "REQ-2": {
+      "judgment": "第 034 項：來源「完整開發模式保持 V2 關閉，使用者明確 opt-in 後才啟用 V2。」界定本項核對範圍；The original requirement is represented in the acceptance and claim map.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "完整開發模式保持 V2 關閉，使用者明確 opt-in 後才啟用 V2。"
+      }
+    },
+    "REQ-3": {
+      "judgment": "第 035 項：來源「V2 開啟後，只提示主 Agent 分派獨立、有界且非小型工作；避免相依或共享寫入，並由主 Agent 整合結果。」界定本項核對範圍；The original requirement is represented in the acceptance and claim map.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 開啟後，只提示主 Agent 分派獨立、有界且非小型工作；避免相依或共享寫入，並由主 Agent 整合結果。"
+      }
+    },
+    "REQ-4": {
+      "judgment": "第 036 項：來源「一般設定提供子 Agent 並行上限；留白沿用 Codex CLI 預設，填寫只接受正整數。」界定本項核對範圍；The original requirement is represented in the acceptance and claim map.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "一般設定提供子 Agent 並行上限；留白沿用 Codex CLI 預設，填寫只接受正整數。"
+      }
+    },
+    "AC-01": {
+      "judgment": "第 037 項：來源「V2 預設關閉且可 opt-in；上限留白時不寫入此層 key，正整數原值寫入，零、負數及非整數拒絕；SymphonyADE 主任務並行值不變。V2=true 且 agents.enabled=false 時，在啟動 CLI 前拒絕並保留使用者設定，不自動啟用子 Agent 工具。」界定本項核對範圍；The acceptance boundary is covered by the listed cases and same-subject evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 預設關閉且可 opt-in；上限留白時不寫入此層 key，正整數原值寫入，零、負數及非整數拒絕；SymphonyADE 主任務並行值不變。V2=true 且 agents.enabled=false 時，在啟動 CLI 前拒絕並保留使用者設定，不自動啟用子 Agent 工具。"
+      }
+    },
+    "CASE-01": {
+      "judgment": "第 038 項：來源「multi_agent_v2=false，並無本層 concurrency key。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "multi_agent_v2=false，並無本層 concurrency key。"
+      }
+    },
+    "CASE-02": {
+      "judgment": "第 039 項：來源「V2 設為 true，CLI 上限沿用預設。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 設為 true，CLI 上限沿用預設。"
+      }
+    },
+    "CASE-03": {
+      "judgment": "第 040 項：來源「CLI 上限為 2；SymphonyADE 任務並行值不變。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "CLI 上限為 2；SymphonyADE 任務並行值不變。"
+      }
+    },
+    "CASE-04": {
+      "judgment": "第 041 項：來源「V2 保持關閉，子 Agent 上限獨立保留。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 保持關閉，子 Agent 上限獨立保留。"
+      }
+    },
+    "CASE-05": {
+      "judgment": "第 042 項：來源「在執行前拒絕且不保存本次設定。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "在執行前拒絕且不保存本次設定。"
+      }
+    },
+    "CASE-06": {
+      "judgment": "第 043 項：來源「在執行前拒絕且不保存本次設定。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "在執行前拒絕且不保存本次設定。"
+      }
+    },
+    "CASE-07": {
+      "judgment": "第 044 項：來源「拒絕輸入，無 TOML 寫入。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "拒絕輸入，無 TOML 寫入。"
+      }
+    },
+    "CASE-08": {
+      "judgment": "第 045 項：來源「V2 關閉、CLI 上限沿用預設、SymphonyADE 主任務並行設定完全不變。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 關閉、CLI 上限沿用預設、SymphonyADE 主任務並行設定完全不變。"
+      }
+    },
+    "CASE-22": {
+      "judgment": "第 046 項：來源「Reject the value before CLI validation and do not persist this settings change.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Reject the value before CLI validation and do not persist this settings change."
+      }
+    },
+    "CASE-35": {
+      "judgment": "第 047 項：來源「Advanced TOML explicitly sets features.multi_agent_v2=true and agents.enabled=false.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Advanced TOML explicitly sets features.multi_agent_v2=true and agents.enabled=false."
+      }
+    },
+    "MUT-01": {
+      "judgment": "第 048 項：來源「default_on」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "default_on"
+      }
+    },
+    "MUT-02": {
+      "judgment": "第 049 項：來源「reject_positive」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "reject_positive"
+      }
+    },
+    "MUT-03": {
+      "judgment": "第 050 項：來源「zero_as_unset」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "zero_as_unset"
+      }
+    },
+    "MUT-04": {
+      "judgment": "第 051 項：來源「accept_numeric_text」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "accept_numeric_text"
+      }
+    },
+    "MUT-18": {
+      "judgment": "第 052 項：來源「allow_disabled_agent_tools」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "allow_disabled_agent_tools"
+      }
+    },
+    "MUT-19": {
+      "judgment": "第 053 項：來源「enable_agent_tools_before_reject」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "enable_agent_tools_before_reject"
+      }
+    },
+    "AC-02": {
+      "judgment": "第 054 項：來源「V2 開啟且工作獨立、有界、非小型、無相依且無共享寫入時可分派；不合條件時主 Agent 自行處理；分派後主 Agent 等待並整合結果。V2 關閉時維持明確要求才分工。」界定本項核對範圍；The acceptance boundary is covered by the listed cases and same-subject evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 開啟且工作獨立、有界、非小型、無相依且無共享寫入時可分派；不合條件時主 Agent 自行處理；分派後主 Agent 等待並整合結果。V2 關閉時維持明確要求才分工。"
+      }
+    },
+    "CASE-09": {
+      "judgment": "第 055 項：來源「主 Agent 自行完成。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "主 Agent 自行完成。"
+      }
+    },
+    "CASE-10": {
+      "judgment": "第 056 項：來源「可分派子 Agent，主任務等待並整合結果。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "可分派子 Agent，主任務等待並整合結果。"
+      }
+    },
+    "CASE-11": {
+      "judgment": "第 057 項：來源「不分派，留給主 Agent 協調寫入。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "不分派，留給主 Agent 協調寫入。"
+      }
+    },
+    "CASE-12": {
+      "judgment": "第 058 項：來源「按相依順序由主 Agent 處理。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "按相依順序由主 Agent 處理。"
+      }
+    },
+    "CASE-13": {
+      "judgment": "第 059 項：來源「由主 Agent 直接完成。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "由主 Agent 直接完成。"
+      }
+    },
+    "CASE-14": {
+      "judgment": "第 060 項：來源「不分派，先由主 Agent 澄清或拆界。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "不分派，先由主 Agent 澄清或拆界。"
+      }
+    },
+    "CASE-15": {
+      "judgment": "第 061 項：來源「保留原明確要求分工行為。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留原明確要求分工行為。"
+      }
+    },
+    "CASE-16": {
+      "judgment": "第 062 項：來源「維持主 Agent 協調，不平行寫入。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "維持主 Agent 協調，不平行寫入。"
+      }
+    },
+    "MUT-05": {
+      "judgment": "第 063 項：來源「allow_shared_writes」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "allow_shared_writes"
+      }
+    },
+    "MUT-06": {
+      "judgment": "第 064 項：來源「allow_dependencies」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "allow_dependencies"
+      }
+    },
+    "MUT-07": {
+      "judgment": "第 065 項：來源「dispatch_when_disabled」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "dispatch_when_disabled"
+      }
+    },
+    "MUT-08": {
+      "judgment": "第 066 項：來源「dispatch_small」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "dispatch_small"
+      }
+    },
+    "AC-03": {
+      "judgment": "第 067 項：來源「已核實的 collabAgentToolCall 與 subAgentActivity 不因非主 thread 被略過；名稱／種類及開始或完成狀態可用時進入 Activity；未知 child event 不洩漏為主 Agent 活動。即時及歷史顯示一致，不保存完整子 Agent 對話。」界定本項核對範圍；The acceptance boundary is covered by the listed cases and same-subject evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "已核實的 collabAgentToolCall 與 subAgentActivity 不因非主 thread 被略過；名稱／種類及開始或完成狀態可用時進入 Activity；未知 child event 不洩漏為主 Agent 活動。即時及歷史顯示一致，不保存完整子 Agent 對話。"
+      }
+    },
+    "CASE-17": {
+      "judgment": "第 068 項：來源「工作活動顯示子 Agent 呼叫正在執行。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "工作活動顯示子 Agent 呼叫正在執行。"
+      }
+    },
+    "CASE-18": {
+      "judgment": "第 069 項：來源「工作活動顯示事件種類及完成狀態。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "工作活動顯示事件種類及完成狀態。"
+      }
+    },
+    "CASE-19": {
+      "judgment": "第 070 項：來源「不把它冒充成受支援的子 Agent 活動。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "不把它冒充成受支援的子 Agent 活動。"
+      }
+    },
+    "CASE-20": {
+      "judgment": "第 071 項：來源「沿用原本主任務活動處理。」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沿用原本主任務活動處理。"
+      }
+    },
+    "CASE-34": {
+      "judgment": "第 072 項：來源「Show the same concise child-agent activity kind and status in the live stream and history replay.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Show the same concise child-agent activity kind and status in the live stream and history replay."
+      }
+    },
+    "MUT-09": {
+      "judgment": "第 073 項：來源「drop_child_events」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "drop_child_events"
+      }
+    },
+    "MUT-10": {
+      "judgment": "第 074 項：來源「label_every_child_event」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "label_every_child_event"
+      }
+    },
+    "AC-04": {
+      "judgment": "第 075 項：來源「只有 strict-config 和實際子 Agent 生命週期事件都已證實的 CLI 版本才列為支援；若不支援，回報版本與拒絕原因且不可靜默降級。」界定本項核對範圍；The acceptance boundary is covered by the listed cases and same-subject evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "只有 strict-config 和實際子 Agent 生命週期事件都已證實的 CLI 版本才列為支援；若不支援，回報版本與拒絕原因且不可靜默降級。"
+      }
+    },
+    "CASE-21": {
+      "judgment": "The manual CLI compatibility case is backed by a sanitized observation showing supported and pre-turn-rejected versions: CLI 0.179.0 accepted the strict V2 and concurrency configuration and completed an ephemeral read-only app-server turn with two distinct child threads and subAgentActivity/collabAgentToolCall lifecycle events. CLI 0.136.0 exited before any turn because it rejected the required --print-startup-config argument. IDs, paths, and prompt content were excluded.",
+      "evidence": {
+        "file": "evidence/f7fe8dfca230f0a0b7aadf743a9075f939973b87b948c894bb68d02e30edd934.json",
+        "quote": "CLI 0.179.0 accepted the strict V2 and concurrency configuration and completed an ephemeral read-only app-server turn with two distinct child threads and subAgentActivity/collabAgentToolCall lifecycle events. CLI 0.136.0 exited before any turn because it rejected the required --print-startup-config argument. IDs, paths, and prompt content were excluded."
+      }
+    },
+    "AC-05": {
+      "judgment": "第 077 項：來源「An empty control removes the current-scope override; a positive safe integer matching the displayed numeric input is saved as a numeric TOML value; mismatched, fractional or unsafe values remain visible and are rejected without saving.」界定本項核對範圍；The acceptance boundary is covered by the listed cases and same-subject evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "An empty control removes the current-scope override; a positive safe integer matching the displayed numeric input is saved as a numeric TOML value; mismatched, fractional or unsafe values remain visible and are rejected without saving."
+      }
+    },
+    "CASE-23": {
+      "judgment": "第 078 項：來源「Save numeric integer 2 and read it back unchanged.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Save numeric integer 2 and read it back unchanged."
+      }
+    },
+    "CASE-24": {
+      "judgment": "第 079 項：來源「Remove this scope override and leave the CLI default in effect.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Remove this scope override and leave the CLI default in effect."
+      }
+    },
+    "CASE-25": {
+      "judgment": "第 080 項：來源「Keep the entered text visible and do not save the settings.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Keep the entered text visible and do not save the settings."
+      }
+    },
+    "CASE-26": {
+      "judgment": "第 081 項：來源「Keep the entered text visible and do not save the settings.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Keep the entered text visible and do not save the settings."
+      }
+    },
+    "CASE-27": {
+      "judgment": "第 082 項：來源「Keep the entered value visible and do not save the settings.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Keep the entered value visible and do not save the settings."
+      }
+    },
+    "CASE-28": {
+      "judgment": "第 083 項：來源「Save numeric integer 1 and read it back unchanged.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Save numeric integer 1 and read it back unchanged."
+      }
+    },
+    "CASE-29": {
+      "judgment": "第 084 項：來源「Reject the mismatched value and leave the existing setting unchanged.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Reject the mismatched value and leave the existing setting unchanged."
+      }
+    },
+    "CASE-30": {
+      "judgment": "第 085 項：來源「Save the exact integer value and read it back unchanged.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Save the exact integer value and read it back unchanged."
+      }
+    },
+    "CASE-31": {
+      "judgment": "第 086 項：來源「Keep the entered value visible and do not save the settings.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Keep the entered value visible and do not save the settings."
+      }
+    },
+    "CASE-32": {
+      "judgment": "第 087 項：來源「Save numeric integer 2 and read it back unchanged.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Save numeric integer 2 and read it back unchanged."
+      }
+    },
+    "CASE-33": {
+      "judgment": "第 088 項：來源「Reject the exact text/value mismatch, preserve the previous setting, and do not save.」界定本項核對範圍；The case boundary is linked to an implementation assertion or manual observation.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Reject the exact text/value mismatch, preserve the previous setting, and do not save."
+      }
+    },
+    "MUT-11": {
+      "judgment": "第 089 項：來源「reject_ui_integer_text」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "reject_ui_integer_text"
+      }
+    },
+    "MUT-12": {
+      "judgment": "第 090 項：來源「blank_ui_as_one」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "blank_ui_as_one"
+      }
+    },
+    "MUT-13": {
+      "judgment": "第 091 項：來源「truncate_ui_fraction」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "truncate_ui_fraction"
+      }
+    },
+    "MUT-14": {
+      "judgment": "第 092 項：來源「trust_ui_parsed_value」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "trust_ui_parsed_value"
+      }
+    },
+    "MUT-15": {
+      "judgment": "第 093 項：來源「accept_unsafe_ui_integer」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "accept_unsafe_ui_integer"
+      }
+    },
+    "MUT-16": {
+      "judgment": "第 094 項：來源「reject_integral_decimal_ui」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "reject_integral_decimal_ui"
+      }
+    },
+    "MUT-17": {
+      "judgment": "第 095 項：來源「accept_rounded_ui_fraction」界定本項核對範圍；The mutated behavior is a distinct counterexample for the cited acceptance rule.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "accept_rounded_ui_fraction"
+      }
+    },
+    "CLAIM-01": {
+      "judgment": "第 096 項：來源「multi_agent_v2 預設 false 且只有明確啟用才設 true；若明確 agents.enabled=false 與 V2=true 衝突，啟動 CLI 前拒絕且不改寫使用者設定」界定本項核對範圍；The commitment is linked to implementation design and named same-subject test evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "multi_agent_v2 預設 false 且只有明確啟用才設 true；若明確 agents.enabled=false 與 V2=true 衝突，啟動 CLI 前拒絕且不改寫使用者設定"
+      },
+      "assertions": "TEST-01 SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn; SymphonyADE.Tests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride; SymphonyADE.Tests.SettingsTests.MultiAgentV2PreservesTheExistingFeatureFlag observes 完整開發模式預設 features.multi_agent_v2=false，勾選後只改 V2 欄位；受限模式仍關閉。; TEST-01 SymphonyADE.Tests.SettingsTests.MultiAgentV2RejectsExplicitlyDisabledAgentTools observes 模型檢查 V2=true 與明確 agents.enabled=false 衝突時拒絕且語意值仍為 false；產品測試另先保存 Advanced TOML 原字串、呼叫 Effective，並斷言拒絕前後原字串逐字相同。模型不表示原始 TOML 字串。",
+      "implementation": "FE-01 at src/SymphonyADE.Desktop/Web/preferences.js (normalizePositiveSafeInteger); BE-01 at src/SymphonyADE.Agents.Codex/CodexConfiguration.cs (CodexSession); BE-04 at src/SymphonyADE.Core/RunSettings.cs (RunSettings)"
+    },
+    "CLAIM-02": {
+      "judgment": "第 097 項：來源「留白沿用 CLI default、正整數原值寫入」界定本項核對範圍；The commitment is linked to implementation design and named same-subject test evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "留白沿用 CLI default、正整數原值寫入"
+      },
+      "assertions": "TEST-01 SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn; SymphonyADE.Tests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers; SymphonyADE.Tests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled; SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsZero; SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNegativeValues; SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput; SymphonyADE.Tests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism; SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNumericStringInput observes TOML 留白時無本層 key 覆寫；正整數原值（包含高於 JavaScript MAX_SAFE_INTEGER 的 Advanced TOML 整數）round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+      "implementation": "FE-01 at src/SymphonyADE.Desktop/Web/preferences.js (normalizePositiveSafeInteger); BE-01 at src/SymphonyADE.Agents.Codex/CodexConfiguration.cs (CodexSession); BE-04 at src/SymphonyADE.Core/RunSettings.cs (RunSettings)"
+    },
+    "CLAIM-03": {
+      "judgment": "第 098 項：來源「V2 可主動分派獨立有界且值得平行的工作；未開啟則不主動分派」界定本項核對範圍；The commitment is linked to implementation design and named same-subject test evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 可主動分派獨立有界且值得平行的工作；未開啟則不主動分派"
+      },
+      "assertions": "TEST-02 SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled; SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation; SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites; SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks; SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent; SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork; SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled; SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent observes V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+      "implementation": "BE-02 at src/SymphonyADE.Infrastructure/WorkflowLoader.cs (Resolve)"
+    },
+    "CLAIM-04": {
+      "judgment": "第 099 項：來源「主 Agent 等待必要結果、審閱並整合後再回覆」界定本項核對範圍；The commitment is linked to implementation design and named same-subject test evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "主 Agent 等待必要結果、審閱並整合後再回覆"
+      },
+      "assertions": "TEST-02 SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation; SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled observes 主 Agent 等待合格子 Agent 結果、審閱並整合後才回覆。",
+      "implementation": "BE-02 at src/SymphonyADE.Infrastructure/WorkflowLoader.cs (Resolve)"
+    },
+    "CLAIM-05": {
+      "judgment": "第 100 項：來源「核實 child event 可見且沿用 Activity JSON 持久化／重播」界定本項核對範圍；The commitment is linked to implementation design and named same-subject test evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "核實 child event 可見且沿用 Activity JSON 持久化／重播"
+      },
+      "assertions": "TEST-03 SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible; SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible; SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter; SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads observes child thread 開始／完成事件不被過濾；Activity text 保留已核實名稱／種類與狀態。; TEST-03 SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays observes 同一 Activity JSON 經 Store 寫入和歷史讀回後文字、種類一致。; TEST-06 SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory observes mocked history bridge 與 live WebView event 顯示相同子 Agent Activity 種類、簡短標籤和狀態。",
+      "implementation": "BE-03 at src/SymphonyADE.Agents.Codex/CodexSession.cs (CodexSession)"
+    },
+    "CLAIM-06": {
+      "judgment": "第 101 項：來源「該版本接受實際設定組合且產生可解讀的 child event receipt，才列為支援；未知或拒絕的 key/payload 必須回報版本和原因，不得靜默降級。」界定本項核對範圍；The commitment is linked to implementation design and named same-subject test evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "該版本接受實際設定組合且產生可解讀的 child event receipt，才列為支援；未知或拒絕的 key/payload 必須回報版本和原因，不得靜默降級。"
+      },
+      "assertions": "TEST-04 CASE-21 observes CLI version、既有／V2 feature key 與 concurrency key 接受結果、版本化對映、child event 欄位、拒絕時的阻擋行為。; TEST-07 SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload observes strict-config refusal diagnostics identify the CLI version and safe reason without raw config values or paths.; TEST-08 SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions observes 安裝中的 CLI 接受獨立 legacy/V2 flags 與子 Agent 上限；未知欄位回傳版本化拒絕原因。",
+      "implementation": "BE-01 at src/SymphonyADE.Agents.Codex/CodexConfiguration.cs (CodexSession); BE-03 at src/SymphonyADE.Agents.Codex/CodexSession.cs (CodexSession)"
+    },
+    "CLAIM-07": {
+      "judgment": "第 102 項：來源「把 DOM 字串直接寫成 TOML 字串或在無效輸入時覆寫既有設定」界定本項核對範圍；The commitment is linked to implementation design and named same-subject test evidence.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "把 DOM 字串直接寫成 TOML 字串或在無效輸入時覆寫既有設定"
+      },
+      "assertions": "TEST-05 SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger; SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride; SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving; SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving; SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving; SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted; SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected; SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted; SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected; SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted; SymphonyADE.Tests.DesktopTests.SubAgentLimitRoundedFractionIsRejectedWithoutSaving observes Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+      "implementation": "FE-01 at src/SymphonyADE.Desktop/Web/preferences.js (normalizePositiveSafeInteger); BE-01 at src/SymphonyADE.Agents.Codex/CodexConfiguration.cs (CodexSession)"
+    },
+    "FE-01": {
+      "judgment": "第 103 項：來源「configurationDraft 載入 workspace/project 合併設定；空白移除本層 override；非空 number input 先讀 DOM 文字與 valueAsNumber，再確認文字／正規化整數相符且 Number.isSafeInteger(valueAsNumber)，最後交 configurationSave；完成後讀回數值。」界定本項核對範圍；The frontend contract is implemented in preferences.js and exercised through WebView tests.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "configurationDraft 載入 workspace/project 合併設定；空白移除本層 override；非空 number input 先讀 DOM 文字與 valueAsNumber，再確認文字／正規化整數相符且 Number.isSafeInteger(valueAsNumber)，最後交 configurationSave；完成後讀回數值。"
+      }
+    },
+    "BE-01": {
+      "judgment": "第 104 項：來源「沿用現有 scope-aware TOML draft/save，提供正整數設定與 strict-config 相容性診斷。」界定本項核對範圍；The backend contract is implemented in its named source file and traced to the mapped test.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沿用現有 scope-aware TOML draft/save，提供正整數設定與 strict-config 相容性診斷。"
+      }
+    },
+    "BE-02": {
+      "judgment": "第 105 項：來源「V2 開啟時允許主 Agent 主動分派獨立、有界、非小型工作；避開相依和共享寫入；提示需說明拆分、等待和摘要，主 Agent 整合。V2 關閉時保留明確要求才啟動子 Agent。」界定本項核對範圍；The backend contract is implemented in its named source file and traced to the mapped test.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "V2 開啟時允許主 Agent 主動分派獨立、有界、非小型工作；避開相依和共享寫入；提示需說明拆分、等待和摘要，主 Agent 整合。V2 關閉時保留明確要求才啟動子 Agent。"
+      }
+    },
+    "BE-03": {
+      "judgment": "第 106 項：來源「只對經相容性證據確認的 collabAgentToolCall、subAgentActivity 作 child routing；保留可用名稱、kind、status；未知 child event不錯標成已知活動；不收集完整子 Agent 對話。」界定本項核對範圍；The backend contract is implemented in its named source file and traced to the mapped test.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "只對經相容性證據確認的 collabAgentToolCall、subAgentActivity 作 child routing；保留可用名稱、kind、status；未知 child event不錯標成已知活動；不收集完整子 Agent 對話。"
+      }
+    },
+    "DB-01": {
+      "judgment": "第 107 項：來源「子 Agent 活動沿用現有 Activity kind/text 和 events.body JSON；此工作不新增或更改資料表、欄位、索引或 migration，活動寫入／重播屬於既有介面回歸。」界定本項核對範圍；The existing Activity JSON persistence path is exercised without a schema migration.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "子 Agent 活動沿用現有 Activity kind/text 和 events.body JSON；此工作不新增或更改資料表、欄位、索引或 migration，活動寫入／重播屬於既有介面回歸。"
+      }
+    },
+    "TASK-01": {
+      "judgment": "第 108 項：來源「先針對每個預定支援的 Codex CLI 版本，確認本專案既有 features.multi_agent、V2 flag 與 agents.max_concurrent_threads_per_session 的 strict-config 接受行為及版本化設定對映；留白與正整數各測一次。再用兩項獨立唯讀工作取得去識別化的 app-server 子 Agent 開始／完成事件樣本。若 key、語意或事件不受支援，先停止宣稱支援並記錄可辨識錯誤，不做靜默降級。」界定本項核對範圍；The task scope matches changed files and the mapped claim/test obligations.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "先針對每個預定支援的 Codex CLI 版本，確認本專案既有 features.multi_agent、V2 flag 與 agents.max_concurrent_threads_per_session 的 strict-config 接受行為及版本化設定對映；留白與正整數各測一次。再用兩項獨立唯讀工作取得去識別化的 app-server 子 Agent 開始／完成事件樣本。若 key、語意或事件不受支援，先停止宣稱支援並記錄可辨識錯誤，不做靜默降級。"
+      }
+    },
+    "TASK-02": {
+      "judgment": "第 109 項：來源「在一般 Codex 執行環境偏好設定增加 V2 opt-in 與 agents.max_concurrent_threads_per_session 整數欄位；將 number input 的 valueAsNumber 正規化為數值 TOML，留白移除本層覆寫，只接受正 safe integer；無效值保留畫面輸入且拒絕儲存。沿用 workspace/project scope，不改變 SymphonyADE 主任務並行欄位；未支援 CLI 版本須明確回報。」界定本項核對範圍；The task scope matches changed files and the mapped claim/test obligations.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "在一般 Codex 執行環境偏好設定增加 V2 opt-in 與 agents.max_concurrent_threads_per_session 整數欄位；將 number input 的 valueAsNumber 正規化為數值 TOML，留白移除本層覆寫，只接受正 safe integer；無效值保留畫面輸入且拒絕儲存。沿用 workspace/project scope，不改變 SymphonyADE 主任務並行欄位；未支援 CLI 版本須明確回報。"
+      }
+    },
+    "TASK-03": {
+      "judgment": "第 110 項：來源「依有效 V2 設定調整 WorkflowLoader 的內建主任務提示。V2 關閉時保留明確要求才派工；V2 開啟時只提示主 Agent 將獨立、有界的工作分派給 CLI 子 Agent，避開小型、相依和共享寫入，等待結果並由主 Agent 整合。」界定本項核對範圍；The task scope matches changed files and the mapped claim/test obligations.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "依有效 V2 設定調整 WorkflowLoader 的內建主任務提示。V2 關閉時保留明確要求才派工；V2 開啟時只提示主 Agent 將獨立、有界的工作分派給 CLI 子 Agent，避開小型、相依和共享寫入，等待結果並由主 Agent 整合。"
+      }
+    },
+    "TASK-04": {
+      "judgment": "第 111 項：來源「依已驗證事件樣本解析 collabAgentToolCall 和 subAgentActivity；調整 child thread 過濾順序，保留可取得的子 Agent 名稱、活動種類與開始／完成狀態，送入既有 Activity kind/text。確認即時和歷史顯示同值，不保存完整子 Agent 對話。」界定本項核對範圍；The task scope matches changed files and the mapped claim/test obligations.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "依已驗證事件樣本解析 collabAgentToolCall 和 subAgentActivity；調整 child thread 過濾順序，保留可取得的子 Agent 名稱、活動種類與開始／完成狀態，送入既有 Activity kind/text。確認即時和歷史顯示同值，不保存完整子 Agent 對話。"
+      }
+    },
+    "TEST-01": {
+      "judgment": "The current-subject settings defaults, TOML domains and CASE-35 conflict receipt records its named test as passed: SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn",
+      "evidence": {
+        "file": "evidence/d50ee9c4b10957ffd95cb1c7c1960aa6dfa67dac4057ec7b0814b12d98f3ccfe.json",
+        "quote": "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn"
+      }
+    },
+    "TEST-02": {
+      "judgment": "The current-subject delegation guardrails and parent integration receipt records its named test as passed: SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+      "evidence": {
+        "file": "evidence/4df4d51b77631a37013391eb625d91a49c2fac437f8a6223cd39e17df4f93dc1.json",
+        "quote": "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled"
+      }
+    },
+    "FAULT-03": {
+      "judgment": "The mutation flips the shared-write instruction and the targeted current-subject test detects the altered guard: SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+      "evidence": {
+        "file": "evidence/4df4d51b77631a37013391eb625d91a49c2fac437f8a6223cd39e17df4f93dc1.json",
+        "quote": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites"
+      }
+    },
+    "TEST-03": {
+      "judgment": "The current-subject child event filtering and persistence receipt records its named test as passed: SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible",
+      "evidence": {
+        "file": "evidence/32fdb0e13c14bb706e6aad9b8ab31d50f43d51bf5513218a6f53a55d5470822b.json",
+        "quote": "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible"
+      }
+    },
+    "TEST-04": {
+      "judgment": "The current-subject strict CLI startup and supported-version observation receipt records its named test as passed: CLI 0.179.0 accepted the strict V2 and concurrency configuration and completed an ephemeral read-only app-server turn with two distinct child threads and subAgentActivity/collabAgentToolCall lifecycle events. CLI 0.136.0 exited before any turn because it rejected the required --print-startup-config argument. IDs, paths, and prompt content were excluded.",
+      "evidence": {
+        "file": "evidence/f7fe8dfca230f0a0b7aadf743a9075f939973b87b948c894bb68d02e30edd934.json",
+        "quote": "CLI 0.179.0 accepted the strict V2 and concurrency configuration and completed an ephemeral read-only app-server turn with two distinct child threads and subAgentActivity/collabAgentToolCall lifecycle events. CLI 0.136.0 exited before any turn because it rejected the required --print-startup-config argument. IDs, paths, and prompt content were excluded."
+      }
+    },
+    "TEST-05": {
+      "judgment": "The current-subject WebView numeric input and TOML readback receipt records its named test as passed: SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger",
+      "evidence": {
+        "file": "evidence/47b5a677c5df9c5ba7f05a7e760a9da6f7150f14de0190b4571bce7ce8aede47.json",
+        "quote": "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger"
+      }
+    },
+    "TEST-06": {
+      "judgment": "The current-subject live/history Activity rendering receipt records its named test as passed: SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory",
+      "evidence": {
+        "file": "evidence/54c74252ca1731fa050d5c1522d74539032b34747ee33dee0d6d7d4f52358770.json",
+        "quote": "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory"
+      }
+    },
+    "TEST-07": {
+      "judgment": "The current-subject safe strict-config diagnostics receipt records its named test as passed: SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload",
+      "evidence": {
+        "file": "evidence/75fcec7cc1bea527321f0c7e2432bf0fad1e2a79b5c7affd956933044b6abc2a.json",
+        "quote": "SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload"
+      }
+    },
+    "TEST-08": {
+      "judgment": "The current-subject installed CLI validation and unknown-option refusal receipt records its named test as passed: SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions",
+      "evidence": {
+        "file": "evidence/0133aa43752b524c64928c8b6c1dc1d116e6a6f72a5e4e8303f0ba8431e1e097.json",
+        "quote": "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions"
+      }
+    },
+    "ARCH-CASES": {
+      "judgment": "第 121 項：來源「multi_agent_v2=false，並無本層 concurrency key。」界定本項核對範圍；The C1-C3 statement is directly supported by the linked case or plan architecture.",
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "multi_agent_v2=false，並無本層 concurrency key。"
+      }
+    },
+    "ARCH-C1": {
+      "judgment": "第 122 項：來源「保存每個工作區／專案的 Codex CLI 設定，提供有界主任務提示，並將 CLI 活動呈現給開發者。」界定本項核對範圍；The C1-C3 statement is directly supported by the linked case or plan architecture.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "保存每個工作區／專案的 Codex CLI 設定，提供有界主任務提示，並將 CLI 活動呈現給開發者。"
+      }
+    },
+    "ARCH-C2": {
+      "judgment": "第 123 項：來源「呈現設定與工作活動，產生主任務提示並保存活動紀錄。」界定本項核對範圍；The C1-C3 statement is directly supported by the linked case or plan architecture.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "呈現設定與工作活動，產生主任務提示並保存活動紀錄。"
+      }
+    },
+    "ARCH-C3": {
+      "judgment": "第 124 項：來源「編輯 V2 opt-in 與可留白的正整數子 Agent 上限，並將 UI 數字轉成設定型別。」界定本項核對範圍；The C1-C3 statement is directly supported by the linked case or plan architecture.",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "編輯 V2 opt-in 與可留白的正整數子 Agent 上限，並將 UI 數字轉成設定型別。"
+      }
+    },
+    "TECH-008": {
+      "judgment": "The approved RunSettings technical name is now connected to the Core domain type and BE-04 implementation mapping.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "RunSettings"
+      }
+    },
+    "BE-04": {
+      "judgment": "The separate BE-04 design owns scope-merged TOML conflict and positive-integer validation in RunSettings before CLI startup; this keeps browser safe-number limits out of the backend contract.",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "JavaScript MAX_SAFE_INTEGER 只限制 WebView 輸入正規化，不限制既有 Advanced TOML 整數。"
+      }
+    }
+  },
+  "changes": {
+    "CHANGE-1b49acaf547b9516d65d02f2": {
+      "kind": "technical",
+      "reason": "User Guide hunk at new lines 226-231 explains the V2 opt-in, supported CLI version and delegation safeguards.",
+      "impact": "The written operating guidance matches current implementation and CASE-21 scope; this documentation span does not alter runtime behavior (226-231).",
+      "tasks": [
+        "TASK-01",
+        "TASK-03"
+      ],
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-10",
+        "CASE-21"
+      ],
+      "designs": [],
+      "unchanged": "This change is confined to the user guide; no product code or persisted state is changed by the hunk."
+    },
+    "CHANGE-eb1cacc91cb170d8b8b4e570": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs hunk at new lines 12-12 implements the scope-aware strict-config validation and safe CLI diagnostics path under BE-01.",
+      "impact": "The same-file product behavior changes at lines 12-12; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "BE-01"
+      ]
+    },
+    "CHANGE-ee406bbbf0933cbcbf189740": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs hunk at new lines 48-48 implements the scope-aware strict-config validation and safe CLI diagnostics path under BE-01.",
+      "impact": "The same-file product behavior changes at lines 48-48; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "BE-01"
+      ]
+    },
+    "CHANGE-3d4c0f55034238aa789dbbd0": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs hunk at new lines 53-56 implements the scope-aware strict-config validation and safe CLI diagnostics path under BE-01.",
+      "impact": "The same-file product behavior changes at lines 53-56; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "BE-01"
+      ]
+    },
+    "CHANGE-01cb2d8c6dbfbcce8151a591": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs hunk at new lines 59-87 implements the scope-aware strict-config validation and safe CLI diagnostics path under BE-01.",
+      "impact": "The same-file product behavior changes at lines 59-87; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "BE-01"
+      ]
+    },
+    "CHANGE-249c976ca956ac26281ccc98": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs hunk at new lines 90-94 implements the scope-aware strict-config validation and safe CLI diagnostics path under BE-01.",
+      "impact": "The same-file product behavior changes at lines 90-94; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "BE-01"
+      ]
+    },
+    "CHANGE-67d22ab3b9d9b6496b83262d": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs hunk at new lines 97-110 implements the scope-aware strict-config validation and safe CLI diagnostics path under BE-01.",
+      "impact": "The same-file product behavior changes at lines 97-110; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "BE-01"
+      ]
+    },
+    "CHANGE-b9b62fea7e4a3ba1f2cddddf": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexSession.cs hunk at new lines 21-64 implements the child event parsing and pre-filter routing path under BE-03.",
+      "impact": "The same-file product behavior changes at lines 21-64; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-21",
+        "CASE-34"
+      ],
+      "designs": [
+        "BE-03"
+      ]
+    },
+    "CHANGE-b36c42fc2d3ff25e6a7826d4": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexSession.cs hunk at new lines 149-149 implements the child event parsing and pre-filter routing path under BE-03.",
+      "impact": "The same-file product behavior changes at lines 149-149; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-21",
+        "CASE-34"
+      ],
+      "designs": [
+        "BE-03"
+      ]
+    },
+    "CHANGE-9dff5fb61dd77ddf585ef37f": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexSession.cs hunk at new lines 277-280 implements the child event parsing and pre-filter routing path under BE-03.",
+      "impact": "The same-file product behavior changes at lines 277-280; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-21",
+        "CASE-34"
+      ],
+      "designs": [
+        "BE-03"
+      ]
+    },
+    "CHANGE-64d8ecdbcc170225f07514be": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexSession.cs hunk at new lines 288-292 implements the child event parsing and pre-filter routing path under BE-03.",
+      "impact": "The same-file product behavior changes at lines 288-292; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-21",
+        "CASE-34"
+      ],
+      "designs": [
+        "BE-03"
+      ]
+    },
+    "CHANGE-29f88f540ed035c04a1be4db": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexSession.cs hunk at new lines 298-298 implements the child event parsing and pre-filter routing path under BE-03.",
+      "impact": "The same-file product behavior changes at lines 298-298; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-21",
+        "CASE-34"
+      ],
+      "designs": [
+        "BE-03"
+      ]
+    },
+    "CHANGE-83b1cee69f02102b6f505aac": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Agents.Codex/CodexSession.cs hunk at new lines 331-339 implements the child event parsing and pre-filter routing path under BE-03.",
+      "impact": "The same-file product behavior changes at lines 331-339; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20",
+        "CASE-21",
+        "CASE-34"
+      ],
+      "designs": [
+        "BE-03"
+      ]
+    },
+    "CHANGE-ba5d56aabcdd1418cac746cf": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Core/RunSettings.cs hunk at new lines 114-123 implements the merged TOML type and explicit agent-enable conflict checks path under BE-04.",
+      "impact": "The same-file product behavior changes at lines 114-123; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16",
+        "CASE-22",
+        "CASE-35"
+      ],
+      "designs": [
+        "BE-04"
+      ]
+    },
+    "CHANGE-ad90864607e5c6894be69937": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Desktop/Web/preferences.js hunk at new lines 3-24 implements the browser input normalization and scope-preserving save path under FE-01.",
+      "impact": "The same-file product behavior changes at lines 3-24; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "FE-01"
+      ]
+    },
+    "CHANGE-68be3c9da437738c87a32998": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Desktop/Web/preferences.js hunk at new lines 74-75 implements the browser input normalization and scope-preserving save path under FE-01.",
+      "impact": "The same-file product behavior changes at lines 74-75; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "FE-01"
+      ]
+    },
+    "CHANGE-67b712ce6b5b20ce572ea7c4": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Desktop/Web/preferences.js hunk at new lines 316-324 implements the browser input normalization and scope-preserving save path under FE-01.",
+      "impact": "The same-file product behavior changes at lines 316-324; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "FE-01"
+      ]
+    },
+    "CHANGE-13045d37338f1e06df6266ad": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Desktop/Web/preferences.js hunk at new lines 463-463 implements the browser input normalization and scope-preserving save path under FE-01.",
+      "impact": "The same-file product behavior changes at lines 463-463; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "FE-01"
+      ]
+    },
+    "CHANGE-6bfbe181e6c9a7e8764992f6": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Desktop/Web/preferences.js hunk at new lines 467-467 implements the browser input normalization and scope-preserving save path under FE-01.",
+      "impact": "The same-file product behavior changes at lines 467-467; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "FE-01"
+      ]
+    },
+    "CHANGE-c6642de269e453948001068b": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Desktop/Web/preferences.js hunk at new lines 504-516 implements the browser input normalization and scope-preserving save path under FE-01.",
+      "impact": "The same-file product behavior changes at lines 504-516; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "FE-01"
+      ]
+    },
+    "CHANGE-476e92421a257fc31399523f": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Desktop/Web/preferences.js hunk at new lines 581-585 implements the browser input normalization and scope-preserving save path under FE-01.",
+      "impact": "The same-file product behavior changes at lines 581-585; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "FE-01"
+      ]
+    },
+    "CHANGE-0ac0e6ece568018dce354af6": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Desktop/Web/preferences.js hunk at new lines 634-636 implements the browser input normalization and scope-preserving save path under FE-01.",
+      "impact": "The same-file product behavior changes at lines 634-636; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-35",
+        "CASE-21"
+      ],
+      "designs": [
+        "FE-01"
+      ]
+    },
+    "CHANGE-1ce17d7c04028120c348333b": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Infrastructure/WorkflowLoader.cs hunk at new lines 103-105 implements the V2-aware independent bounded delegation prompt path under BE-02.",
+      "impact": "The same-file product behavior changes at lines 103-105; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-03"
+      ],
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "cases": [
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16"
+      ],
+      "designs": [
+        "BE-02"
+      ]
+    },
+    "CHANGE-146e79fa38e6c61834f0fb9b": {
+      "kind": "behavior",
+      "reason": "src/SymphonyADE.Infrastructure/WorkflowLoader.cs hunk at new lines 109-109 implements the V2-aware independent bounded delegation prompt path under BE-02.",
+      "impact": "The same-file product behavior changes at lines 109-109; the listed commitments and acceptance cases cover the observable settings, prompt, or event effect.",
+      "tasks": [
+        "TASK-03"
+      ],
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "cases": [
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16"
+      ],
+      "designs": [
+        "BE-02"
+      ]
+    },
+    "CHANGE-563ee682907c66c8dfef75c4": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.DesktopTests/DesktopTests.cs test hunk at new lines 17-18 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-23, CASE-24, CASE-25, CASE-26, CASE-27, CASE-28, CASE-29, CASE-30, CASE-31, CASE-32, CASE-33, CASE-34 and claims CLAIM-05, CLAIM-07; this span changes test code only (17-18).",
+      "tasks": [
+        "TASK-02",
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34"
+      ]
+    },
+    "CHANGE-1aaebed3b94432399afbf89d": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.DesktopTests/DesktopTests.cs test hunk at new lines 44-76 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-23, CASE-24, CASE-25, CASE-26, CASE-27, CASE-28, CASE-29, CASE-30, CASE-31, CASE-32, CASE-33, CASE-34 and claims CLAIM-05, CLAIM-07; this span changes test code only (44-76).",
+      "tasks": [
+        "TASK-02",
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34"
+      ]
+    },
+    "CHANGE-d169a31e47e32b5676c38e06": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.DesktopTests/DesktopTests.cs test hunk at new lines 99-99 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-23, CASE-24, CASE-25, CASE-26, CASE-27, CASE-28, CASE-29, CASE-30, CASE-31, CASE-32, CASE-33, CASE-34 and claims CLAIM-05, CLAIM-07; this span changes test code only (99-99).",
+      "tasks": [
+        "TASK-02",
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34"
+      ]
+    },
+    "CHANGE-04ac531a6604fd7c686efefb": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.DesktopTests/DesktopTests.cs test hunk at new lines 141-141 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-23, CASE-24, CASE-25, CASE-26, CASE-27, CASE-28, CASE-29, CASE-30, CASE-31, CASE-32, CASE-33, CASE-34 and claims CLAIM-05, CLAIM-07; this span changes test code only (141-141).",
+      "tasks": [
+        "TASK-02",
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34"
+      ]
+    },
+    "CHANGE-c561c82c500ad42e175c38df": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.DesktopTests/DesktopTests.cs test hunk at new lines 203-203 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-23, CASE-24, CASE-25, CASE-26, CASE-27, CASE-28, CASE-29, CASE-30, CASE-31, CASE-32, CASE-33, CASE-34 and claims CLAIM-05, CLAIM-07; this span changes test code only (203-203).",
+      "tasks": [
+        "TASK-02",
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34"
+      ]
+    },
+    "CHANGE-5c4743bf47536a38511adef3": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.DesktopTests/DesktopTests.cs test hunk at new lines 307-307 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-23, CASE-24, CASE-25, CASE-26, CASE-27, CASE-28, CASE-29, CASE-30, CASE-31, CASE-32, CASE-33, CASE-34 and claims CLAIM-05, CLAIM-07; this span changes test code only (307-307).",
+      "tasks": [
+        "TASK-02",
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34"
+      ]
+    },
+    "CHANGE-a6112aa94d31be1419541fe8": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.DesktopTests/DesktopTests.cs test hunk at new lines 328-329 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-23, CASE-24, CASE-25, CASE-26, CASE-27, CASE-28, CASE-29, CASE-30, CASE-31, CASE-32, CASE-33, CASE-34 and claims CLAIM-05, CLAIM-07; this span changes test code only (328-329).",
+      "tasks": [
+        "TASK-02",
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34"
+      ]
+    },
+    "CHANGE-23ffb47dd25a4ed1c4f357ea": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.DesktopTests/DesktopTests.cs test hunk at new lines 457-526 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-23, CASE-24, CASE-25, CASE-26, CASE-27, CASE-28, CASE-29, CASE-30, CASE-31, CASE-32, CASE-33, CASE-34 and claims CLAIM-05, CLAIM-07; this span changes test code only (457-526).",
+      "tasks": [
+        "TASK-02",
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-07"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33",
+        "CASE-34"
+      ]
+    },
+    "CHANGE-ae84e0913abf0d49e5fa70c6": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.IntegrationTests/CodexTests.cs test hunk at new lines 90-90 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-21 and claims CLAIM-06; this span changes test code only (90-90).",
+      "tasks": [
+        "TASK-01",
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-21"
+      ]
+    },
+    "CHANGE-9c7b7e4b2dbc32d752ab7842": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.IntegrationTests/CodexTests.cs test hunk at new lines 96-116 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-21 and claims CLAIM-06; this span changes test code only (96-116).",
+      "tasks": [
+        "TASK-01",
+        "TASK-02"
+      ],
+      "claims": [
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-21"
+      ]
+    },
+    "CHANGE-da197a32e9d5e1a52bd125b5": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs test hunk at new lines 3-3 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-17, CASE-18, CASE-19, CASE-21 and claims CLAIM-05, CLAIM-06; this span changes test code only (3-3).",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-21"
+      ]
+    },
+    "CHANGE-1fd622990ae4d8ce1dc2541d": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs test hunk at new lines 13-23 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-17, CASE-18, CASE-19, CASE-21 and claims CLAIM-05, CLAIM-06; this span changes test code only (13-23).",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-21"
+      ]
+    },
+    "CHANGE-4393b29360ea2aa735e73941": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs test hunk at new lines 222-308 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-17, CASE-18, CASE-19, CASE-21 and claims CLAIM-05, CLAIM-06; this span changes test code only (222-308).",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-21"
+      ]
+    },
+    "CHANGE-b075f8508aa5a32df0127c5c": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.UnitTests/EngineTests.cs test hunk at new lines 34-34 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-20 and claims CLAIM-05; this span changes test code only (34-34).",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "cases": [
+        "CASE-20"
+      ]
+    },
+    "CHANGE-ea9269ebdc611fdcf93167ea": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.UnitTests/EngineTests.cs test hunk at new lines 119-119 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-20 and claims CLAIM-05; this span changes test code only (119-119).",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "cases": [
+        "CASE-20"
+      ]
+    },
+    "CHANGE-1814165e5c22577461f423ca": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.UnitTests/EngineTests.cs test hunk at new lines 198-225 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-20 and claims CLAIM-05; this span changes test code only (198-225).",
+      "tasks": [
+        "TASK-04"
+      ],
+      "claims": [
+        "CLAIM-05"
+      ],
+      "cases": [
+        "CASE-20"
+      ]
+    },
+    "CHANGE-869d796469e314ea6996f877": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.UnitTests/SettingsTests.cs test hunk at new lines 11-163 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-01, CASE-02, CASE-03, CASE-04, CASE-05, CASE-06, CASE-07, CASE-08, CASE-09, CASE-10, CASE-11, CASE-12, CASE-13, CASE-14, CASE-15, CASE-16, CASE-22, CASE-35 and claims CLAIM-01, CLAIM-02, CLAIM-03, CLAIM-04; this span changes test code only (11-163).",
+      "tasks": [
+        "TASK-02",
+        "TASK-03"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16",
+        "CASE-22",
+        "CASE-35"
+      ]
+    },
+    "CHANGE-6b015dcaa483c8a38bfb0424": {
+      "kind": "test",
+      "reason": "tests/SymphonyADE.UnitTests/SettingsTests.cs test hunk at new lines 259-259 adds or adjusts assertions/fixtures in the mapped suite.",
+      "impact": "The named current-subject receipts map this suite to CASE-01, CASE-02, CASE-03, CASE-04, CASE-05, CASE-06, CASE-07, CASE-08, CASE-09, CASE-10, CASE-11, CASE-12, CASE-13, CASE-14, CASE-15, CASE-16, CASE-22, CASE-35 and claims CLAIM-01, CLAIM-02, CLAIM-03, CLAIM-04; this span changes test code only (259-259).",
+      "tasks": [
+        "TASK-02",
+        "TASK-03"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-03",
+        "CLAIM-04"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16",
+        "CASE-22",
+        "CASE-35"
+      ]
+    }
+  },
+  "code_map": {
+    "elements": {
+      "FE-01": {
+        "component": "CMP-01",
+        "symbol": "normalizePositiveSafeInteger",
+        "line": 7,
+        "detail": "preferences.js 正規化 helper 先按 raw DOM 字串解析整數/指數文字，再以 BigInt 精確縮放，限制 1..MAX_SAFE_INTEGER 並要求轉成 Number 後與 valueAsNumber 完全相等；flush 在 configurationSave 前執行，空白清除此 scope override。WebView TEST-05 覆蓋 numeric TOML readback 與拒絕保存。"
+      },
+      "BE-01": {
+        "component": "CMP-01",
+        "symbol": "CodexSession",
+        "line": 10,
+        "detail": "CodexConfiguration.cs strict-startup validation checks CLI requirements and the exact V2 0.179.0 allowlist, then returns safe version/field diagnostics on refusal. CodexSession.Start calls ValidateMultiAgentSettingsForRun before Connect; TEST-08 and CASE-21 cover the accepted and refused configurations."
+      },
+      "BE-02": {
+        "component": "CMP-02",
+        "symbol": "Resolve",
+        "line": 40,
+        "detail": "WorkflowLoader.Resolve 依 effective features.multi_agent_v2 選擇主 Agent prompt，關閉時保留明確要求才派工；開啟時提示只分派獨立有界工作並等待、審閱、整合。"
+      },
+      "BE-03": {
+        "component": "CMP-04",
+        "symbol": "CodexSession",
+        "line": 9,
+        "detail": "CodexSession.ReadAgentActivity 對核實的 collabAgentToolCall/subAgentActivity 採白名單短標籤，TryRouteChildActivity 先於 primary filter 接收 child thread，之後走既有 Engine/Activity JSON/歷史 UI。未知欄位安全遮蔽，完整 prompt/path 不寫入 Activity。"
+      },
+      "BE-04": {
+        "component": "CMP-01",
+        "symbol": "RunSettings",
+        "line": 14,
+        "detail": "RunSettings.Effective merges the existing TOML scopes and rejects V2=true with explicit agents.enabled=false before CLI startup. It accepts positive TOML integers supported by the CLI, including values above JavaScript MAX_SAFE_INTEGER; the browser-only safe-number bound remains in FE-01. TEST-01 reads back 9007199254740992 exactly and checks the conflict rejection."
+      }
+    },
+    "links": {
+      "LINK-01": {
+        "source": "ACT-01",
+        "target": "FE-01",
+        "line": 7,
+        "anchor": "export function normalizePositiveSafeInteger(raw, parsed, badInput = false) {",
+        "check": "TEST-05",
+        "case": "CASE-23",
+        "test": "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger",
+        "claim": "CLAIM-07",
+        "judgment": "設定輸入透過此 helper 轉成 numeric save；同版 WebView receipt 覆蓋 numeric TOML readback。"
+      },
+      "LINK-02": {
+        "source": "BE-01",
+        "target": "ACT-02",
+        "line": 42,
+        "anchor": "foreach (var arg in new[] { \"app-server\", \"--strict-config\", \"--print-startup-config\",",
+        "check": "TEST-08",
+        "case": "CASE-21",
+        "test": "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions",
+        "claim": "CLAIM-06",
+        "judgment": "BE-01 將作用域設定以 strict-config 傳給 app-server 並在 Connect 前重驗；CASE-21 receipt 核對支援/拒絕版本。"
+      },
+      "LINK-03": {
+        "source": "BE-02",
+        "target": "ACT-02",
+        "line": 103,
+        "anchor": "string delegation = config[\"features\"]?[\"multi_agent_v2\"]?.GetValue<bool>() == true",
+        "check": "TEST-02",
+        "case": "CASE-10",
+        "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+        "claim": "CLAIM-03",
+        "channel": "v2_delegation_prompt_present",
+        "judgment": "Resolve 的 V2 條件決定對外 turn/start prompt；同版 runtime channel 確認提示實際生成。"
+      },
+      "LINK-04": {
+        "source": "ACT-02",
+        "target": "BE-03",
+        "line": 277,
+        "anchor": "if (TryRouteChildActivity(threadId!, Text(e, \"method\"), data, receive))",
+        "check": "TEST-03",
+        "case": "CASE-19",
+        "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter",
+        "claim": "CLAIM-05",
+        "channel": "child_activity_routed",
+        "judgment": "收到 app-server event 時先依 threadId 路由 child activity；同版 runtime receipt 確認 child event 穿過 primary filter。"
+      }
+    }
+  },
+  "static_review": {},
+  "resolutions": {},
+  "findings": []
+}

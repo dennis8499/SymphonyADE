@@ -1,0 +1,6 @@
+interface:
+  display_name: "Harness 6.4.0｜需求情境、架構與程式碼追溯"
+  short_description: "從需求與反例驗證 C1～C3 計畫，依實作和測試追溯 C4"
+  default_prompt: "使用 $harness 分析原話、檔案及程式碼。用同一份清單逐項核定新增或變更的詞彙和技術名稱。收到回覆後主動補齊驗收、模型和設計，驗證後完成計畫審查，交付同版繁中計畫、詞彙表、前端、後端、資料表文件、JSON、Gherkin 及追溯表。收到開工指示後再依授權範圍實作。"
+policy:
+  allow_implicit_invocation: true

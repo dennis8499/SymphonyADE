@@ -1,0 +1,441 @@
+[
+  {
+    "work": "codex-multi-agent-v2",
+    "revision": "f8adb2e8f4b95d03f9c5f6acb553763cc95bb524cd7b064198be83f93d166df2",
+    "answers": [
+      {
+        "id": "Q-01",
+        "source": "reply",
+        "choice": "A",
+        "quote": "Q-01 選 A",
+        "question": {
+          "id": "Q-01",
+          "kind": "behavior",
+          "source": "SRC-2",
+          "prompt": "完整開發模式應如何預設 Codex CLI Multi-Agent V2？",
+          "scenario": "使用者新建工作區或套用完整開發模式，尚未另外覆寫 features.multi_agent_v2。",
+          "observed": "目前完整開發模式開啟 features.multi_agent，關閉 features.multi_agent_v2；尚未啟動產品回合。",
+          "impact": "決定新工作區與套用範本後是否可能由 V2 派生子 Agent，並影響額外模型用量。",
+          "options": {
+            "A": "維持 V2 關閉，使用者到 Codex 執行環境設定主動開啟。",
+            "B": "完整開發模式預設開啟 V2；受限模式仍關閉。"
+          },
+          "recommend": "A",
+          "reason": "保留既有預設與使用者對額外模型用量的選擇。"
+        }
+      },
+      {
+        "id": "Q-02",
+        "source": "reply",
+        "choice": "A",
+        "quote": "Q-02 選 A",
+        "question": {
+          "id": "Q-02",
+          "kind": "behavior",
+          "source": "SRC-2",
+          "prompt": "開啟 V2 後，SymphonyADE 應如何指引 Codex 派分子 Agent？",
+          "scenario": "使用者已在完整開發模式啟用 V2，交付一項有數個子任務的 Issue。",
+          "observed": "使用者手冊目前要求使用者、AGENTS.md 或適用 Skill 明確要求後才啟動子 Agent；未取得產品回合實測。",
+          "impact": "決定 V2 僅解鎖能力，或也改變預設任務提示及是否主動平行分工。",
+          "options": {
+            "A": "V2 開啟後，遇到獨立且有界的工作可主動分派；小型、相依或共用可變檔案工作留在主 Agent，交付前由主 Agent整合。",
+            "B": "保留現行明確要求才分派的規則；V2 只提供能力和活動資訊。"
+          },
+          "recommend": "A",
+          "reason": "採用官方多代理建議，同時避開短任務、相依步驟與共用寫入衝突。"
+        }
+      },
+      {
+        "id": "Q-03",
+        "source": "reply",
+        "choice": "A",
+        "quote": "Q-03 選 A",
+        "question": {
+          "id": "Q-03",
+          "kind": "behavior",
+          "source": "SRC-2",
+          "prompt": "是否將每工作階段的子 Agent 並行上限提供於一般設定介面？",
+          "scenario": "使用者啟用 V2，並希望限制單一 Codex CLI 工作階段內同時開啟的子 Agent thread 數。",
+          "observed": "目前 CLI TOML 可在進階設定中輸入設定；SymphonyADE 的全域和每專案並行數限制的是主任務。",
+          "impact": "決定是否增加獨立數值控制，並避免混淆主任務與子 Agent 的併行上限。",
+          "options": {
+            "A": "增加工作區／專案設定；留空時沿用 Codex CLI 預設，填寫時只接受 CLI 支援的正整數。",
+            "B": "保持只在進階 TOML 設定，不增加一般設定欄位。"
+          },
+          "recommend": "A",
+          "reason": "讓使用者可直接調整單一回合的用量與併行度，並與 SymphonyADE 主任務上限分開。"
+        }
+      }
+    ],
+    "previous": null,
+    "digest": "ffb4797e0a2ef7b2a8fdfd51ce32b5a3dc6d8429bedefe64d3e0408ad792e1f6"
+  },
+  {
+    "work": "codex-multi-agent-v2",
+    "revision": "81ea7c39f8c5db23b33111d2c8d081e9e2b2b5e39bdc41ec9949ecf7479ad492",
+    "answers": [
+      {
+        "id": "Q-UL-TERM-001-cd67ccad",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A",
+        "question": {
+          "id": "Q-UL-TERM-001-cd67ccad",
+          "kind": "language",
+          "target": "TERM-001",
+          "fingerprint": "cd67ccadb6fe5d9318518d1ed294b9e79781b489bc3d7c2bbd2a51efacd5c55d",
+          "prompt": "TERM-001　業務定義「Codex CLI Multi-Agent V2」是否核定為「Codex CLI 工作階段／Codex CLI Multi-Agent V2」的用語？",
+          "source": "request.json　Codex Multi-Agent V2",
+          "scenario": "Codex CLI 工作階段／Codex CLI Multi-Agent V2　英文名「Codex CLI Multi-Agent V2」。Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TERM-001",
+          "fingerprint": "cd67ccadb6fe5d9318518d1ed294b9e79781b489bc3d7c2bbd2a51efacd5c55d",
+          "result": "approved"
+        }
+      },
+      {
+        "id": "Q-UL-ALIAS-001-004bc46d",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A",
+        "question": {
+          "id": "Q-UL-ALIAS-001-004bc46d",
+          "kind": "language",
+          "target": "ALIAS-001",
+          "fingerprint": "004bc46dc94b4cb97e6146d5dbca2892df39be160b8c785943c12792eca399d9",
+          "prompt": "ALIAS-001　別名「Multi-Agent v2」是否核定為「Codex CLI 工作階段／Codex CLI Multi-Agent V2」的用語？",
+          "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js　Multi-Agent v2",
+          "scenario": "Codex CLI 工作階段／Codex CLI Multi-Agent V2　英文名「Codex CLI Multi-Agent V2」。Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "ALIAS-001",
+          "fingerprint": "004bc46dc94b4cb97e6146d5dbca2892df39be160b8c785943c12792eca399d9",
+          "result": "approved"
+        }
+      },
+      {
+        "id": "Q-UL-ALIAS-002-e87ec877",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A",
+        "question": {
+          "id": "Q-UL-ALIAS-002-e87ec877",
+          "kind": "language",
+          "target": "ALIAS-002",
+          "fingerprint": "e87ec8777c0ad4c754724ce716b3ec0450280fb13d8685a7ad9c006d73501374",
+          "prompt": "ALIAS-002　別名「Codex Multi-Agent V2」是否核定為「Codex CLI 工作階段／Codex CLI Multi-Agent V2」的用語？",
+          "source": "request.json　Codex Multi-Agent V2",
+          "scenario": "Codex CLI 工作階段／Codex CLI Multi-Agent V2　英文名「Codex CLI Multi-Agent V2」。Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "ALIAS-002",
+          "fingerprint": "e87ec8777c0ad4c754724ce716b3ec0450280fb13d8685a7ad9c006d73501374",
+          "result": "approved"
+        }
+      },
+      {
+        "id": "Q-UL-TERM-002-5aa8843c",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A",
+        "question": {
+          "id": "Q-UL-TERM-002-5aa8843c",
+          "kind": "language",
+          "target": "TERM-002",
+          "fingerprint": "5aa8843c3a26c509abe1b067d1c5d0f4f1558c261e88b1aeef56ad3cf9a19367",
+          "prompt": "TERM-002　業務定義「子 Agent 並行上限」是否核定為「Codex CLI 工作階段設定／子 Agent 並行上限」的用語？",
+          "source": "context.md　agents.max_concurrent_threads_per_session",
+          "scenario": "Codex CLI 工作階段設定／子 Agent 並行上限　英文名「Concurrent subagent thread limit」。Codex CLI 單一工作階段同時開啟的子 Agent thread 數量，不計主 thread；未設定時由 Codex 選預設值。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TERM-002",
+          "fingerprint": "5aa8843c3a26c509abe1b067d1c5d0f4f1558c261e88b1aeef56ad3cf9a19367",
+          "result": "approved"
+        }
+      },
+      {
+        "id": "Q-UL-TECH-001-9039fa57",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A",
+        "question": {
+          "id": "Q-UL-TECH-001-9039fa57",
+          "kind": "language",
+          "target": "TECH-001",
+          "fingerprint": "9039fa5709c5f34eb94e9bd8d7b06e001335d58c02e98be8da7b9646244268b8",
+          "prompt": "TECH-001　field · Codex CLI features 設定「features.multi_agent_v2」是否核定為「Codex CLI 工作階段／Codex CLI Multi-Agent V2」的用語？",
+          "source": "../../../src/SymphonyADE.Core/RunSettings.cs　multi_agent_v2 = false",
+          "scenario": "Codex CLI 工作階段／Codex CLI Multi-Agent V2　英文名「Codex CLI Multi-Agent V2」。Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TECH-001",
+          "fingerprint": "9039fa5709c5f34eb94e9bd8d7b06e001335d58c02e98be8da7b9646244268b8",
+          "result": "approved"
+        }
+      },
+      {
+        "id": "Q-UL-TECH-002-ef4a4036",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A",
+        "question": {
+          "id": "Q-UL-TECH-002-ef4a4036",
+          "kind": "language",
+          "target": "TECH-002",
+          "fingerprint": "ef4a40360945b41c4b17b42c7f35bfae0c5122c00e9a972150c8c94cefcaa6e5",
+          "prompt": "TECH-002　field · Codex CLI agents 設定「agents.max_concurrent_threads_per_session」是否核定為「Codex CLI 工作階段設定／子 Agent 並行上限」的用語？",
+          "source": "context.md　agents.max_concurrent_threads_per_session",
+          "scenario": "Codex CLI 工作階段設定／子 Agent 並行上限　英文名「Concurrent subagent thread limit」。Codex CLI 單一工作階段同時開啟的子 Agent thread 數量，不計主 thread；未設定時由 Codex 選預設值。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TECH-002",
+          "fingerprint": "ef4a40360945b41c4b17b42c7f35bfae0c5122c00e9a972150c8c94cefcaa6e5",
+          "result": "approved"
+        }
+      }
+    ],
+    "previous": "ffb4797e0a2ef7b2a8fdfd51ce32b5a3dc6d8429bedefe64d3e0408ad792e1f6",
+    "digest": "090defe60362c053a89540996772c5916d8bd4cfa2bcd39ae4cc1475a3626296"
+  },
+  {
+    "work": "codex-multi-agent-v2",
+    "revision": "43619db97f534ffef928ae401130e3e4b341be9247f9074c548b2145f5e95ac5",
+    "answers": [
+      {
+        "id": "Q-UL-TECH-003-86b0aa6b",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A 核定",
+        "question": {
+          "id": "Q-UL-TECH-003-86b0aa6b",
+          "kind": "language",
+          "target": "TECH-003",
+          "fingerprint": "86b0aa6b8ef411c5b874bb129f05d826e8b3bf901dca382b29e6b3b678c58f35",
+          "prompt": "TECH-003　field · SymphonyADE preferences.js 一般設定控制項「Multi-Agent v2」是否核定為「Codex CLI 工作階段／Codex CLI Multi-Agent V2」的用語？",
+          "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js　Multi-Agent v2",
+          "scenario": "Codex CLI 工作階段／Codex CLI Multi-Agent V2　英文名「Codex CLI Multi-Agent V2」。Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TECH-003",
+          "fingerprint": "86b0aa6b8ef411c5b874bb129f05d826e8b3bf901dca382b29e6b3b678c58f35",
+          "result": "approved"
+        }
+      },
+      {
+        "id": "Q-UL-TECH-004-aeb9ae45",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A 核定",
+        "question": {
+          "id": "Q-UL-TECH-004-aeb9ae45",
+          "kind": "language",
+          "target": "TECH-004",
+          "fingerprint": "aeb9ae45b96340525bd53198806eff825146af5fe4a0ebc14cc4038469547697",
+          "prompt": "TECH-004　field · SymphonyADE preferences.js 一般設定控制項「子 Agent 並行上限」是否核定為「Codex CLI 工作階段設定／子 Agent 並行上限」的用語？",
+          "source": "FE-01　子 Agent 並行上限",
+          "scenario": "Codex CLI 工作階段設定／子 Agent 並行上限　英文名「Concurrent subagent thread limit」。Codex CLI 單一工作階段同時開啟的子 Agent thread 數量，不計主 thread；未設定時由 Codex 選預設值。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TECH-004",
+          "fingerprint": "aeb9ae45b96340525bd53198806eff825146af5fe4a0ebc14cc4038469547697",
+          "result": "approved"
+        }
+      },
+      {
+        "id": "Q-UL-TECH-005-502b4659",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A 核定",
+        "question": {
+          "id": "Q-UL-TECH-005-502b4659",
+          "kind": "language",
+          "target": "TECH-005",
+          "fingerprint": "502b46592b53898703c9b2b32e0d426007f093670dcb196a1a4d0d537d8b664c",
+          "prompt": "TECH-005　class · Codex CLI app-server adapter「CodexSession」是否核定為「Codex CLI 工作階段／Codex CLI Multi-Agent V2」的用語？",
+          "source": "../../../src/SymphonyADE.Agents.Codex/CodexConfiguration.cs　public sealed partial class CodexSession",
+          "scenario": "Codex CLI 工作階段／Codex CLI Multi-Agent V2　英文名「Codex CLI Multi-Agent V2」。Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TECH-005",
+          "fingerprint": "502b46592b53898703c9b2b32e0d426007f093670dcb196a1a4d0d537d8b664c",
+          "result": "approved"
+        }
+      },
+      {
+        "id": "Q-UL-TECH-006-c2d9b7a3",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A 核定",
+        "question": {
+          "id": "Q-UL-TECH-006-c2d9b7a3",
+          "kind": "language",
+          "target": "TECH-006",
+          "fingerprint": "c2d9b7a3093851618d0a2d8982f2b0c4b28464c25438f01f5cafbeedb687e633",
+          "prompt": "TECH-006　function · WorkflowLoader「Resolve」是否核定為「Codex CLI 工作階段／Codex CLI Multi-Agent V2」的用語？",
+          "source": "../../../src/SymphonyADE.Infrastructure/WorkflowLoader.cs　public static (Workflow Result, bool Repository) Resolve",
+          "scenario": "Codex CLI 工作階段／Codex CLI Multi-Agent V2　英文名「Codex CLI Multi-Agent V2」。Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TECH-006",
+          "fingerprint": "c2d9b7a3093851618d0a2d8982f2b0c4b28464c25438f01f5cafbeedb687e633",
+          "result": "approved"
+        }
+      }
+    ],
+    "previous": "090defe60362c053a89540996772c5916d8bd4cfa2bcd39ae4cc1475a3626296",
+    "digest": "0cb488b16da9f8131767f48f3d70ed7ed2602561fc3b41d7f5c48b56aec92a64"
+  },
+  {
+    "work": "codex-multi-agent-v2",
+    "revision": "e0302287ccb0c05a3c89e0f4271b670a8ee4edc8fce2a8b24c477f0b4b8989d2",
+    "answers": [
+      {
+        "id": "Q-UL-TECH-007-a0af5d05",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A",
+        "question": {
+          "id": "Q-UL-TECH-007-a0af5d05",
+          "kind": "language",
+          "target": "TECH-007",
+          "fingerprint": "a0af5d05b1f6e882379edb424d96e6e8612de883523bf756d3e21842a6c0ac2b",
+          "prompt": "TECH-007　function · SymphonyADE preferences.js「normalizePositiveSafeInteger」是否核定為「Codex CLI 工作階段設定／子 Agent 並行上限」的用語？",
+          "source": "../../../src/SymphonyADE.Desktop/Web/preferences.js　normalizePositiveSafeInteger",
+          "scenario": "Codex CLI 工作階段設定／子 Agent 並行上限　英文名「Concurrent subagent thread limit」。Codex CLI 單一工作階段同時開啟的子 Agent thread 數量，不計主 thread；未設定時由 Codex 選預設值。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TECH-007",
+          "fingerprint": "a0af5d05b1f6e882379edb424d96e6e8612de883523bf756d3e21842a6c0ac2b",
+          "result": "approved"
+        }
+      }
+    ],
+    "previous": "0cb488b16da9f8131767f48f3d70ed7ed2602561fc3b41d7f5c48b56aec92a64",
+    "digest": "729c7785a245a5dc602ff335c589bc25c7c1e4cae74e2227116488e4146b2d7f"
+  },
+  {
+    "work": "codex-multi-agent-v2",
+    "revision": "43a6c8b11aae0da351fbaadde4154b06bff224b85d296645cdd093298ba6dc21",
+    "answers": [
+      {
+        "id": "Q-UL-TECH-008-8f99f30f",
+        "source": "reply",
+        "choice": "A",
+        "quote": "A 核定",
+        "question": {
+          "id": "Q-UL-TECH-008-8f99f30f",
+          "kind": "language",
+          "target": "TECH-008",
+          "fingerprint": "8f99f30f5d8c6e1fe9485b4c121f3313456f5e3c8c192530a529443346b113e6",
+          "prompt": "TECH-008　class · SymphonyADE Core Codex 設定類別「RunSettings」是否核定為「Codex CLI 工作階段／Codex CLI Multi-Agent V2」的用語？",
+          "source": "../../../src/SymphonyADE.Core/RunSettings.cs　public sealed record RunSettings",
+          "scenario": "Codex CLI 工作階段／Codex CLI Multi-Agent V2　英文名「Codex CLI Multi-Agent V2」。Codex CLI 的多代理協作模式；主控 Agent 將邊界清楚的工作交給子 Agent，並負責整合結果。",
+          "observed": "候選定義，尚未核定。",
+          "impact": "核定後供本次需求、設計、實作及驗收使用。",
+          "options": {
+            "A": "核定此項",
+            "B": "退回修正或分開定義"
+          },
+          "recommend": "A",
+          "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+        },
+        "decision": {
+          "item": "TECH-008",
+          "fingerprint": "8f99f30f5d8c6e1fe9485b4c121f3313456f5e3c8c192530a529443346b113e6",
+          "result": "approved"
+        }
+      }
+    ],
+    "previous": "729c7785a245a5dc602ff335c589bc25c7c1e4cae74e2227116488e4146b2d7f",
+    "digest": "8ee7749c2296d8b0e958a06944559febec35a56e2e1159064f4c95847878054b"
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "subject": "4a5e644a9cd319d11785c066c26e77bf956a695f6b7e23a77dc9782759bb26a7",
+  "id": "TEST-03",
+  "stage": "green",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "4a5e644a9cd319d11785c066c26e77bf956a695f6b7e23a77dc9782759bb26a7",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        508
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [],
+    "scope": 7,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "1f6714d68ec31085e7c579d3b64b07d874f69bcfa0c70544756df778bc1dc4be"
+  },
+  "exit": 0,
+  "output_sha256": "5e2cdd77a3fc54c1181c8f8bf27fa48fec440d6d15df8423b070cf6347658380",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 182,
+  "passed": 182,
+  "success_match": true,
+  "report_sha256": "65ad68eab10fdb32f296fa54798516c8521e3c33ae003cb3a6639e9a0dcd9400",
+  "case_results": {
+    "CASE-17": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible": "Passed"
+    },
+    "CASE-18": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible": "Passed"
+    },
+    "CASE-19": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter": "Passed"
+    },
+    "CASE-20": {
+      "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays": "Passed"
+    }
+  }
+}

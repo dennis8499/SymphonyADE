@@ -1,0 +1,132 @@
+{
+  "subject": "604545cc37c96d57d5e45d6fb2f4f4c7f03dbc6e0789eed92ebb40bbff729edb",
+  "id": "TEST-02",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "604545cc37c96d57d5e45d6fb2f4f4c7f03dbc6e0789eed92ebb40bbff729edb",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "6a6a8cfdd86bcddb5f650d499a344e6f436f0205a10a04ff547e7878c2713c41"
+  },
+  "exit": 0,
+  "output_sha256": "cc088bc1430c9579543ec025c5fe180a3e5db86f8fa4d4bb6ee488657480991b",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--filter",
+    "FullyQualifiedName~SettingsTests",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 33,
+  "passed": 33,
+  "success_match": true,
+  "report_sha256": "e057b6c2a6650e66a68539520a5dfcae93b097818ffe5c29aec57b23804ccd2a",
+  "case_results": {
+    "CASE-09": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled": "Passed"
+    },
+    "CASE-10": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation": "Passed"
+    },
+    "CASE-11": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites": "Passed"
+    },
+    "CASE-12": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks": "Passed"
+    },
+    "CASE-13": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent": "Passed"
+    },
+    "CASE-14": {
+      "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork": "Passed"
+    },
+    "CASE-15": {
+      "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled": "Passed"
+    },
+    "CASE-16": {
+      "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent": "Passed"
+    }
+  },
+  "runtime": [
+    {
+      "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+      "channel": "v2_delegation_prompt_present",
+      "observed": true
+    }
+  ],
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+      "line": 124,
+      "sha256": "eb32d94d3c8f5460ef1067ebec3f08f5db3536f7ef1cbd4f1355c3d8d62e8781",
+      "quote_hash": "1e2be830bf08c0392b0568e63b42acbac2a0b64f2c166a74b57aa35344284dc8",
+      "tests": [
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent",
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent"
+      ],
+      "claims": [
+        "CLAIM-03"
+      ]
+    },
+    {
+      "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+      "line": 131,
+      "sha256": "eb32d94d3c8f5460ef1067ebec3f08f5db3536f7ef1cbd4f1355c3d8d62e8781",
+      "quote_hash": "9faebc940e8a25c781754cfa26ec52997437b1eb2bbbd99cd7b2c8ac7354c317",
+      "tests": [
+        "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+        "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled"
+      ],
+      "claims": [
+        "CLAIM-04"
+      ]
+    }
+  ],
+  "fault_results": {
+    "FAULT-03": {
+      "claim": "CLAIM-03",
+      "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+      "fault": "955cf6fbc97e4160e28d78deea977b05427135a036644e207de1080f89a3460c",
+      "result": "PASS",
+      "report_sha256": "63801abe36a45405cf192221e6d113d42cab6022bc70df51cbc8aa68f6c1b699",
+      "output_sha256": "f471658159f8766d2d524055c501bd97f81af5e205f808ffd100b677d97fa5b5",
+      "exit": 1
+    }
+  },
+  "control_sha256": "60d63e80a385612702a24d77c044c85a2710757a80f90d6a2a5ff70caf650911"
+}

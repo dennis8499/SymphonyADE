@@ -1,0 +1,370 @@
+{
+  "version": 6,
+  "kind": "feature",
+  "title": "兩倉調撥",
+  "goal": "庫管員能將庫存由 A 倉移往 B 倉，且總量不變。",
+  "current": "獨立示例，只有兩倉的期初庫存，無既有程式。",
+  "scope": "一次正整數調撥，暫不含重送與並行請求。",
+  "design": "輸入兩倉庫存與調撥量，原子更新後傳回兩倉餘額。庫存不足則維持原值。",
+  "limits": "只驗證整數模型。資料庫交易與實際畫面不在此示例範圍。",
+  "sources": [
+    "request.json"
+  ],
+  "decisions": [],
+  "questions": [],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "足額時等量移轉，不足時拒絕整筆。",
+      "source": "示例決議 D1",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "兩倉合計數量保持不變。",
+      "source": "示例庫存規則",
+      "terms": [
+        "TERM-002"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "role": "target",
+      "check": "transfer",
+      "given": "兩倉庫存非負",
+      "when": "申請由 A 至 B 的正整數調撥",
+      "then": "足額全數移轉，不足兩倉不變，合計守恆。",
+      "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+      "transfer": true,
+      "examples": [
+        {
+          "id": "CASE-01",
+          "title": "足額時全數移轉",
+          "risk": "足額未調撥",
+          "args": [
+            5,
+            1,
+            3
+          ],
+          "expect": [
+            2,
+            4
+          ],
+          "given": "A 倉有 5 件庫存且 B 倉有 1 件",
+          "when": "申請調撥 3 件",
+          "then": "A 倉剩餘 2 件、B 倉有 4 件，合計仍為 6 件"
+        },
+        {
+          "id": "CASE-02",
+          "title": "剛好足額時可清空來源倉",
+          "risk": "剛好足額被拒絕",
+          "args": [
+            3,
+            1,
+            3
+          ],
+          "expect": [
+            0,
+            4
+          ],
+          "given": "A 倉有 3 件庫存且 B 倉有 1 件",
+          "when": "申請調撥 3 件",
+          "then": "A 倉剩餘 0 件、B 倉有 4 件，合計仍為 4 件"
+        },
+        {
+          "id": "CASE-03",
+          "title": "不足時兩倉維持原值",
+          "risk": "不足時部分移轉",
+          "args": [
+            2,
+            1,
+            3
+          ],
+          "expect": [
+            2,
+            1
+          ],
+          "given": "A 倉有 2 件庫存且 B 倉有 1 件",
+          "when": "申請調撥 3 件",
+          "then": "拒絕整筆調撥，兩倉分別保留 2 件及 1 件"
+        },
+        {
+          "id": "CASE-04",
+          "title": "目的倉為空仍可正常調撥",
+          "risk": "忽略空的目的倉",
+          "args": [
+            3,
+            0,
+            3
+          ],
+          "expect": [
+            0,
+            3
+          ],
+          "given": "A 倉有 3 件庫存且 B 倉為空",
+          "when": "申請由 A 倉調撥 3 件至 B 倉",
+          "then": "A 倉剩餘 0 件、B 倉有 3 件，兩倉合計仍為 3 件"
+        },
+        {
+          "id": "CASE-05",
+          "title": "一件也能調撥",
+          "risk": "忽略最小調撥量",
+          "args": [
+            5,
+            1,
+            1
+          ],
+          "expect": [
+            4,
+            2
+          ],
+          "given": "A 倉有 5 件庫存且 B 倉有 1 件",
+          "when": "申請調撥 1 件",
+          "then": "A 倉剩餘 4 件、B 倉有 2 件，合計仍為 6 件"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-1",
+          "function": "reject_exact",
+          "risk": "足額比較誤用嚴格大於"
+        },
+        {
+          "id": "MUT-2",
+          "function": "move_partial",
+          "risk": "不足時允許部分移轉"
+        },
+        {
+          "id": "MUT-3",
+          "function": "skip_empty",
+          "risk": "把空倉當成不存在"
+        },
+        {
+          "id": "MUT-4",
+          "function": "skip_one",
+          "risk": "排除最小調撥量"
+        }
+      ],
+      "no_fields": "純函式的三個整數參數，透過算例檢查守恆。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-04",
+        "CASE-05"
+      ],
+      "when": "足額時",
+      "then": "轉移完整數量",
+      "forbidden": "少轉或拒絕",
+      "risk": "transfer",
+      "method": "比對兩倉餘額"
+    },
+    {
+      "id": "CLAIM-2",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-03"
+      ],
+      "when": "庫存不足",
+      "then": "兩倉維持原值",
+      "forbidden": "部分調撥",
+      "risk": "transfer",
+      "method": "比對初始餘額"
+    },
+    {
+      "id": "CLAIM-3",
+      "ac": "AC-1",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05"
+      ],
+      "when": "每次調撥",
+      "then": "兩倉總數不變",
+      "forbidden": "產生或遺失庫存",
+      "risk": "transfer",
+      "method": "核對前後合計"
+    }
+  ],
+  "development": {
+    "frontend": [
+      {
+        "id": "FE-1",
+        "mode": "na",
+        "name": "無此層",
+        "reason": "純函式，沒有畫面或持久化。"
+      }
+    ],
+    "backend": [
+      {
+        "id": "BE-1",
+        "name": "庫存調撥",
+        "mode": "new",
+        "repo": "app",
+        "path": "stock.py",
+        "symbol": "transfer",
+        "reason": "新增純函式",
+        "ac": [
+          "AC-1"
+        ],
+        "fields": [],
+        "endpoint": "transfer(a,b,n)",
+        "request": "a,b 為非負整數，n 為正整數",
+        "response": "回傳 [a,b] 新餘額",
+        "logic": "足額全數移轉，不足維持原值",
+        "access": "呼叫者提供合法參數",
+        "errors": "不足不調撥",
+        "transaction": "一次傳回兩倉餘額",
+        "persistence": "不寫入資料庫",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "request": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "response": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "logic": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "access": {
+            "context": "輸入前提"
+          },
+          "errors": [
+            "CLAIM-2"
+          ],
+          "transaction": {
+            "context": "純函式回傳兩倉餘額，沒有資料庫交易"
+          },
+          "persistence": {
+            "context": "無儲存層"
+          }
+        },
+        "technical": [
+          "TECH-001"
+        ]
+      }
+    ],
+    "database": [
+      {
+        "id": "DB-1",
+        "mode": "na",
+        "name": "無此層",
+        "reason": "純函式，沒有畫面或持久化。"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-1",
+      "quote": "設計兩倉調撥功能",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "when": "足額",
+      "then": "全數移轉",
+      "forbidden": "短少"
+    },
+    {
+      "id": "RULE-02",
+      "source": "SRC-2",
+      "quote": "數量不足時不准部分移轉",
+      "claims": [
+        "CLAIM-2"
+      ],
+      "when": "不足",
+      "then": "拒絕",
+      "forbidden": "部分移轉"
+    },
+    {
+      "id": "RULE-03",
+      "source": "SRC-3",
+      "quote": "兩倉總量必須保持不變",
+      "claims": [
+        "CLAIM-3"
+      ],
+      "when": "所有調撥",
+      "then": "總量不變",
+      "forbidden": "增減"
+    }
+  ],
+  "probes": [
+    {
+      "id": "PROBE-01",
+      "kind": "transfer",
+      "rule": "RULE-02",
+      "case": "CASE-03",
+      "control": "CASE-02"
+    }
+  ],
+  "language": {
+    "base": "471ba428fa3d6ca9ad41aae52e342f2b7f919629fefd8a18d85aa34a5db903f0",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TERM-001",
+        "name": "調撥",
+        "english": "Transfer",
+        "context": "倉儲管理",
+        "definition": "從來源倉整筆移動指定數量到目的倉。",
+        "source": "project"
+      },
+      {
+        "id": "TERM-002",
+        "name": "庫存數量",
+        "english": "Stock Quantity",
+        "context": "倉儲管理",
+        "definition": "單一倉庫內品項的整件數量。",
+        "source": "project"
+      },
+      {
+        "id": "ALIAS-001",
+        "term": "TERM-001",
+        "name": "移轉",
+        "source": "project"
+      },
+      {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "transfer",
+        "role": "function",
+        "owner": "stock.py",
+        "source": "project"
+      }
+    ]
+  }
+}

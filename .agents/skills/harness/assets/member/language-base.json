@@ -1,0 +1,188 @@
+{
+  "version": 6,
+  "sample": "合成核定，限隔離練習使用，不代表使用者決議。",
+  "entries": [
+    {
+      "item": {
+        "id": "TERM-001",
+        "name": "顯示名稱",
+        "english": "Display Name",
+        "context": "會員管理",
+        "definition": "會員資料頁顯示並允許本人修改的名稱。",
+        "source": "project",
+        "distinct": [
+          "登入帳號",
+          "真實姓名"
+        ]
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TERM-001-9a5d4537",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "50be0ef1bfb4f380c4b1e95a7c7156875da84b10332530cf113c57974aff63dc"
+      }
+    },
+    {
+      "item": {
+        "id": "TERM-002",
+        "name": "會員",
+        "english": "Member",
+        "context": "會員管理",
+        "definition": "持有可登入帳戶並擁有個人資料的人。",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TERM-002-3e1ff098",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "ed29fc5ad306f1029288c10abd05a7d91b23f9f50ab3c27bb09185b468bbe78d"
+      }
+    },
+    {
+      "item": {
+        "id": "TERM-003",
+        "name": "更新會員資料",
+        "english": "Update Profile",
+        "context": "會員管理",
+        "definition": "核對身分及欄位後，以單一交易更新登入者的資料。",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TERM-003-aa325a43",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "3f4c29cde9759c604434075c940f80430b0d7b088f2542383492fe48b3975add"
+      }
+    },
+    {
+      "item": {
+        "id": "ALIAS-001",
+        "term": "TERM-001",
+        "name": "暱稱",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-ALIAS-001-1138fa85",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "0cba4e441ff9ee52b536464f4af0f287d3255766409e78614a92c79015e1ff9a"
+      }
+    },
+    {
+      "item": {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "displayName",
+        "role": "field",
+        "owner": "會員資料表單",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TECH-001-85cea836",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "627abd526abadd5d3030d04f3b1d19f703bd89931dab536b5c0ca278c21c304f"
+      }
+    },
+    {
+      "item": {
+        "id": "TECH-002",
+        "term": "TERM-001",
+        "name": "displayName",
+        "role": "field",
+        "owner": "更新資料請求",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TECH-002-5ef4afd5",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "d078360273c5edfd5dfb747b9e0366a10d784fc5889391d96b8e47488ceacd7a"
+      }
+    },
+    {
+      "item": {
+        "id": "TECH-003",
+        "term": "TERM-001",
+        "name": "display_name",
+        "role": "field",
+        "owner": "members",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TECH-003-d384459b",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "1cd6d8752dc32fc0fdfc2e802d3688b0fd17d37dd58727d7bd3829bec9a265eb"
+      }
+    },
+    {
+      "item": {
+        "id": "TECH-004",
+        "term": "TERM-002",
+        "name": "members",
+        "role": "table",
+        "owner": "會員資料庫",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TECH-004-a4012663",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "7b67962ec2c3db8d1cb2dfa548bc801f59a7b84357b8ae861205b7f39893e962"
+      }
+    },
+    {
+      "item": {
+        "id": "TECH-005",
+        "term": "TERM-003",
+        "name": "POST /me/profile",
+        "role": "api",
+        "owner": "會員服務",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TECH-005-1b6bae3f",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "e3e4bf01d3d0b243b2233530a5fc7bfb29f5e9f2bee386a7780e239fd0f408bc"
+      }
+    },
+    {
+      "item": {
+        "id": "TECH-006",
+        "term": "TERM-003",
+        "name": "update_profile",
+        "role": "function",
+        "owner": "member.py",
+        "source": "project"
+      },
+      "approval": {
+        "work": "合成練習",
+        "question": "Q-UL-TECH-006-d62d40da",
+        "choice": "A",
+        "quote": "合成核定 A",
+        "revision": "synthetic",
+        "digest": "f850e7184197f99a4f8948e2ed059c5b810f723409dd89fd106c051027df50d6"
+      }
+    }
+  ]
+}

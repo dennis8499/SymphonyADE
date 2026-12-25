@@ -1,0 +1,65 @@
+{
+  "subject": "42fe359db9eeb6625c5248e0e5fd5a22eb691e9268f5f7b97be7443d7146dfa4",
+  "id": "TEST-01",
+  "stage": "red",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "42fe359db9eeb6625c5248e0e5fd5a22eb691e9268f5f7b97be7443d7146dfa4",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {},
+    "limits": [],
+    "scope": 1,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "e6132c1451477a157972dea91266cb6c0fc1f652ce340705bf5d525a5e8eb03f"
+  },
+  "exit": 1,
+  "output_sha256": "b4ec7bc096c70713d5047b765fda3136cedec7ca62d5a0d87a01613af2c0f9f1",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "UNVERIFIED",
+  "count": 169,
+  "passed": 163,
+  "success_match": false,
+  "report_sha256": "e95b99966477fcfad1032e1545e3ff467cc6e13f075ed86a5f6673c842d8c139",
+  "case_results": {
+    "CASE-01": {
+      "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2DefaultsToOptIn": "Missing"
+    },
+    "CASE-02": {
+      "SymphonyADE.UnitTests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride": "Missing"
+    },
+    "CASE-03": {
+      "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers": "Missing"
+    },
+    "CASE-04": {
+      "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled": "Missing"
+    },
+    "CASE-05": {
+      "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsZero": "Missing"
+    },
+    "CASE-06": {
+      "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNegativeValues": "Missing"
+    },
+    "CASE-07": {
+      "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput": "Missing"
+    },
+    "CASE-08": {
+      "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism": "Missing"
+    },
+    "CASE-22": {
+      "SymphonyADE.UnitTests.SettingsTests.ChildAgentLimitRejectsNumericStringInput": "Missing"
+    }
+  },
+  "reason": "缺少測試結果 CASE-01, CASE-02, CASE-03, CASE-04, CASE-05, CASE-06, CASE-07, CASE-08, CASE-22"
+}

@@ -1,0 +1,76 @@
+{
+  "subject": "66c7ee34f517c08fc1daed29a8bcaa2178f2473b5eb54f1b19bae59bd2544c50",
+  "id": "TEST-07",
+  "stage": "final",
+  "lint": {
+    "work": "codex-multi-agent-v2",
+    "subject": "66c7ee34f517c08fc1daed29a8bcaa2178f2473b5eb54f1b19bae59bd2544c50",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-01": [
+        10
+      ],
+      "BE-03": [
+        9
+      ],
+      "BE-04": [
+        14
+      ],
+      "FE-01": [
+        7,
+        507
+      ],
+      "BE-02": [
+        40
+      ]
+    },
+    "limits": [
+      "app/docs/User-Guide.zh-TW.md"
+    ],
+    "scope": 11,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "673b58ac5f7084881fc531e0c3a538980b33490291827835e124a44ddfafddec"
+  },
+  "exit": 0,
+  "output_sha256": "0e4cf8352bf95bc867db8c4bed947530511b9062be1f3167e600f3aaf3e46b8d",
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+    "--filter",
+    "FullyQualifiedName~CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload",
+    "--results-directory",
+    "{results}",
+    "--logger",
+    "trx"
+  ],
+  "result": "PASS",
+  "count": 1,
+  "passed": 1,
+  "success_match": true,
+  "report_sha256": "15c2fa7fa67fd5ab0c2746726ec6ee51d51567e056fb7a991197bc7e0162ef41",
+  "case_results": {
+    "CASE-21": {
+      "SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+      "line": 288,
+      "sha256": "d381ca1eafbc9245c6b89b67fd769f0d457947f190b7a028a90fe59d556abac1",
+      "quote_hash": "9fe18d2b2114f8bf9ae99aafdc1f4b769ccbc77c4bd7551313c20466d9f8c236",
+      "tests": [
+        "SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload"
+      ],
+      "claims": [
+        "CLAIM-06"
+      ]
+    }
+  ],
+  "fault_results": {}
+}

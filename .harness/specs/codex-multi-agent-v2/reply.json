@@ -1,0 +1,10 @@
+{
+  "work": "codex-multi-agent-v2",
+  "revision": "43619db97f534ffef928ae401130e3e4b341be9247f9074c548b2145f5e95ac5",
+  "answers": [
+    {"id": "Q-UL-TECH-003-86b0aa6b", "source": "reply", "choice": "A", "quote": "A 核定"},
+    {"id": "Q-UL-TECH-004-aeb9ae45", "source": "reply", "choice": "A", "quote": "A 核定"},
+    {"id": "Q-UL-TECH-005-502b4659", "source": "reply", "choice": "A", "quote": "A 核定"},
+    {"id": "Q-UL-TECH-006-c2d9b7a3", "source": "reply", "choice": "A", "quote": "A 核定"}
+  ]
+}

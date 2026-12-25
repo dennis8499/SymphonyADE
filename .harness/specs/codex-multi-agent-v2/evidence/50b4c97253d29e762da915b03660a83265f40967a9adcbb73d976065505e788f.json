@@ -1,0 +1,33 @@
+{
+  "work": "codex-multi-agent-v2",
+  "subject": "54811034a60f3765103700d74ad76736869c8f261f8628c644af05e0e5ba7b0f",
+  "state": "FAIL",
+  "task": null,
+  "diagnostics": [
+    {
+      "repo": "app",
+      "path": "src/SymphonyADE.Desktop/Web/preferences.js",
+      "line": 1,
+      "column": 1,
+      "rule": "SYMBOL",
+      "level": "FAIL",
+      "tasks": [
+        "TASK-02"
+      ],
+      "reason": "缺少核定符號 Multi-Agent v2，請恢復或重新送審",
+      "id": "STATIC-6eb346b7ffee9a64fedd"
+    }
+  ],
+  "locations": {
+    "FE-01": [],
+    "BE-02": [
+      40
+    ]
+  },
+  "limits": [],
+  "scope": 4,
+  "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+  "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+  "revision": "4dcdf007586b32c17b69b005ba36648108f8ae666ac21e0eaeb49339c1201427"
+}

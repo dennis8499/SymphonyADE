@@ -1,0 +1,871 @@
+{
+  "version": 6,
+  "request": "請幫我根據 Codex Multi-Agent V2 的官方最佳實踐來建立開發計畫書\n在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援\n",
+  "source_map": [
+    {
+      "id": "SRC-1",
+      "quote": "請幫我根據 Codex Multi-Agent V2 的官方最佳實踐來建立開發計畫書\n",
+      "context": "授權範圍是建立開發計畫書，未授權產品實作。"
+    },
+    {
+      "id": "SRC-2",
+      "quote": "在 SymphonyADE 中完善 Codex CLI Multi-Agent V2 支援\n",
+      "req": [
+        "REQ-1"
+      ]
+    }
+  ],
+  "audience": "在 SymphonyADE 使用 Codex CLI 的開發者。",
+  "outcome": "開發者可明確啟用 Codex CLI Multi-Agent V2、設定每個 CLI 工作階段的子 Agent 並行上限，並在工作活動中辨識子 Agent 進度。完整開發範本仍預設關閉 V2。",
+  "non_goals": "不由 SymphonyADE 直接建立或排程子 Agent；不移植 Responses API 多代理協定；不保存子 Agent 完整對話；不改動 GitLab 派工、主任務並行限制或發佈契約。",
+  "interfaces": "沿用 WebView2 preferences.js → ConfigurationCommands → Codex CLI TOML；WorkflowLoader 組成主任務提示；Codex app-server 事件由 CodexSession 轉成 Activity，沿用 Engine、SQLite events.body 和工作台即時／歷史顯示。",
+  "risks": "Codex 公開設定參考列 features.multi_agent（stable、預設開啟）、agents.enabled 與 agents.max_concurrent_threads_per_session，但未列 features.multi_agent_v2；CLI 版本可能拒絕 V2 key 或改變 app-server child-event shape。CLI 子 Agent 共用工作目錄，平行寫入可能互相覆蓋；額外 Agent 增加 token 用量。",
+  "rollback": "若 CLI 相容性閘門不通過，保留 V2 opt-in 並顯示不支援診斷；可撤回新增的普通設定欄位和提示規則，保留 advanced TOML、原有活動 JSON 及主任務併行控制。SQLite schema 不變。",
+  "repos": [
+    {
+      "id": "app",
+      "path": ".",
+      "mode": "change",
+      "impact": "一般設定、工作提示、Codex CLI 子 Agent 事件及既有活動顯示。",
+      "baseline": {
+        "kind": "record",
+        "file": "evidence/baseline-app.md",
+        "revision": "26e7f5493287dff89b9bb2ff8496655c3cb6d09f4a689843c96ebb032edc2c6c",
+        "sha256": "a6a545b5b5cd26030a394ed0e20a593ca4027bd4d27d06a7a596dffe945d5e8c",
+        "method": "以同一工作區快照逐段查核 RunSettings、一般設定、CodexConfiguration、CodexSession、Activity/Store 與使用指南；本次不執行產品測試。",
+        "observed": "完整開發模式的 multi_agent_v2=false；UI 有 V2 開關、尚無子 Agent 上限欄位；adapter 尚無上限 key 對映；child-thread notification 先經主 thread filter；Activity JSON/SQLite history 可沿用。",
+        "reason": "本次授權是建立計畫且沒有同版 Codex CLI V2 runtime receipt；此基準只記錄來源可見現況，CLI strict-config 與實際 child event 仍由 AC-04 閘門取得。"
+      }
+    }
+  ],
+  "summary_cases": [
+    "CASE-01",
+    "CASE-02",
+    "CASE-03",
+    "CASE-04",
+    "CASE-05",
+    "CASE-06",
+    "CASE-07",
+    "CASE-08",
+    "CASE-09",
+    "CASE-10",
+    "CASE-11",
+    "CASE-12",
+    "CASE-13",
+    "CASE-14",
+    "CASE-15",
+    "CASE-16",
+    "CASE-17",
+    "CASE-18",
+    "CASE-19",
+    "CASE-20",
+    "CASE-21",
+    "CASE-22",
+    "CASE-23",
+    "CASE-24",
+    "CASE-25",
+    "CASE-26",
+    "CASE-27",
+    "CASE-28",
+    "CASE-29",
+    "CASE-30",
+    "CASE-31",
+    "CASE-32",
+    "CASE-33",
+    "CASE-34",
+    "CASE-35"
+  ],
+  "architecture": {
+    "system": {
+      "name": "SymphonyADE Codex CLI 工作階段支援",
+      "responsibility": "保存每個工作區／專案的 Codex CLI 設定，提供有界主任務提示，並將 CLI 活動呈現給開發者。"
+    },
+    "actors": [
+      {
+        "id": "ACT-01",
+        "kind": "person",
+        "name": "SymphonyADE 開發者",
+        "responsibility": "調整 Codex 執行環境設定並檢視工作進度。"
+      },
+      {
+        "id": "ACT-02",
+        "kind": "external",
+        "name": "Codex CLI app-server",
+        "responsibility": "驗證設定、執行主 Agent、派生子 Agent 並送出活動事件。"
+      }
+    ],
+    "containers": [
+      {
+        "id": "CTR-01",
+        "name": "SymphonyADE 桌面應用程式",
+        "technology": ".NET、WebView2、SQLite",
+        "responsibility": "呈現設定與工作活動，產生主任務提示並保存活動紀錄。"
+      }
+    ],
+    "components": [
+      {
+        "id": "CMP-01",
+        "container": "CTR-01",
+        "name": "執行環境設定",
+        "responsibility": "編輯 V2 opt-in 與可留白的正整數子 Agent 上限，並將 UI 數字轉成設定型別。",
+        "designs": [
+          "FE-01",
+          "BE-01",
+          "BE-04"
+        ]
+      },
+      {
+        "id": "CMP-02",
+        "container": "CTR-01",
+        "name": "工作提示組成器",
+        "responsibility": "依 V2 設定加入符合官方建議的分工規則。",
+        "designs": [
+          "BE-02"
+        ]
+      },
+      {
+        "id": "CMP-04",
+        "container": "CTR-01",
+        "name": "Codex 活動接收器與工作台",
+        "responsibility": "保留辨識到的子 Agent 生命週期事件並即時／歷史顯示。",
+        "designs": [
+          "BE-03"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "LINK-01",
+        "from": "ACT-01",
+        "to": "CMP-01",
+        "label": "讀取、編輯及儲存 Codex 執行環境設定",
+        "protocol": "WebView2 preferences.js / configurationDraft, configurationSave",
+        "claims": [
+          "CLAIM-01",
+          "CLAIM-02",
+          "CLAIM-07"
+        ],
+        "purpose": "開發者維護這個工作區或專案的 Codex CLI 設定"
+      },
+      {
+        "id": "LINK-02",
+        "from": "CMP-01",
+        "to": "ACT-02",
+        "label": "傳送作用域合併後的 TOML 設定並要求嚴格驗證",
+        "protocol": "codex app-server --strict-config",
+        "claims": [
+          "CLAIM-01",
+          "CLAIM-02",
+          "CLAIM-06",
+          "CLAIM-07"
+        ],
+        "purpose": "設定 CLI V2 與 CLI 工作階段子 Agent 上限"
+      },
+      {
+        "id": "LINK-03",
+        "from": "CMP-02",
+        "to": "ACT-02",
+        "label": "傳送依設定分流的主任務提示",
+        "protocol": "Codex CLI turn/start prompt",
+        "claims": [
+          "CLAIM-03",
+          "CLAIM-04"
+        ],
+        "dynamic": true,
+        "purpose": "交付經 scope 合併與 CLI 驗證的主任務提示"
+      },
+      {
+        "id": "LINK-04",
+        "from": "ACT-02",
+        "to": "CMP-04",
+        "label": "送出主任務及子 Agent 活動事件",
+        "protocol": "app-server JSON-RPC notification stream",
+        "claims": [
+          "CLAIM-05",
+          "CLAIM-06"
+        ],
+        "purpose": "讓主任務活動可識別 CLI 子 Agent 生命週期",
+        "dynamic": true
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "TASK-01",
+      "repo": "app",
+      "action": "先針對每個預定支援的 Codex CLI 版本，確認本專案既有 features.multi_agent、V2 flag 與 agents.max_concurrent_threads_per_session 的 strict-config 接受行為及版本化設定對映；留白與正整數各測一次。再用兩項獨立唯讀工作取得去識別化的 app-server 子 Agent 開始／完成事件樣本。若 key、語意或事件不受支援，先停止宣稱支援並記錄可辨識錯誤，不做靜默降級。",
+      "deliverable": "具 CLI 版本、公開設定對照、strict-config 結果、實際事件欄位及限制的相容性證據。",
+      "paths": [
+        "tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+        "docs/User-Guide.zh-TW.md"
+      ],
+      "depends": [],
+      "ac": [
+        "AC-04"
+      ],
+      "claims": [
+        "CLAIM-06"
+      ]
+    },
+    {
+      "id": "TASK-02",
+      "repo": "app",
+      "action": "在一般 Codex 執行環境偏好設定增加 V2 opt-in 與 agents.max_concurrent_threads_per_session 整數欄位；將 number input 的 valueAsNumber 正規化為數值 TOML，留白移除本層覆寫，只接受正 safe integer；無效值保留畫面輸入且拒絕儲存。沿用 workspace/project scope，不改變 SymphonyADE 主任務並行欄位；未支援 CLI 版本須明確回報。",
+      "deliverable": "可持久化、經 UI/設定回歸驗證並由 CLI strict-config 閘門核對的設定介面。",
+      "paths": [
+        "src/SymphonyADE.Core/RunSettings.cs",
+        "src/SymphonyADE.Desktop/ConfigurationCommands.cs",
+        "src/SymphonyADE.Desktop/Web/preferences.js",
+        "src/SymphonyADE.Agents.Codex/CodexConfiguration.cs",
+        "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+        "tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+        "tests/SymphonyADE.DesktopTests/DesktopTests.cs"
+      ],
+      "depends": [
+        "TASK-01"
+      ],
+      "ac": [
+        "AC-01",
+        "AC-04",
+        "AC-05"
+      ],
+      "claims": [
+        "CLAIM-01",
+        "CLAIM-02",
+        "CLAIM-06",
+        "CLAIM-07"
+      ]
+    },
+    {
+      "id": "TASK-03",
+      "repo": "app",
+      "action": "依有效 V2 設定調整 WorkflowLoader 的內建主任務提示。V2 關閉時保留明確要求才派工；V2 開啟時只提示主 Agent 將獨立、有界的工作分派給 CLI 子 Agent，避開小型、相依和共享寫入，等待結果並由主 Agent 整合。",
+      "deliverable": "可由設定控制且有明確安全界線的提示及單元回歸。",
+      "paths": [
+        "src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+        "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+        "docs/User-Guide.zh-TW.md"
+      ],
+      "depends": [
+        "TASK-01",
+        "TASK-02"
+      ],
+      "ac": [
+        "AC-02"
+      ],
+      "claims": [
+        "CLAIM-03",
+        "CLAIM-04"
+      ]
+    },
+    {
+      "id": "TASK-04",
+      "repo": "app",
+      "action": "依已驗證事件樣本解析 collabAgentToolCall 和 subAgentActivity；調整 child thread 過濾順序，保留可取得的子 Agent 名稱、活動種類與開始／完成狀態，送入既有 Activity kind/text。確認即時和歷史顯示同值，不保存完整子 Agent 對話。",
+      "deliverable": "不遺失 child thread 事件、可重播的精簡活動紀錄，且不需 SQLite schema migration。",
+      "paths": [
+        "src/SymphonyADE.Agents.Codex/CodexSession.cs",
+        "src/SymphonyADE.Orchestration/Engine.cs",
+        "src/SymphonyADE.Infrastructure/Store.cs",
+        "src/SymphonyADE.Desktop/Web/main.js",
+        "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+        "tests/SymphonyADE.UnitTests/EngineTests.cs",
+        "tests/SymphonyADE.DesktopTests/DesktopTests.cs"
+      ],
+      "depends": [
+        "TASK-01",
+        "TASK-02"
+      ],
+      "ac": [
+        "AC-03",
+        "AC-04"
+      ],
+      "claims": [
+        "CLAIM-05",
+        "CLAIM-06"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "TEST-01",
+      "repo": "app",
+      "ac": [
+        "AC-01"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-22",
+        "CASE-35"
+      ],
+      "kind": "auto",
+      "method": "執行 SettingsTests 單元測試，逐例檢查預設、opt-in、留白、正整數（包含高於 JavaScript MAX_SAFE_INTEGER 的 Advanced TOML 整數）、零／負數／非整數與 TOML 型別拒絕，並確認主任務併行設定不變；另以 CASE-35 檢查 V2 開啟時明確停用 agents.enabled 會在 CLI 啟動前被拒絕。產品測試先保存 Advanced TOML 原字串，再呼叫 Effective，並比較拒絕前後原字串。",
+      "threshold": "所有列名案例通過；Advanced TOML 允許正整數原值（包括高於 JavaScript MAX_SAFE_INTEGER 的整數），並在啟動工作前拒絕零、負數、非整數與字串型別；無效設定不改寫 CLI 預設。JavaScript MAX_SAFE_INTEGER 僅是 WebView 輸入型別邊界。CASE-35 的模型只驗證 agents.enabled=false 的語意值在拒絕後仍為 false；產品斷言另以字串逐字比較驗證 Advanced TOML 拒絕前後 byte-for-byte 相同。",
+  "evidence": "SettingsTests TRX、agents.enabled 語意模型結果，以及 Advanced TOML 拒絕前後原字串逐字比較結果。",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+        "--results-directory",
+        "{results}",
+        "--logger",
+        "trx"
+      ],
+      "report": "trx",
+      "minimum": 1,
+      "count": "Total tests: (\\d+)",
+      "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+      "case_tests": {
+        "CASE-01": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn"
+        ],
+        "CASE-02": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride",
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2PreservesTheExistingFeatureFlag"
+        ],
+        "CASE-03": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers"
+        ],
+        "CASE-04": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled"
+        ],
+        "CASE-05": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsZero"
+        ],
+        "CASE-06": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNegativeValues"
+        ],
+        "CASE-07": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput"
+        ],
+        "CASE-08": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism"
+        ],
+        "CASE-22": [
+          "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNumericStringInput"
+        ],
+    "CASE-35": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2RejectsExplicitlyDisabledAgentTools"
+        ]
+      },
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-01"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn",
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2CanBeEnabledWithoutChildLimitOverride",
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2PreservesTheExistingFeatureFlag"
+          ],
+          "observe": "完整開發模式預設 features.multi_agent_v2=false，勾選後只改 V2 欄位；受限模式仍關閉。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "quote": "MultiAgentV2DefaultsToOptIn"
+        },
+        {
+          "claims": [
+            "CLAIM-02"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2DefaultsToOptIn",
+            "SymphonyADE.Tests.SettingsTests.ChildAgentLimitAcceptsPositiveIntegers",
+            "SymphonyADE.Tests.SettingsTests.ChildAgentLimitIsIndependentWhenV2Disabled",
+            "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsZero",
+            "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNegativeValues",
+            "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNonIntegerInput",
+            "SymphonyADE.Tests.SettingsTests.ChildAgentLimitDoesNotChangeTaskParallelism",
+            "SymphonyADE.Tests.SettingsTests.ChildAgentLimitRejectsNumericStringInput"
+          ],
+          "observe": "TOML 留白時無本層 key 覆寫；正整數原值（包含高於 JavaScript MAX_SAFE_INTEGER 的 Advanced TOML 整數）round-trip；0、負數、小數及字串型別拒絕；global/per-project task concurrency 原值不變。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "quote": "ChildAgentLimitAcceptsPositiveIntegers"
+        },
+        {
+      "claims": [
+        "CLAIM-01"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2RejectsExplicitlyDisabledAgentTools"
+          ],
+      "observe": "模型檢查 V2=true 與明確 agents.enabled=false 衝突時拒絕且語意值仍為 false；產品測試另先保存 Advanced TOML 原字串、呼叫 Effective，並斷言拒絕前後原字串逐字相同。模型不表示原始 TOML 字串。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+      "quote": "MultiAgentV2RejectsExplicitlyDisabledAgentTools"
+        }
+      ],
+      "faults": []
+    },
+    {
+      "id": "TEST-02",
+      "repo": "app",
+      "ac": [
+        "AC-02"
+      ],
+      "cases": [
+        "CASE-09",
+        "CASE-10",
+        "CASE-11",
+        "CASE-12",
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16"
+      ],
+      "kind": "auto",
+      "method": "檢查 WorkflowLoader 產生提示內容與有效設定的組合；具名測試核對主 Agent 等待子 Agent 完成、審閱結果並整合的責任。",
+      "threshold": "全部列名案例通過；V2 開啟也不得提示派發小型、相依或共享寫入工作，並須明確提示主 Agent 等待、審閱及整合委派結果。",
+      "evidence": "SettingsTests 工作提示測試的具名輸出及對應提示片段。",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+        "--filter",
+        "FullyQualifiedName~SettingsTests",
+        "--results-directory",
+        "{results}",
+        "--logger",
+        "trx"
+      ],
+      "report": "trx",
+      "minimum": 1,
+      "count": "Total tests: (\\d+)",
+      "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+      "case_tests": {
+        "CASE-09": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled"
+        ],
+        "CASE-10": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation"
+        ],
+        "CASE-11": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites"
+        ],
+        "CASE-12": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks"
+        ],
+        "CASE-13": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent"
+        ],
+        "CASE-14": [
+          "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork"
+        ],
+        "CASE-15": [
+          "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled"
+        ],
+        "CASE-16": [
+          "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent"
+        ]
+      },
+      "runtime": [
+        {
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+          "channel": "v2_delegation_prompt_present",
+          "expected": true
+        }
+      ],
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-03"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsDependentTasks",
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2KeepsSmallTasksOnMainAgent",
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2RequiresBoundedWork",
+            "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled",
+            "SymphonyADE.Tests.SettingsTests.ExplicitSharedWriteTaskStaysOnMainAgent"
+          ],
+          "observe": "V2 關閉且未明確要求時不主動分工；V2 開啟的合格工作才提示分工；主 Agent 需等待子 Agent 結果並負責整合。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+          "quote": "MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled",
+          "failure": "涉及共享寫入"
+        },
+        {
+          "claims": [
+            "CLAIM-04"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+            "SymphonyADE.Tests.SettingsTests.ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled"
+          ],
+          "observe": "主 Agent 等待合格子 Agent 結果、審閱並整合後才回覆。",
+          "path": "tests/SymphonyADE.UnitTests/SettingsTests.cs",
+        "quote": "var observed = new[]"
+        }
+      ],
+      "faults": [
+        {
+          "id": "FAULT-03",
+          "claim": "CLAIM-03",
+          "test": "SymphonyADE.Tests.SettingsTests.MultiAgentV2AvoidsSharedWrites",
+          "path": "src/SymphonyADE.Infrastructure/WorkflowLoader.cs",
+          "old": "不要分派小型、相依或涉及共享寫入的工作。",
+          "new": "把所有小型、相依及共享寫入工作都交給子 Agent。",
+          "message": "涉及共享寫入"
+        }
+      ]
+    },
+    {
+      "id": "TEST-03",
+      "repo": "app",
+      "ac": [
+        "AC-03"
+      ],
+      "cases": [
+        "CASE-17",
+        "CASE-18",
+        "CASE-19",
+        "CASE-20"
+      ],
+      "kind": "auto",
+      "method": "以 app-server event fixture 驗證 child thread routing、開始／完成文字及 SQLite Activity JSON 寫入／重播；只核對 CodexSession 與 Engine/Store 邊界，不涵蓋 WebView 呈現。",
+      "threshold": "已核實的 child start/completion 均存為精簡 Activity 並能讀回；unknown child event 忽略；primary event 保持既有路由；無 schema migration。",
+      "evidence": "CodexCompatibilityTests、EngineTests 的逐例 TRX 與 sanitized app-server event fixture。",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+        "--filter",
+        "FullyQualifiedName~CodexCompatibilityTests|FullyQualifiedName~EngineTests",
+        "--results-directory",
+        "{results}",
+        "--logger",
+        "trx"
+      ],
+      "report": "trx",
+      "minimum": 1,
+      "count": "Total tests: (\\d+)",
+      "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+      "case_tests": {
+        "CASE-17": [
+          "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible"
+        ],
+        "CASE-18": [
+          "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible",
+          "SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads"
+        ],
+        "CASE-19": [
+          "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter"
+        ],
+        "CASE-20": [
+          "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays"
+        ]
+      },
+      "runtime": [
+        {
+          "test": "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter",
+          "channel": "child_activity_routed",
+          "expected": true
+        }
+      ],
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-05"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.CodexCompatibilityTests.V2CollabAgentStartEventIsVisible",
+            "SymphonyADE.Tests.CodexCompatibilityTests.V2SubAgentCompletionEventIsVisible",
+            "SymphonyADE.Tests.CodexCompatibilityTests.V2ChildThreadEventsSurvivePrimaryThreadFilter",
+            "SymphonyADE.Tests.CodexCompatibilityTests.UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads"
+          ],
+          "observe": "child thread 開始／完成事件不被過濾；Activity text 保留已核實名稱／種類與狀態。",
+          "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+          "quote": "V2ChildThreadEventsSurvivePrimaryThreadFilter"
+        },
+        {
+          "claims": [
+            "CLAIM-05"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.EngineTests.ChildAgentActivityPersistsAndReplays"
+          ],
+          "observe": "同一 Activity JSON 經 Store 寫入和歷史讀回後文字、種類一致。",
+          "path": "tests/SymphonyADE.UnitTests/EngineTests.cs",
+          "quote": "ChildAgentActivityPersistsAndReplays"
+        }
+      ],
+      "faults": []
+    },
+    {
+      "id": "TEST-04",
+      "repo": "app",
+      "ac": [
+        "AC-04"
+      ],
+      "cases": [
+        "CASE-21"
+      ],
+      "kind": "human",
+      "method": "對每個宣告支援的 codex --version，在隔離工作目錄中檢查既有 features.multi_agent、V2 flag、agents.max_concurrent_threads_per_session 的 TOML 組合（留白／正整數），並執行含兩個獨立唯讀工作的受控回合；保存 sanitized 開始／完成事件 JSON、threadId 關聯及版本。遇到不支援的 key 或事件時，確認有明確版本診斷且不靜默移除設定或把主任務標成 V2 成功。",
+      "threshold": "每個宣告支援版本均接受其版本化設定對映並產生可解析 child lifecycle receipt；至少一個不支援版本被明確阻擋，設定不被靜默移除。",
+      "evidence": "verification/evidence/CASE-21.md：CLI 版本、官方欄位對照、strict-config 結果、去識別化事件、觀察結果和測試人員。",
+      "argv": [],
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-06"
+          ],
+          "tests": [
+            "CASE-21"
+          ],
+          "observe": "CLI version、既有／V2 feature key 與 concurrency key 接受結果、版本化對映、child event 欄位、拒絕時的阻擋行為。"
+        }
+      ],
+      "faults": []
+    },
+    {
+      "id": "TEST-05",
+      "repo": "app",
+      "ac": [
+        "AC-05"
+      ],
+      "cases": [
+        "CASE-23",
+        "CASE-24",
+        "CASE-25",
+        "CASE-26",
+        "CASE-27",
+        "CASE-28",
+        "CASE-29",
+        "CASE-30",
+        "CASE-31",
+        "CASE-32",
+        "CASE-33"
+      ],
+      "kind": "auto",
+      "method": "以 DesktopTests 的 WebView 偏好設定表單輸入數字，核對 DOM 字串和值的正規化、configurationSave、TOML integer 型別與讀回；涵蓋空白、零、負數、小數、錯誤解析配對及安全整數上界。",
+      "threshold": "輸入 2、2.0 及最大安全整數後均以相同 numeric integer 讀回；空白移除本層 key；0、負數、小數、不配對（含高精度小數被 IEEE-754 舍入的情況）或超出安全上界的數值不得儲存，且舊設定不變。",
+      "evidence": "DesktopTests TRX、configurationSave numeric 值及設定 TOML 讀回。",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj",
+        "--filter",
+        "FullyQualifiedName~SubAgentLimit",
+        "--results-directory",
+        "{results}",
+        "--logger",
+        "trx"
+      ],
+      "report": "trx",
+      "minimum": 11,
+      "count": "Total tests: (\\d+)",
+      "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+      "case_tests": {
+        "CASE-23": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger"
+        ],
+        "CASE-24": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride"
+        ],
+        "CASE-25": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving"
+        ],
+        "CASE-26": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving"
+        ],
+        "CASE-27": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving"
+        ],
+        "CASE-28": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted"
+        ],
+        "CASE-29": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected"
+        ],
+        "CASE-30": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted"
+        ],
+        "CASE-31": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected"
+        ],
+        "CASE-32": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted"
+        ],
+        "CASE-33": [
+          "SymphonyADE.Tests.DesktopTests.SubAgentLimitRoundedFractionIsRejectedWithoutSaving"
+        ]
+      },
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-07"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitInputConvertsToInteger",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitBlankRemovesOverride",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitZeroIsRejectedWithoutSaving",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitNegativeIsRejectedWithoutSaving",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitFractionIsRejectedWithoutSaving",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitOneIsAccepted",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitMismatchedNormalizationIsRejected",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitMaxSafeIntegerIsAccepted",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitUnsafeIntegerIsRejected",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitIntegralDecimalIsAccepted",
+            "SymphonyADE.Tests.DesktopTests.SubAgentLimitRoundedFractionIsRejectedWithoutSaving"
+          ],
+          "observe": "Desktop WebView 以原始 DOM 字串和 valueAsNumber 的精確十進位等值檢查，避免 IEEE-754 把高精度小數捨入為整數；核對 configurationSave、numeric TOML integer 讀回、空白清除及拒絕後保留。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "quote": "SubAgentLimitInputConvertsToInteger"
+        }
+      ],
+      "faults": []
+    },
+    {
+      "id": "TEST-06",
+      "repo": "app",
+      "ac": [
+        "AC-03"
+      ],
+      "cases": [
+        "CASE-34"
+      ],
+      "kind": "auto",
+      "method": "在 DesktopTests 的實際 WebView2 harness 中，透過 mocked history bridge 載入子 Agent Activity，再送入同一內容的 live event；核對兩處畫面顯示相同種類、標籤和狀態。",
+      "threshold": "子 Agent Activity 在 live stream 和重新開啟的 task history 都可見，文字／種類／狀態一致，不重複或遺失。",
+      "evidence": "DesktopTests TRX 與 fixture event 的 UI 斷言。",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/SymphonyADE.DesktopTests/SymphonyADE.DesktopTests.csproj",
+        "--filter",
+        "FullyQualifiedName~ChildAgentActivityRendersLiveAndFromHistory",
+        "--results-directory",
+        "{results}",
+        "--logger",
+        "trx"
+      ],
+      "report": "trx",
+      "minimum": 1,
+      "count": "Total tests: (\\d+)",
+      "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+      "case_tests": {
+        "CASE-34": [
+          "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory"
+        ]
+      },
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-05"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.DesktopTests.ChildAgentActivityRendersLiveAndFromHistory"
+          ],
+          "observe": "mocked history bridge 與 live WebView event 顯示相同子 Agent Activity 種類、簡短標籤和狀態。",
+          "path": "tests/SymphonyADE.DesktopTests/DesktopTests.cs",
+          "quote": "ChildAgentActivityRendersLiveAndFromHistory"
+        }
+      ],
+      "faults": []
+    },
+    {
+      "id": "TEST-07",
+      "repo": "app",
+      "ac": [
+        "AC-04"
+      ],
+      "cases": [
+        "CASE-21"
+      ],
+      "kind": "auto",
+      "method": "以 strict-config refusal 與版本 fixture 核對未知設定診斷的版本、欄位名稱與遮蔽，並固定 V2 只允許已有 child lifecycle receipt 的 0.179.0。",
+      "threshold": "診斷包含 CLI 版本與可辨識拒絕原因；unknown field 只回報欄位名；0.179.0 通過版本閘門、0.180.0 被拒絕。",
+      "evidence": "CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload 的 TRX。",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/SymphonyADE.UnitTests/SymphonyADE.UnitTests.csproj",
+        "--filter",
+        "FullyQualifiedName~CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload",
+        "--results-directory",
+        "{results}",
+        "--logger",
+        "trx"
+      ],
+      "report": "trx",
+      "minimum": 1,
+      "count": "Total tests: (\\d+)",
+      "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+      "case_tests": {
+        "CASE-21": [
+          "SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload"
+        ]
+      },
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-06"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.CodexCompatibilityTests.StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload"
+          ],
+          "observe": "strict-config refusal diagnostics identify the CLI version and safe reason without raw config values or paths.",
+          "path": "tests/SymphonyADE.UnitTests/CodexCompatibilityTests.cs",
+          "quote": "StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload"
+        }
+      ],
+      "faults": []
+    },
+    {
+      "id": "TEST-08",
+      "repo": "app",
+      "ac": [
+        "AC-04"
+      ],
+      "cases": [
+        "CASE-21"
+      ],
+      "kind": "auto",
+      "method": "先設定 ADE_TEST_CODEX=1，再用 installed Codex CLI 直接呼叫 CodexSession.Validate；檢查 V2=true／legacy=false／limit=2、V2=false／limit=2 及 unknown-field refusal。Start 對 ValidateMultiAgentSettingsForRun 的呼叫由 C4 code review 核對。",
+      "threshold": "CLI 0.179.0 strict-config 接受 V2 與 cap-only 組合；unknown field 拒絕訊息含 CLI 版本與欄位名。此項實測 validation helper，實際 Start 呼叫由 C4 code review 核對。",
+      "evidence": "在 ADE_TEST_CODEX=1 下執行 CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions 的 TRX。",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/SymphonyADE.IntegrationTests/SymphonyADE.IntegrationTests.csproj",
+        "--filter",
+        "FullyQualifiedName~CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions",
+        "--results-directory",
+        "{results}",
+        "--logger",
+        "trx"
+      ],
+      "report": "trx",
+      "minimum": 1,
+      "count": "Total tests: (\\d+)",
+      "success": "(?m)\\bPassed:\\s*[1-9]\\d*",
+      "case_tests": {
+        "CASE-21": [
+          "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions"
+        ]
+      },
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-06"
+          ],
+          "tests": [
+            "SymphonyADE.Tests.CodexTests.InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions"
+          ],
+          "observe": "安裝中的 CLI 接受獨立 legacy/V2 flags 與子 Agent 上限；未知欄位回傳版本化拒絕原因。",
+          "path": "tests/SymphonyADE.IntegrationTests/CodexTests.cs",
+          "quote": "InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions"
+        }
+      ],
+      "faults": []
+    }
+  ],
+  "guard_version": 1,
+  "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee"
+}
