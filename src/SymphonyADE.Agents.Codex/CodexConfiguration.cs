@@ -9,6 +9,7 @@ public sealed record CodexModelCatalog(CodexModel[] Models, string? LocalModel, 
 
 public sealed partial class CodexSession
 {
+    static readonly string[] SupportedMultiAgentV2Versions = ["0.179.0"];
     static readonly object ClientInfo = new
     {
         name = "symphonyade", title = "SymphonyADE",
@@ -44,24 +45,69 @@ public sealed partial class CodexSession
         process.StandardInput.Close();
         using var stop = ct.Register(() => { try { process.Kill(true); } catch (InvalidOperationException) { } });
         var output = process.StandardOutput.ReadToEndAsync(ct);
-        var error = process.StandardError.BaseStream.CopyToAsync(Stream.Null, ct);
+        var error = process.StandardError.ReadToEndAsync(ct);
         await Task.WhenAll(output, error, process.WaitForExitAsync(ct));
         if (process.ExitCode == 0)
         {
             var startup = JsonNode.Parse(await output);
-            CheckRequirements(resolved ?? settings.Effective(), startup?["configRequirements"]);
+            var effective = resolved ?? settings.Effective();
+            CheckRequirements(effective, startup?["configRequirements"]);
+            if (effective["features"]?["multi_agent_v2"]?.GetValue<bool>() == true)
+                EnsureSupportedMultiAgentV2Version(await ReadCliVersion(cwd, settings, ct));
             return;
         }
-        var message = "Codex 無法接受這份設定，請核對版本、欄位及管理政策。";
-        // Report schema diagnostics, never include values or raw config.
+        var version = await ReadCliVersion(cwd, settings, ct);
+        throw new InvalidDataException(DescribeStrictConfigFailure(
+            version, process.ExitCode, await output, await error));
+    }
+
+    static async Task<string> ReadCliVersion(string cwd, RunSettings settings, CancellationToken ct)
+    {
+        var info = ProcessInfo(cwd, settings);
+        info.ArgumentList.Add("--version");
+        using var process = Process.Start(info)!;
+        process.StandardInput.Close();
+        var output = process.StandardOutput.ReadToEndAsync(ct);
+        var error = process.StandardError.ReadToEndAsync(ct);
+        await Task.WhenAll(output, error, process.WaitForExitAsync(ct));
+        var match = System.Text.RegularExpressions.Regex.Match(
+            (await output) + " " + (await error), @"\b\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?\b");
+        return match.Success ? match.Value : "未知版本";
+    }
+
+    internal static void EnsureSupportedMultiAgentV2Version(string version)
+    {
+        if (!SupportedMultiAgentV2Versions.Contains(version, StringComparer.Ordinal))
+            throw new InvalidDataException($"Codex CLI {version} 尚未通過 Multi-Agent V2 事件相容性驗證。已驗證版本：{string.Join("、", SupportedMultiAgentV2Versions)}。請更新 SymphonyADE 或關閉 V2。");
+    }
+
+    internal static string DescribeStrictConfigFailure(string version, int exitCode, string output, string error)
+    {
+        var prefix = version == "未知版本" ? "Codex CLI" : "Codex CLI " + version;
+        var message = prefix + " 無法接受這份設定，已停止執行。";
         try
         {
-            var detail = JsonNode.Parse(await output)?["error"]?["data"]?["detail"]?.ToString() ?? "";
-            var match = System.Text.RegularExpressions.Regex.Match(detail, @"(?:unknown|duplicate|missing) field .([a-zA-Z0-9_.-]+)");
-            if (match.Success) message += " 請檢查 " + match.Groups[1].Value;
+            var detail = JsonNode.Parse(output)?["error"]?["data"]?["detail"]?.ToString() ?? "";
+            var field = System.Text.RegularExpressions.Regex.Match(
+                detail, @"(?:unknown|duplicate|missing)(?: configuration)? field[^a-zA-Z0-9_.-]*([a-zA-Z0-9_.-]+)");
+            if (field.Success) return message + " 不接受設定欄位 " + field.Groups[1].Value + "。";
+            if (detail.Length > 0) return message + " 設定欄位或管理政策驗證未通過。";
         }
         catch (System.Text.Json.JsonException) { }
-        throw new InvalidDataException(message);
+
+        var option = System.Text.RegularExpressions.Regex.Match(error,
+            @"(?i)(?:unexpected argument|unrecognized option|unknown option).*?(--[a-zA-Z0-9-]+)");
+        if (option.Success) return message + " 此版本不支援參數 " + option.Groups[1].Value + "。";
+        return message + $" strict-config 驗證失敗（結束代碼 {exitCode}）。";
+    }
+
+    internal async Task ValidateMultiAgentSettingsForRun(string cwd, CancellationToken ct)
+    {
+        var effective = ExecutionPolicy ?? settings.Effective();
+        var v2Enabled = effective["features"]?["multi_agent_v2"]?.GetValue<bool>() == true;
+        var childAgentLimit = effective["agents"]?["max_concurrent_threads_per_session"];
+        if (v2Enabled || childAgentLimit is not null)
+            await Validate(cwd, settings, ct, ExecutionPolicy);
     }
 
     internal static void CheckRequirements(JsonObject config, JsonNode? requirements)

@@ -31,6 +31,7 @@ public sealed class EngineTests
         public bool ExceedOnce;
         public CodexState? AfterRunFailure;
         public CodexReadiness? OnConnect;
+        public AgentEvent[] AgentEvents = [];
         public Engine Create(ICodexEnvironmentService? environment = null) => new(Config, this, this, this, this, this, settings =>
         {
             Sessions.Add(settings);
@@ -115,6 +116,7 @@ public sealed class EngineTests
                 if (f.OnConnect != null) EnvironmentChecked?.Invoke(f.OnConnect);
                 f.Threads.Add(thread);
                 receive(new("thread", thread ?? "new-thread"));
+                foreach (var item in f.AgentEvents) receive(item);
                 if (f.KeepRunning) await Task.Delay(Timeout.Infinite, ct);
                 if (f.ExceedOnce)
                 {
@@ -193,6 +195,34 @@ public sealed class EngineTests
         Assert.Empty(fresh.History);
         Assert.Equal(1, f.Discards);
         Assert.Equal(0, f.Pushes + f.Posts);
+    }
+
+    [Fact]
+    public async Task ChildAgentActivityPersistsAndReplays()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "symphonyade-child-activity-" + Guid.NewGuid().ToString("N"));
+        var f = new Fake { AgentEvents = [new("tool", "子 Agent · subAgentActivity · completed · 已完成")] };
+        var config = f.Config with { Root = root, Projects = [new(11)] };
+        const string text = "子 Agent · subAgentActivity · completed · 已完成";
+        var live = new List<AgentEvent>();
+        try
+        {
+            await using (var engine = new Engine(config, f, f, f, new Store(config, root), f,
+                _ => new Agent(f), _ => false, f.Time))
+            {
+                engine.Event = (_, item) => { lock (live) live.Add(item); };
+                await engine.Refresh();
+                engine.Enqueue("11:13", "", "main");
+                await Until(() => { lock (live) return live.Any(item => item.Kind == "tool" && item.Text == text); });
+                await engine.Stop("11:13");
+                Assert.Contains(engine.History("11:13"), item => item.Kind == "tool" && item.Text == text);
+            }
+            using var reopened = new Store(config, root);
+            var replayed = Assert.Single(reopened.Read("11:13"), item => item.Kind == "tool" && item.Text == text);
+            Assert.Equal("tool", replayed.Kind);
+            Assert.Equal(text, replayed.Text);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
     [Fact]

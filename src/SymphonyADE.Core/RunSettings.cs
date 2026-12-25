@@ -111,6 +111,16 @@ public sealed record RunSettings(string Executable, Overrides? Workspace = null,
         var obj = Parse(Restricted);
         Merge(obj, Parse(Workspace?.Toml));
         Merge(obj, Parse(Project?.Toml));
+        if (obj["features"]?["multi_agent_v2"]?.GetValue<bool>() == true &&
+            obj["agents"]?["enabled"] is JsonValue enabled &&
+            enabled.TryGetValue<bool>(out var agentToolsEnabled) && !agentToolsEnabled)
+            throw new InvalidDataException("Multi-Agent V2 需要 agents.enabled=true；目前設定已停用子 Agent 工具。請啟用 agents.enabled 或關閉 V2。");
+        if (obj["agents"] is JsonObject agents &&
+            agents.TryGetPropertyValue("max_concurrent_threads_per_session", out var childAgentLimit) &&
+            childAgentLimit is not null &&
+            (childAgentLimit is not JsonValue limitValue || !limitValue.TryGetValue<long>(out var limit) ||
+             limit < 1))
+            throw new InvalidDataException("子 Agent 並行上限必須是正整數，或留白沿用 CLI 預設。");
         if (obj.Any(p => p.Key is "forced_chatgpt_workspace_id" or "forced_login_method" or "cli_auth_credentials_store" or "chatgpt_base_url"))
             throw new InvalidDataException("請在 Codex CLI 或企業管理政策中設定登入方式與工作區。");
         if (obj["default_permissions"] is { } profile && string.IsNullOrWhiteSpace(profile.GetValue<string>()))

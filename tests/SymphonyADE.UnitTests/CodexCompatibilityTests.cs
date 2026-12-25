@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Runtime.CompilerServices;
 
 namespace SymphonyADE.Tests;
 
@@ -9,6 +10,17 @@ public class CodexCompatibilityTests
     static JsonObject Resolve(string rules, string? text = null, PermissionChoice[]? profiles = null)
         => CodexPolicy.Resolve(new RunSettings("", new(text ?? RunSettings.Development)).Effective(),
             Json(rules), null, profiles, new(), []);
+    static void RecordRuntime(string channel, bool observed, [CallerMemberName] string method = "")
+    {
+        var path = Environment.GetEnvironmentVariable("HARNESS_RUNTIME");
+        if (string.IsNullOrWhiteSpace(path)) return;
+        var run = Directory.GetParent(path)?.Parent;
+        if (Path.GetFileName(path) != "runtime.json" || run is null ||
+            !run.Name.StartsWith("harness-pyc-", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Harness runtime output path is invalid.");
+        var test = $"{typeof(CodexCompatibilityTests).FullName}.{method}";
+        File.WriteAllText(path, JsonSerializer.Serialize(new[] { new { test, channel, observed } }));
+    }
 
     [Theory]
     [InlineData("free")]
@@ -204,6 +216,93 @@ public class CodexCompatibilityTests
             Assert.Equal(CodexState.PolicyBlocked, Assert.IsType<CodexBlockedException>(failure).State);
         }
         Assert.IsNotType<CodexBlockedException>(CodexSession.RequestFailure(Json("""{"message":"unable to read usage limits"}""")));
+    }
+
+    [Fact]
+    public void V2CollabAgentStartEventIsVisible()
+    {
+        var data = Json("""
+            {"threadId":"child-thread","item":{"id":"item-1","type":"collabAgentToolCall","tool":"spawnAgent",
+             "receiverThreadIds":["child-thread"],"senderThreadId":"primary-thread","agentsStates":{},"status":"inProgress",
+             "prompt":"private-prompt-420"}}
+            """);
+        var activity = CodexSession.ReadAgentActivity("primary-thread", "item/started", data);
+        Assert.Equal("tool", activity?.Kind);
+        Assert.Contains("collabAgentToolCall", activity?.Text);
+        Assert.Contains("spawnAgent", activity?.Text);
+        Assert.Contains("執行中", activity?.Text);
+        Assert.DoesNotContain("private-prompt-420", activity?.Text);
+    }
+
+    [Fact]
+    public void V2SubAgentCompletionEventIsVisible()
+    {
+        var data = Json("""
+            {"threadId":"child-thread","item":{"id":"item-2","type":"subAgentActivity","agentPath":"private-path-420",
+             "agentThreadId":"child-thread","kind":"completed"}}
+            """);
+        var activity = CodexSession.ReadAgentActivity("primary-thread", "item/completed", data);
+        Assert.Equal("tool", activity?.Kind);
+        Assert.Contains("subAgentActivity", activity?.Text);
+        Assert.Contains("completed", activity?.Text);
+        Assert.Contains("已完成", activity?.Text);
+        Assert.DoesNotContain("private-path-420", activity?.Text);
+    }
+
+    [Fact]
+    public void V2ChildThreadEventsSurvivePrimaryThreadFilter()
+    {
+        var child = Json("""{"threadId":"child-thread","item":{"type":"subAgentActivity","kind":"started"}}""");
+        var unknown = Json("""{"threadId":"child-thread","item":{"type":"agentMessage","text":"private message"}}""");
+        var primary = Json("""{"threadId":"primary-thread","item":{"type":"webSearch"}}""");
+        var received = new List<AgentEvent>();
+        var routed = CodexSession.TryRouteChildActivity("primary-thread", "item/started", child, received.Add);
+        var observed = routed && received.Count == 1 && received[0].Text.Contains("已開始", StringComparison.Ordinal);
+        RecordRuntime("child_activity_routed", observed);
+        Assert.True(routed);
+        Assert.Contains("已開始", Assert.Single(received).Text);
+        Assert.True(CodexSession.TryRouteChildActivity("primary-thread", "item/started", unknown, received.Add));
+        Assert.Single(received);
+        Assert.False(CodexSession.TryRouteChildActivity("primary-thread", "item/started", primary, received.Add));
+        Assert.Contains("網頁搜尋", CodexSession.ReadAgentActivity("primary-thread", "item/started", primary)?.Text);
+        Assert.Null(CodexSession.ReadAgentActivity("primary-thread", "item/agentMessage/delta", child));
+    }
+
+    [Fact]
+    public void UnknownV2LifecycleValuesRemainVisibleWithoutExposingPayloads()
+    {
+        var tool = Json("""{"threadId":"child-thread","item":{"type":"collabAgentToolCall","tool":"future-operation-secret","status":"future-state-secret"}}""");
+        var activity = CodexSession.ReadAgentActivity("primary-thread", "item/started", tool);
+        Assert.Contains("未知操作", activity?.Text);
+        Assert.Contains("狀態未識別", activity?.Text);
+        Assert.DoesNotContain("future-operation-secret", activity?.Text);
+        Assert.DoesNotContain("future-state-secret", activity?.Text);
+
+        var kind = Json("""{"threadId":"child-thread","item":{"type":"subAgentActivity","kind":"future-kind-secret"}}""");
+        var kindActivity = CodexSession.ReadAgentActivity("primary-thread", "item/completed", kind);
+        Assert.Contains("狀態未識別", kindActivity?.Text);
+        Assert.DoesNotContain("future-kind-secret", kindActivity?.Text);
+    }
+
+    [Fact]
+    public void StrictConfigFailureNamesCliVersionAndReadableReasonWithoutRawPayload()
+    {
+        CodexSession.EnsureSupportedMultiAgentV2Version("0.179.0");
+        var unverified = Assert.Throws<InvalidDataException>(() =>
+            CodexSession.EnsureSupportedMultiAgentV2Version("0.180.0"));
+        Assert.Contains("0.180.0", unverified.Message);
+        Assert.Contains("0.179.0", unverified.Message);
+
+        var argument = CodexSession.DescribeStrictConfigFailure("0.136.0", 2, "",
+            "error: unexpected argument '--print-startup-config'");
+        Assert.Contains("Codex CLI 0.136.0", argument);
+        Assert.Contains("不支援參數 --print-startup-config", argument);
+
+        var field = CodexSession.DescribeStrictConfigFailure("0.179.0", 1,
+            """{"error":{"data":{"detail":"unknown field `features.multi_agent_v2` value `private-value` at C:\\private\\config.toml"}}}""", "");
+        Assert.Contains("features.multi_agent_v2", field);
+        Assert.DoesNotContain("private-value", field);
+        Assert.DoesNotContain("C:\\private", field);
     }
 
     [Fact]

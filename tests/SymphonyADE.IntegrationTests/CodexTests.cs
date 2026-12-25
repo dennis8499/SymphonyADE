@@ -87,18 +87,33 @@ public class CodexTests
     }
 
     [LocalCodex]
-    public async Task InstalledCliValidatesBothPresetsAndRejectsUnknownOptions()
+    public async Task InstalledCliValidatesPresetsAndV2OverridesAndRejectsUnknownOptions()
     {
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         string cwd = Path.GetTempPath();
         await CodexSession.Validate(cwd, new(""), limit.Token);
         await CodexSession.Validate(cwd, new("", new(RunSettings.Development)), limit.Token);
-        await Assert.ThrowsAsync<InvalidDataException>(() => CodexSession.Validate(cwd, new("", new("unknown_ade_option=true")), limit.Token));
-        await using var inspector = new CodexSession("");
-        var data = JsonSerializer.SerializeToNode(await inspector.Inspect(cwd, limit.Token))!;
-        Assert.NotEmpty(data["version"]!.ToString());
-        Assert.NotNull(data["skills"]);
-        Assert.NotNull(data["plugins"]);
+        await CodexSession.Validate(cwd, new("", new("""
+            [features]
+            multi_agent_v2 = true
+            """)), limit.Token);
+        await CodexSession.Validate(cwd, new("", new("""
+            [features]
+            multi_agent = false
+            multi_agent_v2 = true
+            [agents]
+            max_concurrent_threads_per_session = 2
+            """)), limit.Token);
+        await CodexSession.Validate(cwd, new("", new("""
+            [features]
+            multi_agent_v2 = false
+            [agents]
+            max_concurrent_threads_per_session = 2
+            """)), limit.Token);
+        var rejected = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            CodexSession.Validate(cwd, new("", new("unknown_ade_option=true")), limit.Token));
+        Assert.Contains("Codex CLI", rejected.Message);
+        Assert.Contains("unknown_ade_option", rejected.Message);
     }
 
     [LocalCodex]
@@ -167,6 +182,9 @@ public class CodexTests
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(50));
         await using var inspector = new CodexSession("");
         var info = JsonSerializer.SerializeToNode(await inspector.Inspect(Path.GetTempPath(), limit.Token))!;
+        Assert.NotEmpty(info["version"]!.ToString());
+        Assert.NotNull(info["skills"]);
+        Assert.NotNull(info["plugins"]);
         string disabled = string.Join("\n", info["mcp"]!.AsArray().Select(m => $"mcp_servers.{RunSettings.Literal(m)}.enabled=false"));
         const string server = """
             while ($line = [Console]::ReadLine()) {

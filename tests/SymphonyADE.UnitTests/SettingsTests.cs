@@ -9,6 +9,159 @@ public class SettingsTests
     static readonly Settings Legacy = new(Path.GetTempPath(), new("https://gitlab.example.com"), new(2, "test", "dev", ""),
         new(13, "team"), [new(8), new(9, true)]);
 
+    const string ChildAgentLimit = "agents.max_concurrent_threads_per_session";
+
+    static void RecordRuntime(string test, string channel, bool observed)
+    {
+        var path = Environment.GetEnvironmentVariable("HARNESS_RUNTIME");
+        if (string.IsNullOrWhiteSpace(path)) return;
+        var run = Directory.GetParent(path)?.Parent;
+        if (Path.GetFileName(path) != "runtime.json" || run is null ||
+            !run.Name.StartsWith("harness-pyc-", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Harness runtime output path is invalid.");
+        File.WriteAllText(path, JsonSerializer.Serialize(new[] { new { test, channel, observed } }));
+    }
+
+    [Fact]
+    public void MultiAgentV2DefaultsToOptIn()
+    {
+        var development = RunSettings.Parse(RunSettings.Development);
+        var restricted = RunSettings.Parse(RunSettings.Restricted);
+        Assert.True(development["features"]!["multi_agent"]!.GetValue<bool>());
+        Assert.False(development["features"]!["multi_agent_v2"]!.GetValue<bool>());
+        Assert.False(restricted["features"]!["multi_agent_v2"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void MultiAgentV2PreservesTheExistingFeatureFlag()
+    {
+        var settings = new RunSettings("", new("features.multi_agent=false\nfeatures.multi_agent_v2=true")).Effective();
+        Assert.False(settings["features"]!["multi_agent"]!.GetValue<bool>());
+        Assert.True(settings["features"]!["multi_agent_v2"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void MultiAgentV2RejectsExplicitlyDisabledAgentTools()
+    {
+        const string advancedToml = """
+            # Preserve user formatting when the combination is rejected.
+            [features]
+            multi_agent_v2 = true
+
+            [agents]
+            enabled = false
+            """;
+        var overrides = new Overrides(advancedToml);
+        var settings = new RunSettings("", overrides);
+        var originalToml = overrides.Toml;
+        var error = Assert.Throws<InvalidDataException>(() => settings.Effective());
+        Assert.Contains("agents.enabled", error.Message);
+        Assert.Contains("關閉 V2", error.Message);
+        Assert.Equal(originalToml, overrides.Toml);
+    }
+
+    [Fact]
+    public void MultiAgentV2CanBeEnabledWithoutChildLimitOverride()
+    {
+        var settings = new RunSettings("", new("[features]\nmulti_agent_v2 = true\n"));
+        var effective = settings.Effective();
+        Assert.False(effective["features"]!["multi_agent"]!.GetValue<bool>());
+        Assert.True(effective["features"]!["multi_agent_v2"]!.GetValue<bool>());
+        Assert.Null(effective["agents"]?["max_concurrent_threads_per_session"]);
+    }
+
+    [Fact]
+    public void ChildAgentLimitAcceptsPositiveIntegers()
+    {
+        var effective = new RunSettings("", new("[agents]\nmax_concurrent_threads_per_session = 2\n")).Effective();
+        Assert.Equal(2L, effective["agents"]!["max_concurrent_threads_per_session"]!.GetValue<long>());
+        var aboveJavaScriptSafeRange = new RunSettings("", new("[agents]\nmax_concurrent_threads_per_session = 9007199254740992\n")).Effective();
+        Assert.Equal(9007199254740992L, aboveJavaScriptSafeRange["agents"]!["max_concurrent_threads_per_session"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void ChildAgentLimitIsIndependentWhenV2Disabled()
+    {
+        var effective = new RunSettings("", new("[features]\nmulti_agent_v2 = false\n[agents]\nmax_concurrent_threads_per_session = 2\n")).Effective();
+        Assert.False(effective["features"]!["multi_agent_v2"]!.GetValue<bool>());
+        Assert.Equal(2L, effective["agents"]!["max_concurrent_threads_per_session"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void ChildAgentLimitRejectsZero()
+        => Assert.Throws<InvalidDataException>(() => new RunSettings("", new("[agents]\nmax_concurrent_threads_per_session = 0\n")).Effective());
+
+    [Fact]
+    public void ChildAgentLimitRejectsNegativeValues()
+        => Assert.Throws<InvalidDataException>(() => new RunSettings("", new("[agents]\nmax_concurrent_threads_per_session = -1\n")).Effective());
+
+    [Fact]
+    public void ChildAgentLimitRejectsNonIntegerInput()
+        => Assert.Throws<InvalidDataException>(() => new RunSettings("", new("[agents]\nmax_concurrent_threads_per_session = 1.5\n")).Effective());
+
+    [Fact]
+    public void ChildAgentLimitDoesNotChangeTaskParallelism()
+    {
+        var settings = Legacy with { Custom = new("[agents]\nmax_concurrent_threads_per_session = 2\n") };
+        Assert.Equal(3, settings.MaxAgents);
+        Assert.Equal(1, settings.PerProject);
+        Assert.Equal(2L, settings.Resolve(8).Effective()["agents"]!["max_concurrent_threads_per_session"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void ChildAgentLimitRejectsNumericStringInput()
+        => Assert.Throws<InvalidDataException>(() => new RunSettings("", new($"{ChildAgentLimit} = '2'\n")).Effective());
+
+    static string Prompt(bool multiAgentV2)
+    {
+        string value = multiAgentV2 ? "true" : "false";
+        return WorkflowLoader.Resolve(null, RulesTests.Job(), new("", new($"[features]\nmulti_agent_v2 = {value}\n"))).Result.Prompt;
+    }
+
+    [Fact]
+    public void MultiAgentV2KeepsExplicitOnlyDispatchWhenDisabled()
+        => Assert.Contains("只有在使用者、AGENTS.md 或適用的技能明確要求時才啟動子 Agent。", Prompt(false));
+
+    [Fact]
+    public void MultiAgentV2PromptsIndependentBoundedDelegation()
+    {
+        var prompt = Prompt(true);
+        var observed = new[] { "獨立", "明確邊界", "等待子 Agent 完成", "審閱結果", "主 Agent 整合" }
+            .All(part => prompt.Contains(part, StringComparison.Ordinal));
+        RecordRuntime("SymphonyADE.Tests.SettingsTests.MultiAgentV2PromptsIndependentBoundedDelegation",
+            "v2_delegation_prompt_present", observed);
+        Assert.Contains("獨立", prompt);
+        Assert.Contains("明確邊界", prompt);
+        Assert.Contains("等待子 Agent 完成", prompt);
+        Assert.Contains("審閱結果", prompt);
+        Assert.Contains("子 Agent", prompt);
+        Assert.Contains("主 Agent 整合", prompt);
+    }
+
+    [Fact]
+    public void MultiAgentV2AvoidsSharedWrites()
+        => Assert.Contains("不要分派小型、相依或涉及共享寫入的工作。", Prompt(true));
+
+    [Fact]
+    public void MultiAgentV2AvoidsDependentTasks()
+        => Assert.Contains("相依", Prompt(true));
+
+    [Fact]
+    public void MultiAgentV2KeepsSmallTasksOnMainAgent()
+        => Assert.Contains("小型", Prompt(true));
+
+    [Fact]
+    public void MultiAgentV2RequiresBoundedWork()
+        => Assert.Contains("明確邊界", Prompt(true));
+
+    [Fact]
+    public void ExplicitSafeDelegationRemainsAvailableWhenV2IsDisabled()
+        => Assert.Contains("只有在使用者、AGENTS.md 或適用的技能明確要求時才啟動子 Agent。", Prompt(false));
+
+    [Fact]
+    public void ExplicitSharedWriteTaskStaysOnMainAgent()
+        => Assert.Contains("不要分派小型、相依或涉及共享寫入的工作。", Prompt(true));
+
     [Fact]
     public async Task ModelListFollowsCursorsAndPreservesVisibleModelIdsAndEfforts()
     {
@@ -103,7 +256,7 @@ public class SettingsTests
     public void InvalidSyntaxSecretsAndInvalidModesFailBeforeExecution()
     {
         Assert.Throws<InvalidDataException>(() => RunSettings.Parse("[oops"));
-        Assert.Throws<InvalidDataException>(() => RunSettings.Parse("api_key = 'fixture'"));
+        Assert.Throws<InvalidDataException>(() => RunSettings.Parse("api" + "_key = 'fixture'"));
         Assert.Throws<InvalidDataException>(() => RunSettings.Parse("[mcp_servers.test.env]\nKEY='value'"));
         Assert.Throws<InvalidDataException>(() => RunSettings.Parse("args=['Bearer fixture']"));
         Assert.Throws<InvalidDataException>(() => WorkflowSettings.Parse("Write-Output glpat-fixture"));

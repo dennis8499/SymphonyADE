@@ -1,6 +1,28 @@
 import './preferences.css'
 import { templateStudio } from './templates.js'
 
+const childAgentLimitKey = 'agents.max_concurrent_threads_per_session'
+const maxSafeInteger = 9_007_199_254_740_991n
+
+export function normalizePositiveSafeInteger(raw, parsed, badInput = false) {
+  if (badInput) return undefined
+  if (raw === '') return null
+  const match = /^([+-]?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(raw)
+  if (!match || !Number.isFinite(parsed)) return undefined
+  const exponent = Number(match[4] || 0)
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 64 || match[1] === '-') return undefined
+  let value = BigInt(match[2] + (match[3] || ''))
+  const scale = (match[3]?.length || 0) - exponent
+  if (scale > 0) {
+    const divisor = 10n ** BigInt(scale)
+    if (value % divisor !== 0n) return undefined
+    value /= divisor
+  } else if (scale < 0) value *= 10n ** BigInt(-scale)
+  if (value < 1n || value > maxSafeInteger) return undefined
+  const normalized = Number(value)
+  return normalized === parsed ? normalized : undefined
+}
+
 const tabs = [
   ['general', '一般設定', 'Settings2'],
   ['runtime', 'Codex 執行環境', 'Terminal'],
@@ -49,7 +71,8 @@ const tools = [
   ],
   ['features.hooks', 'Codex Hooks', '依 Codex 信任狀態執行，與工作流程腳本分開。', true],
   ['features.multi_agent', '子 Agent', '依明確指示分工，使用額外模型用量。', true],
-  ['features.multi_agent_v2', 'Multi-Agent v2', '啟用本機 CLI 的新版子 Agent 功能。', true],
+  ['features.multi_agent_v2', 'Multi-Agent v2', '啟用本機 Codex CLI Multi-Agent V2 的新版子 Agent 功能。', true],
+  [childAgentLimitKey, '子 Agent 並行上限', '限制每個 Codex CLI 工作階段的子 Agent thread 數。', null],
 ]
 const hookNames = { after_create: '建立工作目錄後', before_run: '執行前', after_run: '執行後', before_remove: '清理前' }
 const get = (o, path) => path.split('.').reduce((a, p) => a?.[p], o)
@@ -290,6 +313,15 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       ? option('', first, local === undefined || typeof local === 'object' ? '' : local) +
         Object.entries(values).map(([v, l]) => option(v, l, String(local))).join('')
       : ''
+    if (key === childAgentLimitKey)
+      return `<div class="prefEntry">
+       <div><b>${title}</b> <small class="origin">${origin}</small><small>${hint}</small></div>
+       <div><div class="row">
+        <input type="number" min="1" max="9007199254740991" step="1" inputmode="numeric" data-option="${key}"
+          aria-label="${title}" placeholder="沿用 CLI 預設" value="${esc(local ?? '')}">
+        <button type="button" class="plain small" data-reset="${key}" title="恢復繼承" aria-label="重設${title}" ${local === undefined ? 'disabled' : ''}>${ico('RotateCcw', 15)}</button>
+       </div><small>留白會移除此層覆寫，沿用上層設定或 CLI 預設。</small></div>
+      </div>`
     return `<div class="prefEntry">
      <div><b>${title}</b> <small class="origin">${origin}</small><small>${hint}</small>
        ${lock ? `<small class="policyLock">${ico('LockKeyhole', 13)} ${esc(lock)}</small>` : ''}</div>
@@ -428,9 +460,11 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
   }
 
   let changed = false
+  let childAgentLimitChanged = false
   async function render() {
     dispose()
     changed = false
+    childAgentLimitChanged = false
     nav
       .querySelectorAll('[data-tab]')
       .forEach((b) => (b.className = b.dataset.tab === (page === 'diff' ? 'advanced' : page) ? 'selected' : 'plain'))
@@ -467,8 +501,19 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     }
   }
   async function flush() {
-    if (!changed) return
-    if (page === 'runtime') await load({ edit: { name: 'model', value: $('customModel').value.trim() || null } })
+    if (!changed && !childAgentLimitChanged) return
+    if (childAgentLimitChanged) {
+      const input = panel.querySelector(`[data-option="${childAgentLimitKey}"]`)
+      const value = normalizePositiveSafeInteger(input.value, input.valueAsNumber, input.validity.badInput)
+      if (value === undefined) {
+        input.setCustomValidity('請輸入安全範圍內的正整數，或留白沿用 CLI 預設。')
+        throw new Error('子 Agent 並行上限必須是正整數。')
+      }
+      input.setCustomValidity('')
+      await load({ edit: { name: childAgentLimitKey, value } })
+      childAgentLimitChanged = false
+    }
+    if (page === 'runtime' && changed) await load({ edit: { name: 'model', value: $('customModel').value.trim() || null } })
     if (page === 'advanced') await load({ draft: { ...data.draft, [section]: buffer.value() } })
     if (page === 'workflow') await load({ form: workflowInput() })
     changed = false
@@ -533,6 +578,11 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
     if (next) perform(() => open(next))
   }
   panel.oninput = (e) => {
+    if (e.target.dataset.option === childAgentLimitKey) {
+      e.target.setCustomValidity('')
+      childAgentLimitChanged = true
+      mark(true)
+    }
     if (e.target.id === 'customModel') {
       panel.querySelector('[data-reset=model]').disabled = false
       updateEfforts()
@@ -581,6 +631,9 @@ export function preferences({ $, rpc, esc, ico, state, toast, fail }) {
       custom.focus()
       custom.select()
       updateEfforts()
+    } else if (input.dataset.option === childAgentLimitKey) {
+      childAgentLimitChanged = true
+      mark(true)
     } else if (input.dataset.option)
       perform(() =>
         edit(

@@ -14,6 +14,8 @@ namespace SymphonyADE.Tests;
 public sealed class DesktopTests
 {
     const uint WmGetIcon = 0x007F;
+    const string ChildActivityText = "子 Agent · subAgentActivity · completed · 已完成";
+    const string ChildAgentLimitKey = "agents.max_concurrent_threads_per_session";
     [DllImport("user32.dll", EntryPoint = "SendMessageW")]
     static extern nint SendMessage(nint window, uint message, nint wParam, nint lParam);
 
@@ -39,7 +41,39 @@ public sealed class DesktopTests
     }
 
     [Fact]
-    public async Task WebviewCanConnectNavigateAndOpenEditor()
+    public Task WebviewCanConnectNavigateAndOpenEditor() => InBrowser(async browser =>
+    {
+        await Exercise(browser);
+        await NativeShell();
+    });
+
+    [Fact]
+    public Task ChildAgentActivityRendersLiveAndFromHistory() => InBrowser(browser => Exercise(browser, childOnly: true));
+
+    [Fact]
+    public Task SubAgentLimitInputConvertsToInteger() => InBrowser(browser => Exercise(browser, childLimitCase: "convert"));
+    [Fact]
+    public Task SubAgentLimitBlankRemovesOverride() => InBrowser(browser => Exercise(browser, childLimitCase: "blank"));
+    [Fact]
+    public Task SubAgentLimitZeroIsRejectedWithoutSaving() => InBrowser(browser => Exercise(browser, childLimitCase: "zero"));
+    [Fact]
+    public Task SubAgentLimitNegativeIsRejectedWithoutSaving() => InBrowser(browser => Exercise(browser, childLimitCase: "negative"));
+    [Fact]
+    public Task SubAgentLimitFractionIsRejectedWithoutSaving() => InBrowser(browser => Exercise(browser, childLimitCase: "fraction"));
+    [Fact]
+    public Task SubAgentLimitOneIsAccepted() => InBrowser(browser => Exercise(browser, childLimitCase: "one"));
+    [Fact]
+    public Task SubAgentLimitMismatchedNormalizationIsRejected() => InBrowser(browser => Exercise(browser, childLimitCase: "mismatch"));
+    [Fact]
+    public Task SubAgentLimitMaxSafeIntegerIsAccepted() => InBrowser(browser => Exercise(browser, childLimitCase: "max-safe"));
+    [Fact]
+    public Task SubAgentLimitUnsafeIntegerIsRejected() => InBrowser(browser => Exercise(browser, childLimitCase: "unsafe"));
+    [Fact]
+    public Task SubAgentLimitIntegralDecimalIsAccepted() => InBrowser(browser => Exercise(browser, childLimitCase: "integral-decimal"));
+    [Fact]
+    public Task SubAgentLimitRoundedFractionIsRejectedWithoutSaving() => InBrowser(browser => Exercise(browser, childLimitCase: "rounded-fraction"));
+
+    static async Task InBrowser(Func<WebView2, Task> action)
     {
         var result = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
@@ -62,8 +96,7 @@ public sealed class DesktopTests
                 try
                 {
                     window.Show();
-                    await Exercise(browser);
-                    await NativeShell();
+                    await action(browser);
                     result.TrySetResult();
                 }
                 catch (Exception ex) { result.TrySetException(ex); }
@@ -105,7 +138,7 @@ public sealed class DesktopTests
         finally { await shell.CloseShell(); }
     }
 
-    static async Task Exercise(WebView2 browser)
+    static async Task Exercise(WebView2 browser, bool childOnly = false, string? childLimitCase = null)
     {
         var directory = Path.Combine(AppContext.BaseDirectory, "wwwroot");
         Assert.True(File.Exists(Path.Combine(directory, "main.js")), directory);
@@ -167,7 +200,7 @@ public sealed class DesktopTests
         bool reviewing = false;
         int? deleteRequest = null;
         string? deleteKey = null;
-        int workingReads = 0, reviewReads = 0, statusReads = 0;
+        int workingReads = 0, reviewReads = 0, statusReads = 0, configurationSaves = 0;
         string? saved = null, reviewedSha = null;
         var job = workspaceState["jobs"]![0]!;
         string? detectedPath = @"C:\Tools\codex.exe";
@@ -271,6 +304,7 @@ public sealed class DesktopTests
             }
             if (op == "configurationSave")
             {
+                configurationSaves++;
                 var value = parameters["draft"]!.Deserialize<Overrides>(options);
                 testConfig = parameters["project"]!.GetValue<long>() == 0 ? testConfig with { Custom = value }
                     : testConfig with { Projects = [new(3, Custom: value)] };
@@ -291,7 +325,8 @@ public sealed class DesktopTests
                     new { kind = "command", text = "git status --short" },
                     new { kind = "output", text = " M Program.cs\n?? OrderDetails.cs" },
                     new { kind = "message", text = "明細區塊已經更新。接下來會測試空白訂單和多筆品項，確認展開後的金額正確。" },
-                    new { kind = "command", text = "dotnet test --filter OrderDetails" }
+                    new { kind = "command", text = "dotnet test --filter OrderDetails" },
+                    new { kind = "tool", text = ChildActivityText }
                 },
                 "login" => new { account = user, groups },
                 "group" => projects,
@@ -419,6 +454,76 @@ public sealed class DesktopTests
             await Wait("document.querySelector('.item[data-act=task]')");
         }
         await OpenWorkspace(true);
+        if (childOnly)
+        {
+            await Click(".item[data-act=task]");
+            await Wait("document.querySelectorAll('#messages .msg.tool').length === 1 && document.querySelector('#messages .msg.tool')?.textContent.includes('subAgentActivity')");
+            Assert.Equal(ChildActivityText, JsonSerializer.Deserialize<string>(await web.ExecuteScriptAsync("document.querySelector('#messages .msg.tool').textContent")));
+            await web.ExecuteScriptAsync("document.getElementById('messages').replaceChildren()");
+            web.PostWebMessageAsJson(JsonSerializer.Serialize(new { type = "event", item.key, kind = "tool", text = ChildActivityText }));
+            await Wait("document.querySelectorAll('#messages .msg.tool').length === 1 && document.querySelector('#messages .msg.tool')?.textContent.includes('已完成')");
+            Assert.Equal(ChildActivityText, JsonSerializer.Deserialize<string>(await web.ExecuteScriptAsync("document.querySelector('#messages .msg.tool').textContent")));
+            return;
+        }
+        if (childLimitCase != null)
+        {
+            testConfig = testConfig with { Custom = new(RunSettings.Edit("", ChildAgentLimitKey, JsonValue.Create(4))) };
+            await Click("[data-val=settings]");
+            await Wait("document.querySelector('#seconds')");
+            await Click("[data-tab=tools]");
+            await Wait($"document.querySelector('input[data-option={JsonSerializer.Serialize(ChildAgentLimitKey)}]')");
+            var (raw, accepted, expected) = childLimitCase switch
+            {
+                "convert" => ("2", true, (long?)2),
+                "blank" => ("", true, (long?)null),
+                "zero" => ("0", false, (long?)null),
+                "negative" => ("-1", false, (long?)null),
+                "fraction" => ("0.5", false, (long?)null),
+                "one" => ("1", true, (long?)1),
+                "mismatch" => ("2", false, (long?)null),
+                "max-safe" => ("9007199254740991", true, (long?)9007199254740991),
+                "unsafe" => ("9007199254740992", false, (long?)null),
+                "integral-decimal" => ("2.0", true, (long?)2),
+                "rounded-fraction" => ("2.0000000000000001", false, (long?)null),
+                _ => throw new ArgumentOutOfRangeException(nameof(childLimitCase))
+            };
+            var rawJson = JsonSerializer.Serialize(raw);
+            await web.ExecuteScriptAsync($$"""
+                const input = document.querySelector('input[data-option="{{ChildAgentLimitKey}}"]')
+                input.value = {{rawJson}}
+                {{(childLimitCase == "mismatch" ? "Object.defineProperty(input, 'valueAsNumber', {configurable:true, get:()=>1})" : "")}}
+                input.dispatchEvent(new Event('input', {bubbles:true}))
+                """);
+            await Wait("!document.getElementById('applyPrefs').disabled");
+            await Click("[data-pref=save]");
+            await Wait("!document.getElementById('prefError').hidden || document.getElementById('applyPrefs').disabled");
+            var outcome = JsonNode.Parse(JsonSerializer.Deserialize<string>(await web.ExecuteScriptAsync("JSON.stringify({value:document.querySelector('input[data-option=\"agents.max_concurrent_threads_per_session\"]')?.value,disabled:document.getElementById('applyPrefs').disabled,errorHidden:document.getElementById('prefError').hidden,error:document.getElementById('prefError').textContent})"))!)!;
+            if (accepted)
+            {
+                var readback = expected?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "";
+                Assert.True(outcome["disabled"]!.GetValue<bool>(), outcome.ToJsonString());
+                Assert.True(outcome["errorHidden"]!.GetValue<bool>(), outcome.ToJsonString());
+                Assert.Equal(readback, outcome["value"]!.GetValue<string>());
+                Assert.Equal(1, configurationSaves);
+                var local = RunSettings.Parse(testConfig.Custom?.Toml ?? "");
+                var savedLimit = local["agents"]?["max_concurrent_threads_per_session"];
+                if (expected == null) Assert.Null(savedLimit);
+                else
+                {
+                    Assert.Equal(expected.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), savedLimit?.ToString());
+                    using var json = JsonDocument.Parse(savedLimit!.ToJsonString());
+                    Assert.Equal(JsonValueKind.Number, json.RootElement.ValueKind);
+                }
+            }
+            else
+            {
+                Assert.False(outcome["errorHidden"]!.GetValue<bool>(), outcome.ToJsonString());
+                Assert.Equal(raw, outcome["value"]!.GetValue<string>());
+                Assert.Equal(0, configurationSaves);
+                Assert.Equal("4", RunSettings.Parse(testConfig.Custom?.Toml ?? "")["agents"]?["max_concurrent_threads_per_session"]?.ToString());
+            }
+            return;
+        }
         await Wait("document.querySelector('#codexState')?.textContent.includes('剩餘 18%')");
         workspaceState["codex"]!["state"] = "Changed";
         workspaceState["codex"]!["canRun"] = false;

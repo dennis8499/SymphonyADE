@@ -18,6 +18,50 @@ public sealed partial class CodexSession(RunSettings settings) : IAgentSession
     int serial;
     string? threadId, turnId;
     static string Text(JsonNode? n, string key) => n?[key]?.ToString() ?? "";
+    internal static AgentEvent? ReadAgentActivity(string primaryThreadId, string method, JsonNode? data)
+    {
+        if (method is not ("item/started" or "item/completed")) return null;
+        var item = data?["item"];
+        var type = Text(item, "type");
+        var eventThreadId = Text(data, "threadId");
+        bool primary = eventThreadId.Length == 0 || eventThreadId == primaryThreadId;
+        if (type is "collabAgentToolCall" or "subAgentActivity")
+        {
+            string detail, state;
+            if (type == "collabAgentToolCall")
+            {
+                detail = Text(item, "tool");
+                if (detail is not ("spawnAgent" or "sendInput" or "resumeAgent" or "wait" or "closeAgent" or
+                    "sendMessage" or "followupTask" or "interruptAgent" or "listAgents")) detail = "未知操作";
+                state = Text(item, "status") switch
+                {
+                    "inProgress" => "執行中",
+                    "completed" => "已完成",
+                    "failed" => "失敗",
+                    "interrupted" => "已中斷",
+                    _ => "狀態未識別"
+                };
+            }
+            else
+            {
+                var kind = Text(item, "kind");
+                detail = kind is "started" or "interacted" or "completed" or "interrupted" ? kind : "未知狀態";
+                state = kind switch
+                {
+                    "started" => "已開始",
+                    "interacted" => "進行中",
+                    "completed" => "已完成",
+                    "interrupted" => "已中斷",
+                    _ => "狀態未識別"
+                };
+            }
+            return new("tool", $"子 Agent · {type} · {detail} · {state}");
+        }
+        if (!primary) return null;
+        if (type is not ("webSearch" or "mcpToolCall")) return null;
+        var label = type == "webSearch" ? "網頁搜尋" : Text(item, "server") + " / " + Text(item, "tool");
+        return new("tool", label + " · " + (method == "item/started" ? "執行中" : item?["status"]?.ToString() ?? "完成"));
+    }
 
     async Task Read(Process p)
     {
@@ -102,6 +146,7 @@ public sealed partial class CodexSession(RunSettings settings) : IAgentSession
 
     async Task<JsonNode> Start(string cwd, string? thread, Action<AgentEvent> receive, CancellationToken ct)
     {
+        await ValidateMultiAgentSettingsForRun(cwd, ct);
         await Connect(cwd, ct);
         var config = (await Call("config/read", new { cwd, includeLayers = false }, ct))["config"]!;
         verified = await Evaluate(cwd, config, await Requirements(ct), ct);
@@ -229,6 +274,10 @@ public sealed partial class CodexSession(RunSettings settings) : IAgentSession
                     continue;
                 }
                 var item = data?["item"];
+                if (TryRouteChildActivity(threadId!, Text(e, "method"), data, receive))
+                {
+                    continue;
+                }
                 if (Text(item, "type") == "fileChange" && item?["changes"] is JsonArray filesChanged)
                 {
                     var key = (tidKey, Text(item, "id"));
@@ -236,22 +285,16 @@ public sealed partial class CodexSession(RunSettings settings) : IAgentSession
                         changes[key] = string.Join('\n', filesChanged.Select(file => Text(file, "path")));
                     else if (Text(e, "method") == "item/completed") changes.Remove(key);
                 }
-                if (data?["threadId"] is { } tid && tid.ToString() != threadId) continue;
+                if (ReadAgentActivity(threadId!, Text(e, "method"), data) is { } activity)
+                {
+                    receive(activity);
+                    continue;
+                }
                 switch (Text(e, "method"))
                 {
                     case "error" when (data?["willRetry"]?.GetValue<bool>() != true &&
                         (data?["turnId"] == null || Text(data, "turnId") == turnId)):
                         terminalError = data?["error"];
-                        break;
-                    case "item/started" or "item/completed" when Text(item, "type") is "webSearch" or "mcpToolCall" or "collabAgentToolCall" or "subAgentActivity":
-                        var label = Text(item, "type") switch
-                        {
-                            "webSearch" => "網頁搜尋",
-                            "mcpToolCall" => Text(item, "server") + " / " + Text(item, "tool"),
-                            _ => "子 Agent · " + Text(item, "tool") + Text(item, "kind")
-                        };
-                        receive(new("tool", label + " · " + (Text(e, "method") == "item/started" ? "執行中" :
-                            item?["status"]?.ToString() ?? "完成")));
                         break;
                     case "mcpServer/startupStatus/updated":
                         receive(new("tool", "MCP · " + Text(data, "name") + " · " + Text(data, "status"))); break;
@@ -284,6 +327,15 @@ public sealed partial class CodexSession(RunSettings settings) : IAgentSession
                 try { await Call("turn/interrupt", new { threadId, turnId }, timeout.Token); } catch { }
             }
         }
+    }
+
+    internal static bool TryRouteChildActivity(string primaryThreadId, string method, JsonNode? data,
+        Action<AgentEvent> receive)
+    {
+        var eventThreadId = Text(data, "threadId");
+        if (eventThreadId.Length == 0 || eventThreadId == primaryThreadId) return false;
+        if (ReadAgentActivity(primaryThreadId, method, data) is { } activity) receive(activity);
+        return true;
     }
     public async ValueTask DisposeAsync()
     {
